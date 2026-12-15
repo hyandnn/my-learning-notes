@@ -37,7 +37,7 @@ layout:
 
 ## 当前可以读什么
 
-**Part I–IV 已按笔记规则重构**：合并相邻重复章、压缩课堂实录式铺垫，统一章节骨架。Part I 7 章、Part II 11 章、Part III 8 章、Part IV 8 章（各含阶段总结）。下一阶段进入 Part V，具体进度见[学习路线](roadmap.md)。
+**Part I–V 已全部整理进站**：Part I 7 章、Part II 11 章、Part III 8 章、Part IV 8 章、Part V 14 章（各含阶段总结）。SLAM 入门路线到 [Part V · 现代机器人智能](slam/intelligence/README.md) 收束；进度见[学习路线](roadmap.md)。
 
 ## 读完第一部分，你应当能回答
 

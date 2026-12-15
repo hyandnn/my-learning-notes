@@ -10,6 +10,8 @@
 - [Part I · 机器人基础](docs/slam/foundations/README.md)
 - [Part II · 概率状态估计](docs/slam/probabilistic/README.md)
 - [Part III · 空间状态估计](docs/slam/spatial/README.md)
+- [Part IV · 建图与 SLAM](docs/slam/mapping/README.md)
+- [Part V · 现代机器人智能](docs/slam/intelligence/README.md)
 - [术语表](docs/reference/glossary.md)与[贝叶斯更新例题](docs/reference/bayes-worked-example.md)
 - [学习路线与进度](docs/roadmap.md)
 
@@ -36,4 +38,4 @@ python3 scripts/check_docs.py
 
 具体步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)、[发布规则](.regulation/Publishing.md)和 [GitBook 接入说明](GITBOOK_SETUP.md)。
 
-已有学习内容在 `docs/`：Part I–IV（2026-12-15 全书重构：合并重复章并压缩冗长课堂实录）、阶段回顾与自测、状态思维和课程计划。下一阶段进入 Part V。
+已有学习内容在 `docs/`：Part I–V（Part I–IV 于 2026-12-15 重构；Part V 于 2026-12-16 整理入库）、阶段回顾与自测、状态思维和课程计划。SLAM 入门路线已收束。

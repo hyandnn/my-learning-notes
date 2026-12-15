@@ -7,7 +7,7 @@ icon: compass
 
 这里是 Merci 的机器人自学记录。公开它，是为了督促自己持续学习，也方便有相同问题的人查阅。内容会随学习进度扩展，长期围绕机器人工程的完整技术栈展开。
 
-目前已完成机器人基础、概率状态估计、空间几何与 Part IV 建图和 SLAM 系统。你可以沿着现有学习顺序阅读，也可以直接查找正在遇到的问题。网站定位与长期目标见[关于这份笔记](about.md)。
+目前已完成 Part I–V：机器人基础、概率状态估计、空间几何、建图与 SLAM，以及现代机器人智能。你可以沿着现有学习顺序阅读，也可以直接查找正在遇到的问题。网站定位与长期目标见[关于这份笔记](about.md)。
 
 ## 选择你的入口
 
@@ -20,14 +20,15 @@ icon: compass
 | 想学习概率滤波与非线性估计 | [Part II · 概率状态估计](slam/probabilistic/README.md) |
 | 想理解坐标系、旋转和位姿 | [Part III · 空间状态估计](slam/spatial/README.md) |
 | 想理解前端、建图、BA、图优化、回环与惯性融合 | [Part IV · 建图与 SLAM](slam/mapping/README.md) |
-| 想检查完整 SLAM 系统的理解 | [Part IV 回顾与自测](slam/mapping/summary.md) |
+| 想理解语义／动态 SLAM、NeRF／3DGS、世界模型与具身智能 | [Part V · 现代机器人智能](slam/intelligence/README.md) |
+| 想检查完整 SLAM 入门主线 | [Part V 回顾与自测](slam/intelligence/summary.md) |
 | 正在查一个英文术语 | [术语表](reference/glossary.md) |
 
 ## 需要哪些基础
 
 Part I 主要建立直觉，理解坐标、速度、传感器和基础概率即可开始。贝叶斯例题会逐步定义符号，计算只需要乘除法。
 
-Part II 的概率滤波、Part III 的空间几何与 Part IV 的优化会用到向量、矩阵、协方差、条件概率和导数。需要时再补对应前置知识，并在[学习路线](roadmap.md)中选择后续主题。
+Part II 的概率滤波、Part III 的空间几何与 Part IV 的优化会用到向量、矩阵、协方差、条件概率和导数。Part V 更多依赖表示选择与系统设计直觉，数学强度因章而异。需要时再补对应前置知识，并在[学习路线](roadmap.md)中查看进度。
 
 ## 每章怎么读
 

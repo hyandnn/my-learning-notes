@@ -5,6 +5,12 @@ icon: clock-rotate-left
 
 # 更新记录
 
+## 2026-12-16
+
+- 整理并入库 Part V · 现代机器人智能（Chapter 49–62）：地图表示、占据与距离场、稠密重建、Semantic / Dynamic / Learning-Based SLAM、NeRF、3DGS、Neural SLAM、World Model、Spatial World Model、Embodied AI、学习式机器人智能与统一框架。
+- 新增 `docs/slam/intelligence/` 目录与阶段总结；同步 `SUMMARY.md`、阅读指南、关于页、学习路线、课程计划与首页入口，将进度状态从「下一阶段 Part V」改为 Part I–V 已完成。
+- 原始 Part V 讲义草稿保留在 `drafts/part-v-raw/`；整套 SLAM 入门路线到此收束。
+
 ## 2026-12-15
 
 - 启动全书重构：按 `.regulation/LearningNoteRules.md` 去口语铺垫、合并重复章节、统一「目标 / 位置 / 核心问题 / 正文 / 直觉 / 总结」骨架。

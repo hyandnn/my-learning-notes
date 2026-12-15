@@ -176,4 +176,4 @@ Part IV 从联合估计走到稀疏优化和分层实时系统。复习时按“
 
 [Part IV 目录](README.md) · [现代 SLAM 流程](modern-slam-pipeline.md) · [课程计划](../study-plan.md)
 
-下一阶段的动态与语义、场景表示不在本目录展开。VIO/LIO 的基础已在 Chapter 47。
+继续阅读：[Part V · 现代机器人智能](../intelligence/README.md)。VIO/LIO 的基础已在 Chapter 47。

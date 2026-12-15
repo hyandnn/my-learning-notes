@@ -1,12 +1,12 @@
 ---
 title: 课程计划与学习轨迹
 course: Robot Perception & SLAM
-status: active
+status: completed
 ---
 
 # 课程计划与学习轨迹
 
-本时间表记录实际学习轨迹与重构后的章节结构。已完成内容以当前 `docs/slam/` 目录为准；历史 Chapter 编号保留在「实际调整记录」中便于对照。
+本时间表记录实际学习轨迹与重构后的章节结构。Part I–V 已完成，以当前 `docs/slam/` 目录为准；历史 Chapter 编号保留在「实际调整记录」中便于对照。
 
 ## 课程设计
 
@@ -18,7 +18,7 @@ flowchart TD
     D --> E["Part V: Modern Robot Intelligence"]
 ```
 
-Part I 建立 State、Belief、Model 与融合直觉；Part II 量化 Information、Uncertainty 与滤波；Part III 进入空间几何与定位；Part IV 联合估计轨迹与地图。
+Part I 建立 State、Belief、Model 与融合直觉；Part II 量化 Information、Uncertainty 与滤波；Part III 进入空间几何与定位；Part IV 联合估计轨迹与地图；Part V 扩展到现代表示、世界模型与具身智能。
 
 ## 重构后目录（2026-12-15）
 
@@ -86,11 +86,28 @@ Part I 建立 State、Belief、Model 与融合直觉；Part II 量化 Informatio
 - VIO/LIO 原属 Part V 方向，已提前到 Part IV；后续课程方向移除已完成的 Part IV 主题。
 - 2026-12-15 全书重构：压缩 ChatGPT 课堂实录式冗长表述，合并相邻重复章，统一章节骨架。
 
-## 后续课程方向
+### Part V · 现代机器人智能（2026-12-16 入库）
 
-| Part | 目标 | 暂定主题 |
+| 现章节 | 主题 | 说明 |
 | --- | --- | --- |
-| V | Modern Robot Intelligence | Dynamic/Semantic SLAM、NeRF、3DGS、World Model、Embodied AI |
+| 49 | 地图表示与任务导向地图 | 表示 / 估计 / 查询 |
+| 50 | 概率占据与距离场 | Occupancy、TSDF、ESDF |
+| 51 | 稠密建图与三维重建 | 表面融合与地图维护 |
+| 52–54 | Semantic / Dynamic / Learning-Based SLAM | 智能 SLAM 三章 |
+| 55–57 | NeRF / 3DGS / Neural SLAM | 现代场景表示 |
+| 58–61 | World Model / Spatial WM / Embodied AI / Robot Intelligence | 预测与行动 |
+| 62 | 统一框架 | 全课程收束 |
+| 总结 | Part V 回顾与自测 | 独立总结页 |
+
+## 课程收束与后续独立方向
+
+SLAM 入门五部分已完成。若继续深入，可按兴趣分开：
+
+| 方向 | 可延伸主题 |
+| --- | --- |
+| 几何 SLAM 工程 | 标定、鲁棒前端、大规模地图、产品化系统 |
+| 空间感知与地图 | Occupancy / ESDF、语义地图、动态环境维护 |
+| 具身智能 / 机器人学习 | World Model、VLA、仿真到现实、任务评价 |
 
 ## 每阶段固定产出
 
