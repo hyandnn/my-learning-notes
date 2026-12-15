@@ -263,7 +263,7 @@ P(厨房 | 看到冰箱)
 
 ## 相关笔记
 
-- [Week 1 Chapter 4：为什么机器人维护的是一个概率分布，而不是一个位置？](belief-over-pose.md)
+- [观测、Belief 与位置分布](observation-and-belief.md)
 - 可后续沉淀概念：Prior、Likelihood、Posterior、Bayesian Update、Bayes Filter
 
 

@@ -125,4 +125,4 @@ Jacobian 某一列接近零意味着什么？
 
 ## 下一章
 
-[Week 2 Chapter 21：Extended Kalman Filter](ekf.md)
+[Extended Kalman Filter](ekf.md)

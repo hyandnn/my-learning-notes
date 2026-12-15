@@ -37,9 +37,7 @@ layout:
 
 ## 当前可以读什么
 
-**Part I 已整理为连续阅读路径**：9 篇章节笔记与 1 篇阶段总结，包含补充章节 Chapter 5.5。
-
-Part II 概率状态估计、Part III 空间状态估计与 [Part IV 建图与 SLAM](slam/mapping/README.md)已整理完成，课程覆盖到 Chapter 48，保留推导、例题与折叠自测。下一阶段进入 Part V，具体进度见[学习路线](roadmap.md)。
+**Part I–IV 已按笔记规则重构**：合并相邻重复章、压缩课堂实录式铺垫，统一章节骨架。Part I 7 章、Part II 11 章、Part III 8 章、Part IV 8 章（各含阶段总结）。下一阶段进入 Part V，具体进度见[学习路线](roadmap.md)。
 
 ## 读完第一部分，你应当能回答
 

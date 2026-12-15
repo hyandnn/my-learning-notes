@@ -1,494 +1,179 @@
 ---
 title: Part IV 回顾与自测
-description: 串联 Chapter 37–48 的联合状态、几何约束、优化与实时系统，并检验整体理解。
+description: 串联联合状态、几何约束、优化与实时系统，并做综合自测。
 icon: book-open
 course: Robot Perception & SLAM
 part: Part IV Mapping and SLAM
 week: 4
 chapter_type: summary
 status: organized
+tags: [slam, summary]
 ---
 
 # Part IV 回顾与自测
 
-## Part IV 总回顾
+## 本章目标
 
-现在把 Chapter 37–48 串起来。
+用一条主线串起建图与 SLAM，并用综合问题检查各章是否还能对上。
 
-### Chapter 37：SLAM 问题定义
+## 本章位置
 
-[返回本章](slam-formulation.md)
+Part IV 的最后一页。系统分层的短述在 [现代 SLAM 流程](modern-slam-pipeline.md)，目录在 [README](README.md)。
 
-我们第一次明确：
+## 主线
 
-$$
-\boxed{ State = Trajectory + Map }
-$$
+联合状态写成轨迹加地图（[Chapter 37](slam-formulation.md)）。EKF 用交叉协方差让一次观测同时改机器人和地标，也暴露稠密信念的代价（[Chapter 38](ekf-slam.md)）。相对测量留下 gauge，锚和绝对传感器按方向补信息（[Chapter 39](gauge-freedom.md)）。
 
-SLAM 是一个：
+视觉前端把图像变成 2D–2D、3D–2D、3D–3D 约束，关键帧和共视窗口决定哪些状态进入局部 BA（[Chapter 40–41](visual-frontend.md)）。Gaussian 似然到 $$H\Delta x = -b$$、Schur 消点、因子与边缘化是同一条推导（[Chapter 42–44](factor-graphs.md)）。长程一致用位姿图，边在几何验证之后才写入（[Chapter 45–46](loop-closure.md)）。IMU 以预积分因子约束位姿、速度和 bias（[Chapter 47](visual-lidar-inertial.md)）。实时系统按传播、跟踪、局部地图、回环、恢复分层（[Chapter 48](modern-slam-pipeline.md)）。
 
-Joint Estimation 问题。 而不是简单“边走边画地图”。
-
-### Chapter 38：Landmark SLAM 与 EKF-SLAM
-
-[返回本章](ekf-slam.md)
-
-我们看到：
-
-$$
-Robot
-$$
-
-和：
-
-Landmark
-
-为什么会产生：
-
-Cross Covariance
-
-并第一次真正理解：
-
-Pose uncertainty ↔  Map uncertainty
-
-### Chapter 39：SLAM 可观测性与 Gauge Freedom
-
-[返回本章](gauge-freedom.md)
-
-我们发现：
-
-Measurement 并不能确定所有 State。
-
-例如：
-
-Global Translation Global Rotation
-
-Monocular 还有：
-
-$$
-Scale
-$$
-
-所以要理解：
-
-What can actually be estimated?
-
-### Chapter 40：Visual SLAM 前端
-
-[返回本章](visual-frontend.md)
-
-我们从：
-
-$$
-Image
-$$
-
-得到：
-
-Correspondence
-
-再得到：
-
-Geometric Constraint
-
-核心：
-
-$$
-\boxed{ 2D\text{-}2D,\quad3D\text{-}2D,\quad3D\text{-}3D }
-$$
-
-以及：
-
-Data Association 的重要性。
-
-### Chapter 41：关键帧与局部建图
-
-[返回本章](keyframes-local-mapping.md)
-
-我们开始控制系统规模：
-
-Not every frame deserves to live forever
-
-Keyframe、Local Map、Covisibility、Local BA 都是在做：
-
-Information Selection
-
-### Chapter 42：非线性最小二乘
-
-[返回本章](nonlinear-least-squares.md)
-
-我们真正打开：
-
-Residual →  Correction
-
-通过：
-
-$$
-J
-$$
-
-$$
-H=J^TJ
-$$
-
-$$
-H\Delta x=-b
-$$
-
-以及：
-
-$$
-Gauss\text{-}Newton / LM
-$$
-
-理解 Backend 到底怎么算。
-
-### Chapter 43：Bundle Adjustment
-
-[返回本章](bundle-adjustment.md)
-
-Visual SLAM 变成：
-
-$$
-\boxed{ Jointly\ optimize\ Camera\ Poses + Landmarks }
-$$
-
-我们还认识了：
-
-Schur Complement
-
-也就是：
-
-删除大量 Landmark variables，但保留它们的信息
-
-### Chapter 44：Factor Graph
-
-[返回本章](factor-graphs.md)
-
-所有东西统一成：
-
-$$
-\boxed{ Variables + Factors }
-$$
-
-Camera、IMU、GPS、Wheel、Loop 都只是不同：
-
-Measurement Factors 从这里开始，多传感器系统有了统一语言。
-
-### Chapter 45：Pose Graph Optimization
-
-[返回本章](pose-graph.md)
-
-我们把低层信息压缩成：
-
-Pose-Pose Constraint
-
-通过：
-
-$$
-Odometry\ Edge + Loop\ Edge
-$$
-
-解决：
-
-Global Consistency
-
-### Chapter 46：回环检测与全局校正
-
-[返回本章](loop-closure.md)
-
-我们终于搞清楚：
-
-$$
-\boxed{ Loop = Long-term Data Association }
-$$
-
-完整链：
-
-Retrieval  →  Matching  →  Geometry  →  Loop Factor 而不是简单“图片长得像”。
-
-### Chapter 47：视觉／激光惯性状态估计
-
-[返回本章](visual-lidar-inertial.md)
-
-State 扩展成：
-
-$$
-Pose + Velocity + Bias
-$$
-
-IMU：
-
-Propagation
-
-Camera / LiDAR：
-
-Correction
-
-并引入：
-
-Preintegration Sliding Window Marginalization 把前面所有理论真正汇合。
-
-### Chapter 48：现代 SLAM 流程与系统设计
-
-[返回本章](modern-slam-pipeline.md)
-
-最后我们看到：
-
-真正的 SLAM 不是一个算法，而是一个多时间尺度的信息处理系统
-
-## Part IV 最后一张总图
-
-你现在可以把整个 SLAM 记成：
-
-```
-                ┌──────── IMU ────────┐
-                │                     ↓
-Sensors → Front-end → Tracking → Current State
-                │              │
-                │              ↓
-                │          Keyframes
-                │              ↓
-                │        Local Mapping
-                │              ↓
-                │       Local Optimization
-                │
-                └──────────────┐
-                               ↓
-                       Persistent Map
-                               ↓
-                     Place Recognition
-                               ↓
-                       Loop Closure
-                               ↓
-                  Global Pose Optimization
-                               ↓
-                        Corrected Map
+```text
+传感器
+  → 传播 / 跟踪
+  → 关键帧与局部地图
+  → 局部优化
+  → 地点识别与回环
+  → 全局位姿优化
+  → 修正后的地图
 ```
 
-而这一切最底层都可以压成：
+底层对象始终是：状态、测量、关联、残差、不确定度、优化。
 
-$$
-\boxed{ State + Measurement + Association + Residual + Uncertainty + Optimization }
-$$
+## 各章留下的计算对象
 
-## Part IV 最值得你带走的 10 个核心认知
+| 章 | 记住的对象 | 不要把它说成 |
+| --- | --- | --- |
+| 37 | $$p(X,M\mid Z,U)$$ 在高斯假设下变成加权残差 | 必须保存每一帧位姿 |
+| 38 | 联合 $$P$$ 与 $$K = PH^\top S^{-1}$$；新点带交叉块 | 没看见的地标一定不动 |
+| 39 | 相对问题的 Hessian 零空间；锚只选坐标 | 固定第一帧等于测到了真实原点 |
+| 40–41 | $$E=[t]_\times R$$，$$Z=fb/d$$，关键帧按视差采样，局部 BA 固定边界 | 每帧都进全局 BA |
+| 42–44 | $$J^\top W J\,\Delta x = -J^\top W r$$；Schur 先消点；边缘化留下先验 | 临时消元等于永久边缘化 |
+| 45–46 | $$\operatorname{Log}(Z_{ij}^{-1}T_i^{-1}T_j)$$；回环先检索再几何验证 | 相似度高就可以加边 |
+| 47 | 状态含 $$v, b_g, b_a$$；$$\Delta R,\Delta v,\Delta p$$ 与 bias 雅可比 | 本章残差已是完整噪声递推 |
+| 48 | 传播、跟踪、局部地图、回环、恢复是不同节拍 | 所有实现共享同一实时保证 |
 
-1.  **SLAM 本质不是建图，而是联合状态估计与一致性维护。** 
+复习时盖住右列，用左列的对象把右列的误解说清楚，比再看一遍模块名单更有用。
 
-2.  **机器人真正能知道多少，取决于 Measurement 对 State 提供了多少 Information。** 
+## 一条数值与结构的检查
 
-3.  **不可观的问题不能靠“调参数”解决。** 
+Chapter 38 的一维例子说明增益由方差决定：同样的创新 $$-0.5\,\mathrm{m}$$，在给定的两种先验下，主要被拉动的是更不确定的那一个变量。Chapter 42–44 把这个“谁更不确定谁多动”推广到迭代重加权的残差平方和，信息矩阵 $$\Omega$$ 或 $$W$$ 就是权重。Chapter 45–46 要求回环的 $$\Omega$$ 与 $$\operatorname{Log}$$ 残差匹配，否则一条边会在图上拥有它不该有的拉力。Chapter 39 则提醒：沿 gauge 方向，把权重调得再仔细也没有曲率。
 
-4.  **Front-end 的真正目标是产生可靠约束，而不是某个特定 Feature 算法。** 
+这四件事是同一条链：有没有信息，信息有多大，信息连接哪些变量，计算时把哪些变量暂时消掉。
 
-5.  **Data Association 是 SLAM 从短期 Tracking 到长期 Loop 的共同核心问题。** 
+## 按问题回看
 
-6.  **Backend 的本质是 Nonlinear Least Squares。** 
+**估计问题是否写对。** 打开一个实现，先找状态向量。只有当前位姿、地图在外面，那是定位或纯里程计。位姿和点都在未知量里，才是本章说的 SLAM。滤波把历史放进 $$P$$，图优化把历史放进因子，两种都符合 Chapter 37 的定义。
 
-7.  **Graph topology 决定了 Matrix sparsity，因此系统结构和计算复杂度直接相关。** 
+**基准是否被当成测量。** 轨迹画在某个坐标里很好看，不说明原点被测到。比较两次运行的绝对误差之前，要先对齐 gauge：刚体，单目再加尺度。对不齐就报米级误差，混合了坐标约定和真正的漂移。
 
-8.  **Keyframe、Schur Complement、Marginalization、Pose Graph 本质都在解决“怎样压缩信息而不是粗暴丢信息”。** 
+**约束是否来自对应。** 重投影、相对位姿和回环边都假设下标是对的。前端、马氏门限、几何验证是三道不同时间尺度的关联。任何一道把错误下标写进 $$\Omega$$ 很大的残差，优化都会认真地拟合它。
 
-9.  **多传感器融合不是结果平均，而是让不同 Measurement 同时约束同一个 State。** 
+**压缩是否留下信息。** 关键帧删除的是冗余图像，边界固定的局部 BA 仍通过共视连着外部。Schur 在本轮线性化里消点再回代。边缘化删除旧状态并生成先验，先验可能变稠，且冻在当时的线性化点。位姿图删除的是点，留下相对位姿。四件事的公式不同，目的都是状态不能随时间无限长。
 
-10.  **一个真正可用的机器人 SLAM 系统必须同时考虑 Accuracy、Observability、Latency、Robustness、Recovery 和 Computational Budget。** 
+**系统是否知道自己失败。** Chapter 48 把传播和跟踪放在最快的节拍上。内点不够、IMU 只剩积分、回环验证失败，都应有明确的交接，而不是继续输出同一个高置信位姿。
 
-## 思考题与参考答案
+用这五问可以不靠章节号复述 Part IV。答不上某一问时，回到表中对应的章，而不是从流水线框图重看一遍。
 
-这次我给你几道更综合的问题，也直接附答案。
+## 合并后的阅读顺序
 
-### Q1：为什么说 SLAM 最核心的资源不是“算力”，而是 Information？
+整理时把原来的十二章收成八章加本页，推导没有拆进百科条目：
 
-**参考答案**
+- 图像如何变成约束，和约束里留哪些帧，同在 [Chapter 40–41](visual-frontend.md)。
+- 从似然到 $$H\Delta x=-b$$、BA 的消元、因子与边缘化，同在 [Chapter 42–44](factor-graphs.md)，避免三章各讲一遍高斯–牛顿。
+- 位姿图的残差和回环如何才有资格成为一条边，同在 [Chapter 45–46](loop-closure.md)。
 
-因为再强的 optimizer，如果当前 measurement 对某个方向完全没有信息：
+[Chapter 48](modern-slam-pipeline.md) 只保留时间尺度和接口。某一步的公式若在那里找不到，应回到上表对应的章，而不是在系统概览里补推导。
 
-$$
-Jv=0
-$$
+自测可以按这个顺序闭卷：写出联合状态；写出 EKF 增益为什么能改到没被看见的点；说出 gauge 和退化的差别；列出三类视觉几何；写出高斯–牛顿的正规方程和 Schur 补在消什么；写出位姿图残差，并说明误检为何比漏检贵；写出 IMU 状态比位姿多了哪几项；最后说明跟踪线程为什么不能等待全局 BA。八道题的展开在下面。答出对象和适用条件即可，不必复述模块名单。
 
-也无法估出它。 算力只能更好地利用已有 information， 不能创造不存在的 observability。
+## 容易混在一起的三对结论
 
+**滤波稠密，测量图稀疏。** 里程计和重投影只连接少量变量，因子图因此稀疏。EKF 把历史边缘化进当前 $$P$$ 之后，这个矩阵可以变满。不能用“SLAM 测量是稀疏的”推断“EKF 协方差是稀疏的”。
 
-### Q2：为什么 Keyframe、Marginalization 和 Schur Complement 看似完全不同，却可以放在同一个主题下？
+**锚、回环、GPS 不是同一种信息。** 固定第一帧只选坐标。回环增加轨迹内部的相对约束，能减漂移，不去掉全局平移。GPS 才是位置测量。把回环优化之后的原点说成世界坐标，是把锚当成了传感器。
 
-**参考答案**
+**临时消元和永久边缘化。** Schur 补在当前线性化里先解相机、再回代点，下一轮迭代可以重新线性化那些点。滑窗边缘化通常把被删变量的信息冻在消去时的线性化点上。BA 每一轮都做 Schur，并不等于每一轮都在永久丢掉点。
 
-因为它们都在解决：
+这三对在自测里如果答反，分别回到 Chapter 38、39、42–44，而不是重看系统框图。闭卷时可以只写每对的判别标准：信念是否已经边缘化历史，约束是锚、相对边还是绝对测量，消元是本轮回代还是冻住的先验。
 
-$$
-\boxed{ State / Data 持续增长，但计算资源有限 }
-$$
+## 十个判断
 
-Keyframe：
+## 十个判断
 
-> 不保留所有 frame。
+1. SLAM 维护的是轨迹与地图的联合一致性，地图是这个估计的一部分。
+2. 某个方向能不能估，取决于测量是否提供信息。
+3. Gauge 不能靠把优化步长调小来消除。
+4. 前端的交付物是可靠约束，特征或网络是产生对应的手段。
+5. 数据关联从相邻帧跟踪一直延伸到回环。
+6. 在独立高斯假设下，后端是加权非线性最小二乘。
+7. 因子的连接方式决定矩阵稀疏性和填充。
+8. 关键帧、Schur 补、边缘化、位姿图都是在删表示的同时留信息。
+9. 多传感器是多个因子约束同一状态。
+10. 可用系统同时面对精度、可观性、延迟、失败检测和计算预算。
 
-Schur：
-
-> 消掉 landmarks。
-
-Marginalization：
-
-> 移出旧 states。
-
-共同目标都是：
-
-减少表示规模，同时尽量保留有价值的信息
-
-
-### Q3：为什么一个拥有非常强 Neural Front-end 的 SLAM，仍然可能因为几何问题失败？
-
-**参考答案**
-
-因为神经网络可以改善：
-
-- matching
-- depth
-- feature
-
-但如果系统本身：
-
-- motion degenerate
-- scale unobservable
-- calibration wrong
-- timestamp wrong
-- long-term constraint absent
-
-这些属于：
-
-$$
-State\ Estimation / Geometry
-$$
-
-问题。 网络并不会自动让这些物理约束消失。
-
-
-### Q4：为什么机器人定位系统通常需要“快但不够准”和“慢但更准”的两个层次？
-
-**参考答案**
-
-因为实时控制需要：
-
-Low latency
-
-而高精度优化需要：
-
-$$
-More\ measurements + More\ computation
-$$
-
-所以：
-
-$$
-Fast\ Propagation / Tracking
-$$
-
-保证即时响应，
-
-$$
-Local / Global Optimization
-$$
-
-不断修正结果。 两者是不同需求。
-
-
-### Q5：如果当前 Camera 突然完全失效 2 秒，VIO 为什么还能暂时工作，但不能长期依赖 IMU？
-
-**参考答案**
-
-因为 IMU 可以：
-
-Propagate 短时间 motion。
-
-但是：
-
-$$
-Bias + Noise
-$$
-
-会持续积分，
-
-最终导致：
-
-Orientation, Velocity, Position 快速 drift。 所以它是短期桥梁，不是永久替代 Camera。
-
-
-### Q6：如果系统 Loop Closure 很强，是不是 Odometry 差一点也无所谓？
-
-**参考答案**
-
-不是。 Loop Closure 通常稀疏而偶发。 两次 Loop 之间仍然要靠 Odometry / Tracking。
-
-而且如果 local odometry 太差：
-
-- 地图可能已经变形严重
-- candidate search 变难
-- geometric verification 也可能失败
-
-所以：
-
-$$
-\boxed{ Good\ local\ odometry + Good\ loop\ closure }
-$$
-
-缺一不可。
-
-
-### Q7：为什么真正成熟的 State Estimator 必须有 Failure Detection？
+## 学习中的问题
 
 <details>
+<summary>Q1：为什么说核心资源是信息，而不只是算力？</summary>
 
-<summary>参考答案</summary>
-
-因为 estimator 不可能永远拥有足够 information。
-
-如果已经：
-
-Tracking Lost 却继续输出高置信 Pose， 下游会把错误状态当真。
-
-所以真正可靠系统必须同时估计：
-
-> 我在哪里？
-
-以及：
-
-> 我现在有多确定？
+沿某个方向若 $$Jv = 0$$，残差不随该方向变化，再强的求解器也得不到对应的约束。算力用来解已经存在的 $$H\Delta x = -b$$，不创造观测模型里没有的信息。见 Chapter 39 与 Chapter 42–44。
 
 </details>
 
-### Q8：如果以后你看到一个新的机器人定位算法，第一步应该看它网络 backbone 还是 State Definition？
+<details>
+<summary>Q2：关键帧、边缘化和 Schur 补为什么放在一起？</summary>
 
-**参考答案**
+状态和数据持续增长，计算有上限。关键帧不保留每一帧；Schur 补在当前线性系统里先消点；边缘化移出旧状态并留下先验。三者都是压缩，保留的信息类型不同。见 Chapter 40–41 与 Chapter 42–44。
 
-优先看：
+</details>
 
-State Definition
+<details>
+<summary>Q3：前端换成很强的网络之后，为什么仍会因几何失败？</summary>
 
-然后看：
+网络可以改变匹配、深度或描述。运动退化、尺度不可观、标定错误、时间戳错误、缺少长程约束，仍是状态估计问题。这些约束不会因为对应更准而自动出现。
 
-$$
-Measurement / Factor
-$$
+</details>
 
-再看：
+<details>
+<summary>Q4：为什么需要一层快、一层慢？</summary>
 
-$$
-Optimization / Update
-$$
+控制要低延迟，传播和跟踪在传感器节拍上给出位姿。更准的结果需要更多测量和更多迭代，由局部优化和全局位姿图稍后写回。两层改的是不同时间范围，见 Chapter 48。
 
-最后再看某个具体 neural backbone。
+</details>
 
-因为前面三项决定了：
+<details>
+<summary>Q5：相机突然失效两秒，VIO 为什么还能工作一会儿？</summary>
 
-> 它到底在解决什么状态估计问题。
+IMU 用失效前的速度、姿态和 bias 做短时传播。bias 和噪声继续积分，位置和速度会漂，所以这是桥梁，不是相机的替代。残差结构见 Chapter 47。没有固定的“安全秒数”。
 
+</details>
 
-## 下一阶段
+<details>
+<summary>Q6：回环很强，里程计是否就可以差一点？</summary>
 
-Part IV Chapter 37–48 已完成。下一阶段进入 Part V Modern Robot Intelligence，可从动态与语义 SLAM、NeRF／3DGS 的场景表示开始，再学习 World Model 与 Embodied AI。VIO/LIO 基础已在 Chapter 47 完成，后续仅按需要深化。
+回环稀疏。两次回环之间的地图形状、候选检索和几何验证都依赖局部里程计。局部轨迹若已经严重变形，长程边更难被验证。需要局部里程计和回环一起工作。
 
-## 相关笔记与来源
+</details>
 
-[Part IV 目录](README.md) · [现代 SLAM 系统设计](modern-slam-pipeline.md) · [课程计划](../study-plan.md)。本页由 Chapter 48 草稿中的阶段回顾、系统总图和八道综合自测整理。
+<details>
+<summary>Q7：为什么估计器要有失败检测？</summary>
+
+信息不够时仍输出高置信位姿，下游会把错误状态当成真值。跟踪丢失后应进入重定位，而不是沿用最后一次增量。系统要给出位姿，也要给出“现在是否可信”。
+
+</details>
+
+<details>
+<summary>Q8：看到一个新的定位算法，先看网络结构还是状态定义？</summary>
+
+先看状态（位姿、速度、bias、地图元素），再看测量因子和更新方式，然后看关联与失败恢复。网络若存在，是其中某个测量模块的实现。前面几项决定它在解哪一个估计问题。
+
+</details>
+
+## 本章小结
+
+Part IV 从联合估计走到稀疏优化和分层实时系统。复习时按“这条测量约束哪些变量、哪个方向没有信息、结果被哪一层延迟写回”三问回看各章。
+
+## 相关笔记
+
+[Part IV 目录](README.md) · [现代 SLAM 流程](modern-slam-pipeline.md) · [课程计划](../study-plan.md)
+
+下一阶段的动态与语义、场景表示不在本目录展开。VIO/LIO 的基础已在 Chapter 47。

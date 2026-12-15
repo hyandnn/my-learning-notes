@@ -1,6 +1,6 @@
 ---
 title: Part II · 概率状态估计
-description: Part II · 概率状态估计的核心问题、推导与自测。
+description: 从信息与不确定性出发，建立分布、滤波和非线性估计主线。
 icon: book-open
 ---
 
@@ -12,21 +12,17 @@ icon: book-open
 
 | 章节 | 阅读主题 | 本章解决的问题 |
 | --- | --- | --- |
-| Chapter 9 | [什么才是真正的信息？](information.md) | 什么才是真正的信息？的核心问题、推导与自测。 |
-| Chapter 10 | [为什么机器人必须维护不确定性？](uncertainty.md) | 为什么机器人必须维护不确定性？的核心问题、推导与自测。 |
-| Chapter 11 | [观测可信度与残差](observation-validation.md) | 观测可信度与残差的核心问题、推导与自测。 |
-| Chapter 11.5 | [从 Data 到 Constraint](data-to-constraint.md) | 从 Data 到 Constraint的核心问题、推导与自测。 |
-| Chapter 12 | [约束为什么是估计的语言？](constraints.md) | 约束为什么是估计的语言？的核心问题、推导与自测。 |
-| Chapter 13 | [从最佳估计到概率分布](probability-distributions.md) | 从最佳估计到概率分布的核心问题、推导与自测。 |
-| Chapter 14 | [为什么 Gaussian 如此常用？](gaussian.md) | 为什么 Gaussian 如此常用？的核心问题、推导与自测。 |
-| Chapter 15 | [Bayes Filter](bayes-filter.md) | Bayes Filter的核心问题、推导与自测。 |
-| Chapter 16 | [Kalman Filter 的一维推导](kalman-filter.md) | Kalman Filter 的一维推导的核心问题、推导与自测。 |
-| Chapter 17 | [位置与速度 Kalman Filter](position-velocity-kf.md) | 位置与速度 Kalman Filter的核心问题、推导与自测。 |
-| Chapter 18-19 | [可观测性与信息强度](observability.md) | 可观测性与信息强度的核心问题、推导与自测。 |
-| Chapter 20 | [Jacobian 与线性化](jacobian.md) | Jacobian 与线性化的核心问题、推导与自测。 |
-| Chapter 21 | [Extended Kalman Filter](ekf.md) | Extended Kalman Filter的核心问题、推导与自测。 |
-| Chapter 22 | [Unscented Kalman Filter](ukf.md) | Unscented Kalman Filter的核心问题、推导与自测。 |
-| Chapter 23 | [非 Gaussian 滤波与方法选择](non-gaussian-filters.md) | 非 Gaussian 滤波与方法选择的核心问题、推导与自测。 |
-| 阶段总结 | [Part II 回顾与自测](summary.md) | Part II 回顾与自测的核心问题、推导与自测。 |
+| Chapter 8 | [信息与不确定性](information.md) | 什么是有效信息，为何必须维护不确定性。 |
+| Chapter 9 | [观测可信度与残差](observation-validation.md) | 如何判断观测是否与当前 Belief 相容。 |
+| Chapter 10 | [从 Data 到 Constraint](constraints.md) | 原始数据如何变成对状态的软约束。 |
+| Chapter 11 | [从最佳估计到 Gaussian Belief](gaussian.md) | Belief 如何表示，Gaussian 为何常用。 |
+| Chapter 12 | [Bayes Filter](bayes-filter.md) | 递推状态估计的概率框架。 |
+| Chapter 13 | [Kalman Filter](kalman-filter.md) | 一维推导与位置-速度线性模型。 |
+| Chapter 14 | [可观测性与信息强度](observability.md) | 哪些状态方向能被信息约束。 |
+| Chapter 15 | [Jacobian 与线性化](jacobian.md) | 非线性模型如何局部线性化。 |
+| Chapter 16 | [Extended Kalman Filter](ekf.md) | 一阶线性化下的递推滤波。 |
+| Chapter 17 | [Unscented Kalman Filter](ukf.md) | 用 sigma 点传播均值与协方差。 |
+| Chapter 18 | [非 Gaussian 滤波与方法选择](non-gaussian-filters.md) | 多峰与非高斯情形如何选型。 |
+| 阶段总结 | [Part II 回顾与自测](summary.md) | 把信息、约束、分布与滤波串成主线。 |
 
-> 已有内容已迁移；保留课程推导、例题与思考题。迁移和排版检查不等同于全面技术审校。
+> 已按课程规则合并相邻重复章并压缩口语铺垫；保留核心推导、例题与思考题。

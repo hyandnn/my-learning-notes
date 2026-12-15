@@ -1,6 +1,6 @@
 ---
 title: 扫描匹配与 ICP
-description: 如何在 SE(3) 上对齐点云，并识别局部收敛与几何退化？
+description: 如何在 SE(3) 上交替建立点对应并更新位姿，以及小残差和退化分别说明什么？
 icon: book-open
 course: Robot Perception & SLAM
 part: Part III Spatial State Estimation
@@ -15,605 +15,144 @@ tags: [slam, geometry, state-estimation]
 
 ## 本章目标
 
-理解 ICP 的对应搜索、残差、局部更新、退化与 SLAM 前端角色。
+写出点到点和点到面 ICP 的残差、左扰动雅可比和一步高斯–牛顿更新，并区分“拟合得好”和“位姿可观测”。
+
+## 本章位置
+
+[已知地图定位与数据关联](localization.md) 处理离散地标对应。本章把对应换成点云里的最近点或局部平面，优化变量是 $$SE(3)$$。它是前端里程计的一种模块，不是完整 SLAM。
+
+## 核心问题
+
+两帧点云之间的刚体变换怎样迭代估计？残差已经很小、或海森矩阵有接近零的特征值时，分别能下什么结论？
 
 ## 前置知识
 
-[SE(3)](se3.md)、[位姿不确定性](pose-uncertainty.md)、[数据关联](data-association.md)、[可观测性](../probabilistic/observability.md)。
+[SE(3)](se3.md) 的左扰动、[位姿不确定性](pose-uncertainty.md) 中的点雅可比、[数据关联](localization.md) 中的离群点。可观测性见 [可观测性](../probabilistic/observability.md)。
 
-## 定义与假设
+## 符号与假设
 
-T 把源点 p_i 映射到目标坐标系；对应 q_i 与单位法向 n_i 也在目标系中。每次线性化暂时固定对应关系，采用左扰动及 [δρ,δφ] 排列；要求足够重叠、合理初值和有效几何约束。
+$$T$$ 把源点 $$p_i$$ 变到目标坐标系，对应点 $$q_i$$ 和单位法向 $$n_i$$ 也在目标系。每次线性化暂时固定对应。扰动排列为 $$[\delta\rho^\top,\delta\phi^\top]^\top$$，使用左扰动。需要足够重叠、可用的初值和有效几何；法向在一次局部求解中保持不变。
 
-现在来到 Part III 最后一章。
+## 正文
 
-我们有两帧 Point Cloud：
+### 交替：对应，然后位姿
 
-$$
-P=\{p_i\}
-$$
-
-$$
-Q=\{q_j\}
-$$
-
-希望找到：
-
-$$
-T\in SE(3)
-$$
-
-使：
-
-$$
-TP
-$$
-
-尽可能与：
-
-$$
-Q
-$$
-
-对齐。
-
-这就是：
-
-$$
-\boxed{\text{Scan Matching}}
-$$
-
-ICP 是其中最经典的方法之一。
-
----
-
-## 1. ICP 的基本思想
-
-ICP：
-
-> Iterative Closest Point。
-
-最基础流程：
-
-```
-Initial Pose
-    ↓
-Transform Source Cloud
-    ↓
-Find Correspondence
-    ↓
-Estimate Better Pose
-    ↓
-Transform Again
-    ↓
-Repeat
-```
-
-即：
-
-$$
-T_0 \rightarrow T_1 \rightarrow T_2 \rightarrow\cdots
-$$
-
-直到收敛。
-
----
-
-## 2. Point-to-Point ICP
-
-假设 Correspondence 已知：
-
-$$
-p_i\leftrightarrow q_i
-$$
-
-优化：
-
-$$
-\boxed{ \min_{R,t} \sum_i \|Rp_i+t-q_i\|^2 }
-$$
-
-Residual：
-
-$$
-r_i=Rp_i+t-q_i
-$$
-
-每个点贡献三维 Residual。
-
----
-
-## 3. Point-to-Plane ICP
-
-如果目标点：
-
-$$
-q_i
-$$
-
-对应表面法向：
-
-$$
-n_i
-$$
-
-则：
-
-$$
-\boxed{ r_i = n_i^T(Rp_i+t-q_i) }
-$$
-
-只惩罚沿 Normal Direction 的距离。
-
-直觉上：
-
-> 一个点只要落到目标表面上就够了，不必强迫它精准对应目标点本身。
-
-对于局部平滑 Surface，Point-to-Plane 往往比 Point-to-Point 收敛更快。
-
----
-
-## 4. 为什么 Point-to-Plane 更符合 Surface Alignment？
-
-想象两面墙。
-
-Source Point：
-
-```
-•
-```
-
-Target 上最近点：
-
-```
-        •
-```
-
-沿墙面切向可能差很多，但两者其实属于同一面墙。
-
-Point-to-Point 会惩罚切向差异。
-
-Point-to-Plane 主要看：
-
-> Source 有没有落到目标 Plane 上。
-
-因此对于连续 Surface：
-
-$$
-\boxed{\text{Normal Direction carries stronger geometric constraint}}
-$$
-
----
-
-## 5. ICP 中 $$SE(3)$$ 如何出现？
-
-当前估计：
-
-$$
-T
-$$
-
-使用六维小增量：
-
-$$
-\delta\xi\in\mathbb R^6
-$$
-
-更新：
-
-$$
-T_{\text{new}} = \operatorname{Exp}(\delta\xi^\wedge)T
-$$
-
-Residual 线性化：
-
-$$
-r(T_{\text{new}}) \approx r(T)+J\delta\xi
-$$
-
-然后求：
-
-$$
-\boxed{ \delta\xi^* = \arg\min \|r+J\delta\xi\|^2 }
-$$
-
-这就是我们前面为什么花那么多时间学：
-
-$$
-SE(3),\quad \mathfrak{se}(3),\quad Exp
-$$
-
-它们现在真正进入 Optimization。
-
----
-
-## 6. Gauss–Newton
-
-把所有 Residual 堆起来：
-
-$$
-r
-$$
-
-Jacobian：
-
-$$
-J
-$$
-
-优化：
-
-$$
-\min_{\delta\xi} \|r+J\delta\xi\|^2
-$$
-
-Normal Equation：
-
-$$
-\boxed{ J^TJ\delta\xi=-J^Tr }
-$$
+扫描匹配寻找 $$T\in SE(3)$$，使变换后的源点云贴近目标点云。ICP 的循环是：用当前位姿变换源点，找对应，估计更好的位姿，再重复。对应关系依赖当前位姿，所以这是局部优化。初值可以来自轮式里程计、IMU、匀速模型、上一帧或特征匹配。初值太远时，真对应 $$A\leftrightarrow A$$ 会被最近邻换成 $$A\leftrightarrow B$$，之后的更新沿着错误对应走。
 
-所以：
+### 两种残差
 
-$$
-\delta\xi = -(J^TJ)^{-1}J^Tr
-$$
-
-实际工程不会真的显式求逆，通常使用线性求解器。
-
-更新：
-
-$$
-T\leftarrow \operatorname{Exp}(\delta\xi)T
-$$
-
-不断迭代。
-
----
-
-## 7. ICP 为什么需要 Initial Guess？
-
-ICP 的 Correspondence 通常基于当前 Pose 找最近点。
-
-如果 Initial Pose 太差：
-
-```
-真正对应 A ↔ A
-```
-
-但当前位置太远：
-
-```
-算法找到 A ↔ B
-```
-
-于是优化会根据错误 Correspondence 往错误方向走。
-
-所以 ICP 通常是：
-
-$$
-\boxed{\text{Local Optimization}}
-$$
-
-而不是 Global Localization Algorithm。
-
-Initial Guess 可以来自：
-
-- Wheel Odometry；
-- IMU；
-- Constant Velocity；
-- Previous Frame；
-- Feature Matching。
-
----
-
-## 8. ICP 的 Local Minimum
-
-即使 Residual 最后很小：
-
-$$
-\sum r_i^2\rightarrow small
-$$
-
-也不能证明：
-
-$$
-T=T_{\text{truth}}
-$$
-
-因为可能存在：
-
-- Repetitive Structure；
-- Wrong Correspondence；
-- Symmetry；
-- Partial Overlap；
-- Local Minimum。
-
-这与 Part II 的残差诊断结论一致：
-
-> **Residual 很小并不意味着 State Estimate 一定可靠。**
-
-扫描匹配提供了这一结论的具体例子。
-
----
-
-## 9. Degeneracy
-
-想象 LiDAR 只看到一面巨大平墙。
-
-Point-to-Plane ICP 可以很好约束：
-
-> 垂直于墙面的 Translation。
-
-但沿墙面滑动：
-
-$$
-\delta t_{\parallel}
-$$
-
-Residual 几乎不变。
-
-某些 Rotation Direction 也可能约束很弱。
-
-于是：
-
-$$
-J^TJ
-$$
-
-出现很小的 Eigenvalue。
-
-这意味着：
-
-$$
-\boxed{\text{某些 Pose Direction 几乎不可观测}}
-$$
-
-这就是 Part II 的 Observability / Information Strength 在 Scan Matching 中最具体的体现之一。
-
----
-
-## 10. Hessian 的 Eigenvalue
-
-近似 Hessian：
-
-$$
-H=J^TJ
-$$
-
-Eigen Decomposition：
-
-$$
-H=V\Lambda V^T
-$$
-
-如果：
-
-$$
-\lambda_i\gg0
-$$
-
-说明对应方向有很强 Constraint。
-
-如果：
-
-$$
-\lambda_i\approx0
-$$
-
-说明对应方向：
-
-> 数据几乎提供不了信息。
-
-因此 Degeneracy 不是一句：
-
-> “点云质量不好。”
-
-而可以具体分析：
-
-> 哪个 State Direction 缺乏 Information？
-
----
-
-## 11. Correspondence Filtering
-
-实际 ICP 不会接受所有最近点。
-
-通常加入：
-
-- Maximum distance；
-- Normal consistency；
-- Boundary rejection；
-- Robust kernel；
-- Trimmed ICP；
-- Semantic filtering。
-
-因为 Correspondence 本身就是 Data Association。
-
-所以 Chapter 35 和 Chapter 36 并不是两个完全独立的话题。
-
----
-
-## 12. Robust Loss
-
-普通 Least Squares：
-
-$$
-\min\sum r_i^2
-$$
-
-会让巨大 Outlier 产生巨大影响。
-
-可以改为：
+对应已知时，点到点最小化
 
 $$
-\boxed{ \min\sum\rho(r_i) }
+\sum_i\|Rp_i+t-q_i\|^2,\qquad r_i=Rp_i+t-q_i.
 $$
 
-例如：
+每个点贡献三维残差，切向偏差也会被惩罚。
 
-- Huber；
-- Cauchy；
-- Tukey。
+目标表面有单位法向时，点到面只惩罚法向距离：
 
-对于小 Residual：
-
 $$
-\rho(r)\approx r^2
+r_i=n_i^\top(Rp_i+t-q_i).
 $$
-
-对于巨大 Residual：
-
-> 不再让 Cost 二次爆炸。
-
-本质上是在说：
 
-> 我不完全相信每一个 Correspondence 都来自同一个 Gaussian Noise Model。
+墙上的点沿墙滑动仍在同一表面上。点到点把切向错位当成误差；点到面主要问点有没有落到平面上。局部光滑表面因此常用点到面，收敛往往更快。法向约束强于切向，是几何上的结论，不是任何场景都点数越多越好。
 
----
+### 左扰动下的一步更新
 
-## 13. Scan-to-Scan 与 Scan-to-Map
+当前估计为 $$T$$，令 $$s_i=Rp_i+t$$。左扰动 $$\operatorname{Exp}(\delta\xi^\wedge)\,T$$ 使
 
-### Scan-to-Scan
-
-当前帧：
-
-$$
-S_t
-$$
-
-匹配上一帧：
-
 $$
-S_{t-1}
+\delta s_i\approx\delta\rho-s_i^\wedge\delta\phi.
 $$
 
-得到：
+于是
 
 $$
-T_{t-1,t}
+J_i^{\mathrm{point}}=\begin{bmatrix}I&-s_i^\wedge\end{bmatrix},\qquad J_i^{\mathrm{plane}}=n_i^\top\begin{bmatrix}I&-s_i^\wedge\end{bmatrix},
 $$
-
-优点：
-
-- Map 小；
-- 计算简单。
 
-缺点：
+尺寸分别是 $$3\times6$$ 和 $$1\times6$$。堆叠残差后解
 
-> Error 一帧一帧累积。
-
----
-
-### Scan-to-Map
-
-当前 Scan：
-
 $$
-S_t
+\min_{\delta\xi}\|r+J\delta\xi\|^2.
 $$
 
-直接匹配 Local Map：
+目标 $$E=\|r+J\delta\xi\|^2$$ 对 $$\delta\xi$$ 求导并令梯度为零：
 
 $$
-M
+J^\top J\,\delta\xi=-J^\top r.
 $$
-
-多个历史帧共同形成 Map。
-
-通常提供：
-
-- 更丰富 Geometry；
-- 更强 Constraint；
-- 更稳定 Pose。
-
-现代 LiDAR Odometry 很多会使用类似思想。
 
----
+$$J^\top J$$ 可逆时 $$\delta\xi=-(J^\top J)^{-1}J^\top r$$；实现用线性求解器，不显式求逆。更新 $$T\leftarrow\operatorname{Exp}(\delta\xi)\,T$$，然后重新找对应。带权时信息矩阵是 $$J^\top WJ$$。右扰动的杠杆臂要用体系中的点，雅可比与这里不同。
 
-## 14. ICP 和 SLAM 是什么关系？
+退化时 $$J^\top J$$ 奇异或病态，需要阻尼、先验或显式处理零空间，不能直接求逆。
 
-ICP 本身不是 SLAM。
+### 小残差、局部极小和退化
 
-它解决的是：
+残差平方和变小，只说明在当前对应下拟合较好，不证明 $$T$$ 等于真值。重复结构、错误对应、对称、部分重叠都会留下局部极小。这和 Part II 的结论相同：残差小不等于状态可靠。
 
-$$
-\boxed{\text{Relative Pose / Registration}}
-$$
+一面理想大平面上，点到面残差对三类增量几乎为零：平面内的两个平移，以及绕法向的旋转。法向平移和其余两个转动被留下。近似海森 $$H=J^\top J=V\Lambda V^\top$$ 里，很大的 $$\lambda_i$$ 表示该特征向量方向约束强，接近零表示数据几乎不提供信息。退化是某些位姿方向不可观测，不是一句“点云质量不好”。特征值还受残差单位、平移/旋转尺度和采样密度影响，跨场景比较前要统一尺度。把同一平面上的点加密，只是重复已有法向，零空间还在。
 
-它可以成为 SLAM Front-end 的一部分：
-
-```
-Sensor
-  ↓
-Scan Matching
-  ↓
-Relative Pose
-  ↓
-Odometry
-  ↓
-Keyframes
-  ↓
-Backend Optimization
-  ↓
-Map
-```
-
-所以：
+长直走廊是这个几何的常见例子：两侧墙约束横向，沿走廊的平移可以在残差几乎不变时漂走。真实场景仍要看本次法向和海森，不能只凭“走廊”两个字指定弱方向。
 
-$$
-\boxed{ \text{ICP 可用于 Scan Matching，并构成 SLAM Frontend 的一个模块} }
-$$
+对应本身就是数据关联。常用距离上限、法向一致性、边界剔除、鲁棒核和裁剪。普通 $$\sum r_i^2$$ 让离群点主导代价；Huber、Cauchy、Tukey 等 $$\rho(r)$$ 在小残差处接近平方，在大残差处不再二次增长。这是在承认并非每个对应都来自同一个高斯。
 
-大致可以这么理解。
+### 在系统里的位置
 
-## 补充推导：左扰动下的 ICP Jacobian
+帧到帧匹配得到 $${}^{t-1}T_t$$，地图小、计算短，误差逐帧积累。帧到局部地图用多帧形成的地图做约束，几何通常更丰富，位姿更稳，仍是局部配准。
 
-令 s_i = Rp_i + t，左扰动使 δs_i ≈ δρ − s_i^∧δφ。因此点到点与点到面 Jacobian 分别是：
+ICP 解决的是相对位姿或配准。它可以放进前端：扫描匹配产生相对位姿和里程计，再交给关键帧和后端。它不估计未知地图的全局一致性，也不是全局定位算法。
 
-$$
-J_i^{\mathrm{point}}=[I\; -s_i^\wedge],\qquad
-J_i^{\mathrm{plane}}=n_i^T[I\; -s_i^\wedge].
-$$
+## 公式推导
 
-维度分别为 3×6 与 1×6，法向在本次局部求解中固定。对目标 E = ‖r+Jδξ‖² 求导：
+### 正规方程
 
-$$
-\nabla E=2J^T(r+J\delta\xi)=0
-\quad\Longrightarrow\quad J^TJ\delta\xi=-J^Tr.
-$$
+$$E=(r+J\delta\xi)^\top(r+J\delta\xi)$$。对列向量 $$\delta\xi$$ 展开，线性项系数是 $$2J^\top(r+J\delta\xi)$$。令其为零得到 $$J^\top J\,\delta\xi=-J^\top r$$。此处对应和法向固定，所以 $$J$$ 不含“最近点突然跳到另一个点”的导数。对应一更新，线性化就要重做。
 
 ### 推导得到什么
 
-Gauss–Newton 解出的是当前对应与线性化点附近的增量。前文逆矩阵表达式只在 JᵀJ 非奇异时成立；退化时需要阻尼、先验或处理零空间，不能直接求逆。
+高斯–牛顿给出的是当前对应、当前线性化点附近的切空间增量。
 
 ### 在 SLAM 中怎么用
 
-每次求解并更新位姿后重新建立对应关系。若加入测量权重，信息矩阵为 JᵀWJ；其特征值大小受残差单位、平移与旋转尺度和采样密度影响，跨场景比较前应统一尺度。
+每步注入 $$\operatorname{Exp}$$ 后再找对应。用海森的小特征方向判断走廊、平面这类退化，而不是只看一个匹配分数。弱方向可以交给其他传感器或后端先验。
 
-对于单一理想平面，沿平面两个方向的平移及绕法向的旋转不改变点到面残差。丰富点数不能替代丰富约束方向。
+## 关键直觉
 
-> 修订说明：草稿的 ICP ⊂ SLAM Frontend 仅表示模块关系，改为文字说明；补充 Jacobian、正规方程推导与 Hessian 可逆条件。小残差只能说明当前关联下拟合较好。
+- ICP 把数据关联和 $$SE(3)$$ 更新套在一个循环里。初值决定对应会不会从一开始就错。
+- 点到面忽略切向，是因为表面约束主要沿法向。
+- 残差小回答拟合；特征值回答可观测性。两件事要分开读。
 
-## 本章小结
+## 思考题
 
-ICP 交替建立对应并优化局部位姿增量。小残差不证明位姿正确，Hessian 的弱方向揭示局部退化；扫描匹配还需要初值、异常对应过滤与更完整的 SLAM 系统。
+### 思考题 1
 
-## 自测
-
-ICP 残差很小但 Hessian 有小特征值，说明什么？
+ICP 残差很小，但 $$J^\top J$$ 有一个接近零的特征值。说明什么？
 
 <details>
-
 <summary>参考答案</summary>
 
-当前对应下拟合良好，但某个局部位姿方向约束弱。应结合特征向量、统一尺度和场景几何诊断，而非只看一个匹配分数。
+当前对应下，点云贴合较好，但特征向量指出的那个局部位姿方向几乎没有几何约束。应看特征方向是否对应沿墙滑动、绕法向转动等场景结构，并确认平移与旋转的尺度已经可比。这不是“再减小阈值就会得到真值”，也不是单独一个匹配分数能说明的事。
 
 </details>
 
-## 相关章节与来源
+### 思考题 2
 
-- 上一章：[数据关联](data-association.md)
-- 下一篇：[Part III 回顾与自测](summary.md)
-- 后续应用：[非线性最小二乘](../mapping/nonlinear-least-squares.md)、[视觉／激光惯性状态估计](../mapping/visual-lidar-inertial.md)
-- 来源：本次新增的 Part III 课堂草稿，按实际课程内容整理。
+为什么只有一面墙时，增加同一平面上的点数不能补上全部六个自由度？
+
+<details>
+<summary>参考答案</summary>
+
+这些点的法向几乎平行，点到面雅可比的行都落在相似的约束方向上。沿平面的两个平移和绕法向的旋转仍在零空间附近。点数提高的是已有方向上的信息，不创造新的几何方向。需要其他朝向的表面，或别的传感器。
+
+</details>
+
+## 本章小结
+
+ICP 在固定对应下线性化 $$SE(3)$$ 增量，点到点与点到面的左扰动雅可比分别是 $$[I,-s^\wedge]$$ 和它与法向的积。更新后再重新配对。小残差只说明当前拟合，海森的弱方向说明局部退化。扫描匹配提供相对位姿，完整 SLAM 还要后端和地图。
+
+## 相关笔记
+
+- 上一章：[已知地图定位与数据关联](localization.md)
+- 阶段总结：[Part III 回顾与自测](summary.md)
+- 来源：压缩原扫描匹配笔记。雅可比与正规方程保留课堂的左扰动推导；鲁棒核只保留角色，不补具体分段公式。

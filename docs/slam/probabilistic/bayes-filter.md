@@ -116,4 +116,4 @@ Markov Assumption 使上一时刻 Belief 成为历史信息对当前状态的充
 
 ## 下一章
 
-[Week 2 Chapter 16：Kalman Filter](kalman-filter.md)
+[Kalman Filter](kalman-filter.md)

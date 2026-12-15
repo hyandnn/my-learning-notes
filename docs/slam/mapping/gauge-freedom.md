@@ -8,1759 +8,187 @@ week: 4
 chapter: 39
 chapter_type: lecture
 status: organized
-tags: [slam, mapping, state-estimation]
+tags: [slam, observability, gauge]
 ---
 
-# SLAM 可观测性与 Gauge Freedom
+# Chapter 39：SLAM 可观测性与 Gauge Freedom
 
 ## 本章目标
 
-哪些方向没有绝对信息，为什么要选定坐标基准？
+分清“估不准”“当前运动退化”和“问题本身没有绝对坐标”，并知道基准是怎样被固定的。
 
-## 前置知识
+## 本章位置
 
-[可观测性](../probabilistic/observability.md)、[EKF-SLAM](ekf-slam.md)。
-
-## 定义与假设
-
-默认讨论相对观测、静态场景且没有绝对位置或航向信息的连通系统。Gauge 的维数随传感器、已知尺度、重力参考和运动激励改变，不能对所有 SLAM 系统固定套用一个数字。
+联合估计已经写成残差或协方差。本章说明：相对测量的代价对某些全局方向完全平坦。后面的 BA、Pose Graph 和 VIO 都要处理这里留下的零空间。
 
 ## 核心问题
 
+两套世界坐标不同的地图，为什么可以同样正确？固定第一帧之后，得到了什么，又没有得到什么？
 
-这一章非常关键，因为它回答一个看似奇怪、但实际上决定 SLAM 数学结构的问题：
+## 基本假设
 
->  **为什么 SLAM 里经常要固定第一帧？**
+- 本章的“不可观”指：在给定传感器模型下，后验对某个方向没有信息。它是模型的性质，不是“世界没有位置”。
+- 只使用相对位姿或相对地标观测时，整体刚体变换不改变任何残差。
+- 单目投影还对全局尺度不敏感。双目、RGB-D、有尺度的激光不在此列。
+- Hessian 是否差一个 $$1/2$$ 的常数，取决于代价写法，不改变零空间。
 
-很多人看到代码里：
+## 正文
 
-```
-setFixed(first_pose);
-```
+### 相对观测的自由度
 
-或者看到优化时：
+两个位姿之间的相对变换、一个地标相对相机的方位，在整张地图一起平移后保持不变。平面上，全体未知量可以加同一个 $$\Delta x, \Delta y$$ 和同一个 $$\Delta\theta$$，所有相对残差不动。这是 3 个自由度。三维刚体则是 3 个平移加 3 个旋转，共 6 个。
 
-$$
-T_0 = I
-$$
-
-会把它理解成一种“工程习惯”。 其实不是。
-
-背后原因是：
-
-SLAM 本身存在不可观测自由度
-
-也就是：
-
-Gauge Freedom 这一章我们把这个问题彻底讲清楚。
-
-## 相对观测与坐标自由度
-
-### 1. 先从一个极简单例子开始
-
-假设二维世界里有一个机器人和两个 Landmark。
-
-机器人轨迹：
-
-```
-x0 ---- x1 ---- x2
-```
-
-Landmark：
-
-```
-      A
-
-              B
-```
-
-机器人通过传感器知道：
-
-$$
-x_0 \rightarrow A
-$$
-
-距离和方向是多少。
-
-又知道：
-
-$$
-x_1 \rightarrow A
-$$
-
-以及：
-
-$$
-x_2 \rightarrow B
-$$
-
-这些测量，本质上描述的是：
-
->  **相对关系。**
-
-比如：
-
-$$
-A-x_0
-$$
-
-而不是：
-
-$$
-A = 12.3m
-$$
-
-这种绝对世界坐标。
-
-### 2. 整个地图一起平移会怎样？
-
-假设原来的地图是：
-
-```
-A
-
-x0 ---- x1 ---- x2
-
-                B
-```
-
-现在我把整个系统向右平移 10 米：
-
-```
-          A
-
-          x0 ---- x1 ---- x2
-
-                          B
-```
-
-注意：
-
-机器人和 Landmark 全部一起移动。
-
-也就是：
-
-$$
-x_i' = x_i + t
-$$
-
-$$
-m_j' = m_j + t
-$$
-
-其中：
-
-$$
-t = \begin{bmatrix} 10\\ 0 \end{bmatrix}
-$$
-
-问题来了：
-
-机器人测到 Landmark 的相对距离变了吗？ 没有。
-
-比如：
-
-$$
-m_j'-x_i'
-$$
-
-等于：
-
-$$
-(m_j+t)-(x_i+t)
-$$
-
-于是：
-
-$$
-m_j'-x_i'=m_j-x_i
-$$
-
-所以所有 observation：
-
-$$
-z
-$$
-
-完全不变。
-
-### 3. 这意味着什么？
-
-这意味着：
-
-> 单靠这些相对 measurement，你根本没法知道整个地图是在 $$x=0$$ 附近，还是 $$x=100m$$ 附近。
-
-两套解：
-
-$$
-X
-$$
-
-和：
-
-$$
-X'
-$$
-
-会产生完全一样的观测。
-
-所以：
-
-Global Translation is unobservable 这就是不可观测性。
-
-### 4. 再整体旋转一次
-
-假设整个地图：
-
-```
-x0 ---- x1 ---- x2
-       \
-        A
-```
-
-整体旋转：
-
-$$
-30^\circ
-$$
-
-机器人、轨迹、landmarks 全部一起旋转。 相对几何关系仍然不变。
-
-所以：
-
-Global Rotation is also unobservable
-
-对于二维 SLAM：
-
-$$
-x,y,\theta
-$$
-
-通常有：
-
-$$
-\boxed{ 3\ DOF\ gauge\ freedom }
-$$
-
-也就是：
-
-- 全局 x 平移
-- 全局 y 平移
-- 全局旋转
-
-### 5. 三维 SLAM 呢？
-
-三维刚体变换：
-
-$$
-SE(3)
-$$
-
-有 6 个自由度：
-
-$$
-3\ translation + 3\ rotation
-$$
-
-如果系统完全依赖相对几何 measurement，没有任何绝对参考，那么：
-
-整个世界做任意刚体变换，measurement 都不变
-
-因此通常有：
-
-$$
-\boxed{ 6\ DOF\ gauge\ freedom }
-$$
-
-### 6. 这和“估计误差大”不是一回事
-
-这里要特别区分：
-
-#### 情况 A
-
-某个变量很难估准。
-
-例如：
-
-$$
-\sigma_x=5m
-$$
-
-它虽然非常不确定，但理论上 measurement 里还是有关于它的信息。
-
-这是：
-
-weakly observable
-
-#### 情况 B
-
-无论多少 measurement 都无法区分。
-
-例如整个地图整体平移：
-
-$$
-X
-$$
-
-和：
-
-$$
-X+t
-$$
-
-产生完全相同 measurement。
-
-这是：
-
-unobservable 不是“误差比较大”。
-
-而是：
-
-> 根本不存在唯一答案。
-
-### 7. 和我们之前讲的 Observability 接起来
-
-之前我们讲过：
-
-> Observability 是“能不能从 measurement 恢复某个 state”。
-
-现在 SLAM 就是一个非常典型的例子。
-
-比如你能知道：
-
-$$
-x_2-x_1
-$$
-
-因为 odometry 给了相对运动。
-
-但你不知道：
-
-$$
-x_1
-$$
-
-在世界坐标系里的绝对位置。
-
-所以：
-
-relative pose 可以 observable，
-
-而：
-
-global pose 不可 observable。
-
-### 8. 为什么这叫 Gauge Freedom？
-
-Gauge 这个词可以理解成：
-
->  **坐标系选择自由。**
-
-假设你画一个房间地图。
-
-你可以规定左下角是：
-
-$$
-(0,0)
-$$
-
-但我也可以规定门口是：
-
-$$
-(0,0)
-$$
-
-甚至把整个坐标轴旋转：
-
-$$
-45^\circ
-$$
-
-只要内部相对关系保持一致， 两张地图描述的是同一个真实几何结构。
-
-所以：
-
-Gauge Freedom 不是传感器出问题。 也不是算法缺陷。
-
-而是：
-
-> 世界坐标系本来就是人为定义的。
-
-### 9. 一个非常重要的理解
-
-SLAM 真正能恢复的是：
-
-relative geometry
-
-而不是天然存在的：
-
-absolute world coordinates 这句话很重要。
-
-因为现实世界并没有自动给机器人一个：
-
-```
-世界 x 轴
-世界 y 轴
-世界原点
-```
-
-这些都是我们人为选的。
-
-## 零空间、Hessian 与固定基准
-
-### 10. 那为什么程序里一定要固定一个 Pose？
-
-现在问题来了。
-
-假设我们做优化：
-
-$$
-\min_X \sum_i \|r_i(X)\|^2
-$$
-
-如果：
-
-$$
-X^*
-$$
-
-是最优解。
-
-那么：
-
-$$
-T X^*
-$$
-
-也可能是最优解。 也就是说有无穷多个等价解。
-
-例如：
-
-```
-solution A:
-x0 = 0
-x1 = 1
-x2 = 2
-```
-
-和：
-
-```
-solution B:
-x0 = 100
-x1 = 101
-x2 = 102
-```
-
-residual 完全一样。
-
-那么优化器会遇到一个问题：
-
-Solution is not unique
-
-### 11. Hessian 会发生什么？
-
-后面 Chapter 42 会详细讲 nonlinear least squares。 现在先提前看一点。
-
-优化里经常会得到：
-
-$$
-H\Delta x=-b
-$$
-
-其中：
-
-$$
-H=J^TJ
-$$
-
-如果系统有 gauge freedom，
-
-那么存在某个非零方向：
-
-$$
-v
-$$
-
-使得：
-
-$$
-Hv=0
-$$
-
-因为沿这个方向移动 state， cost 不变。
-
-所以：
-
-$$
-H
-$$
-
-会出现：
-
-null space
-
-导致：
-
-$$
-H
-$$
-
-不可逆或者病态。
-
-### 12. 举个直观的 1D 例子
-
-假设只有两个位置：
-
-$$
-x_1,x_2
-$$
-
-measurement：
-
-$$
-x_2-x_1=1
-$$
-
-cost：
-
-$$
-E=(x_2-x_1-1)^2
-$$
-
-满足条件的解有：
-
-$$
-x_1=0,\ x_2=1
-$$
-
-也可以：
-
-$$
-x_1=10,\ x_2=11
-$$
-
-甚至：
-
-$$
-x_1=-100,\ x_2=-99
-$$
-
-无穷多个解。
-
-因为约束只知道：
-
-$$
-x_2-x_1
-$$
-
-不知道绝对位置。
-
-### 13. 看 Hessian
-
-Residual：
-
-$$
-r=x_2-x_1-1
-$$
-
-Jacobian：
-
-$$
-J= [-1,\ 1]
-$$
-
-于是：
-
-$$
-H=J^TJ
-$$
-
-得到：
-
-$$
-H= \begin{bmatrix} 1 & -1\\ -1 & 1 \end{bmatrix}
-$$
-
-它的 determinant：
-
-$$
-1\cdot1-(-1)(-1)=0
-$$
-
-所以：
-
-H is singular
-
-它有一个 null direction：
-
-$$
-v= \begin{bmatrix} 1\\ 1 \end{bmatrix}
-$$
-
-这是什么意思？
-
-就是：
-
-$$
-x_1\rightarrow x_1+c
-$$
-
-$$
-x_2\rightarrow x_2+c
-$$
-
-同时平移， cost 不变。 这就是 Gauge Freedom 的数学版本。
-
-### 14. 怎么解决？
-
-最常见办法：
-
-Fix one pose
-
-例如：
-
-$$
-x_0=0
-$$
-
-或者三维里：
-
-$$
-T_0=I
-$$
-
-这样等于人为规定：
-
-> 第一帧就是世界坐标系。
-
-于是其他 pose 全部相对第一帧表达。
-
-### 15. 固定第一帧以后，是不是突然获得了绝对位置？
-
-不是。 这点非常重要。
-
-当你设置：
-
-$$
-T_0=I
-$$
-
-不是说：
-
-> 第一帧真的位于宇宙中的绝对原点。
-
-而是说：
-
-> 我人为选择第一帧作为坐标基准。
-
-这叫：
-
-Gauge Fixing 我们只是从无穷多个等价解里选一个代表。
-
-### 16. 一个生活化比喻
-
-假设三个人站成一排：
-
-```
-A ---- B ------ C
-```
-
-你知道：
-
-$$
-AB=1m
-$$
-
-$$
-BC=2m
-$$
-
-那么你完全知道他们之间的相对结构。 但是你不知道他们在地球哪个地方。
-
-可以在：
-
-```
-东京
-```
-
-也可以在：
-
-```
-北京
-```
-
-甚至整体转 90°。 只要相对距离没变， 内部 observation 全部一样。
-
-所以你规定：
-
-> A 的位置定义成 $$0$$。
-
-然后：
-
-$$
-B=1
-$$
-
-$$
-C=3
-$$
-
-问题就有唯一坐标表达了。
-
-## 传感器、尺度与运动激励
-
-### 17. Absolute Sensor 会发生什么？
-
-如果系统突然加入 GPS：
-
-$$
-x_{GPS}
-$$
-
-那事情就不一样了。
-
-GPS 会提供：
-
-absolute position 于是 global translation 不再完全自由。
-
-例如：
-
-$$
-x_0=GPS
-$$
-
-那么整个地图就不能随便平移了。
-
-### 18. IMU 会消除哪些自由度？
-
-这个问题很有意思。 IMU 能测 gravity direction。
-
-重力：
-
-$$
-g
-$$
-
-定义了一个天然方向。 因此 Roll 和 Pitch 可以被 gravity 约束。
-
-也就是说：
-
-gravity breaks some rotational gauge
-
-但是：
-
-$$
-yaw
-$$
-
-围绕重力方向旋转， 重力 measurement 不会改变。
-
-所以仅靠 IMU：
-
-$$
-Yaw
-$$
-
-通常仍然没有绝对参考。
-
-### 19. VIO 中常见的 Gauge Freedom
-
-对于 Visual-Inertial Odometry：
-
-IMU 给 gravity。
-
-所以：
-
-- Roll 可观
-- Pitch 可观
-
-但是：
-
-- global position 不可观
-- global yaw 不可观
-
-因此通常还有：
-
-$$
-\boxed{ 4\ unobservable\ DOF }
-$$
-
-即：
-
-$$
-x,y,z
-$$
-
-加：
-
-$$
-yaw
-$$
-
-### 20. 这为什么很重要？
-
-因为如果 estimator 错误地认为这些方向是 observable，
-
-它可能会：
-
-> 错误地减少 covariance。
-
-也就是说系统会越来越自信：
-
-$$
-P\downarrow
-$$
-
-但其实这些方向根本没有 measurement information。
-
-结果就是：
-
-Estimator inconsistency 这在 VIO / EKF 系统里特别重要。
-
-### 21. Monocular Visual SLAM 还有一个更麻烦的东西
-
-如果是单目相机：
-
-Monocular  Camera 仅通过图像，
-
-通常连绝对尺度：
-
-$$
-Scale
-$$
-
-都不知道。
-
-假设真实世界：
-
-```
-相机移动 1 m
-物体距离 5 m
-```
-
-如果全部乘 10：
-
-```
-相机移动 10 m
-物体距离 50 m
-```
-
-投影图像可能完全一样。
-
-因为透视投影本质：
-
-$$
-u=f\frac{X}{Z}
-$$
-
-如果：
-
-X →  sX Z →  sZ
-
-那么：
-
-$$
-\frac{sX}{sZ}=\frac{X}{Z}
-$$
-
-所以图像不变。
-
-### 22. 因此 Monocular SLAM 有 Scale Ambiguity
-
-它只能得到：
-
-up to scale
-
-也就是说地图形状可以正确：
-
-```
-房间长 : 宽 = 2 : 1
-```
-
-但到底是：
-
-$$
-2m\times1m
-$$
-
-还是：
-
-$$
-20m\times10m
-$$
-
-单目视觉本身不知道。
-
-### 23. 所以 Monocular SLAM 的 Gauge 更大
-
-普通三维 SLAM：
-
-$$
-SE(3)
-$$
-
-对应：
-
-$$
-6\ DOF
-$$
-
-而 monocular SLAM：
-
-$$
-Sim(3)
-$$
-
-还多一个：
-
-$$
-Scale
-$$
-
-所以总共：
-
-$$
-\boxed{ 7\ DOF }
-$$
-
-即：
-
-$$
-3\ translation + 3\ rotation + 1\ scale
-$$
-
-### 24. Sim(3) 是什么？
-
-你可能以后会经常看到：
-
-$$
-Sim(3)
-$$
-
-它比：
-
-$$
-SE(3)
-$$
-
-多一个 scale：
-
-$$
-s
-$$
-
-变换：
-
-$$
-p' = sRp+t
-$$
-
-而普通刚体变换：
-
-$$
-SE(3)
-$$
-
-是：
-
-$$
-p' = Rp+t
-$$
-
-没有 scale。
-
-这也是为什么一些 monocular SLAM loop closure 会使用：
-
-$$
-Sim(3)
-$$
-
-去修正：
-
-scale drift
-
-### 25. Stereo Camera 为什么没有这个问题？
-
-因为 stereo 有 baseline：
-
-$$
-b
-$$
-
-baseline 是一个真实物理长度。
-
-深度：
-
-$$
-Z=\frac{fb}{d}
-$$
-
-其中：
-
-- $$f$$：焦距
-- $$b$$：baseline
-- $$d$$：disparity
-
-因此 metric scale 可以恢复。 这点和你现在做 stereo 很直接相关。
-
-双目系统天然拥有：
-
-metric scale 而单目没有。
-
-### 26. RGB-D 也一样
-
-RGB-D 直接给：
-
-$$
-depth
-$$
-
-单位通常就是：
-
-$$
-m
-$$
-
-所以 scale 也是 observable 的。
-
-### 27. Monocular + IMU 呢？
-
-IMU 中有：
-
-acceleration
-
-真实物理单位：
-
-$$
-m/s^2
-$$
-
-并且 gravity magnitude：
-
-$$
-9.81m/s^2
-$$
-
-提供 metric information。
-
-因此经过足够运动激励后：
-
-scale can become observable 所以 monocular VIO 可以恢复 metric scale。
-
-### 28. 但注意“有 IMU”不代表立刻可观
-
-这里又回到我们 Part II 讲过的：
-
-Excitation 如果机器人完全静止， 或者运动非常退化， 一些状态还是很难估。 比如 IMU bias、scale 等。
-
-所以：
-
-> 是否 observable 不只取决于有没有 sensor，也取决于机器人怎么运动。
-
-### 29. Degenerate Motion
-
-举个经典例子。
-
-单目相机如果只做纯旋转：
-
-```
-camera
-↻
-```
-
-没有 translation。 那你几乎无法通过 parallax triangulate depth。 因为 triangulation 需要 baseline。
-
-于是 depth：
-
-$$
-Z
-$$
-
-变得不可观或者极弱可观。
-
-这就是：
-
-Degenerate Motion
-
-## Gauge、退化与弱可观测性
-
-### 30. 这和 Gauge Freedom 不完全一样
-
-要区分两个概念。
-
-#### Gauge Freedom
-
-是系统结构上天然存在的：
-
-例如：
-
-global translation 无论机器人怎么运动都没有绝对参考。
-
-#### Degeneracy
-
-是因为当前 sensor configuration 或 motion 导致的信息不足。
-
-例如：
-
-pure rotation 导致无法 triangulate depth。 如果以后产生 translation， 这个问题可能消失。
-
-所以：
-
-Gauge Freedom ≠  Degeneracy
-
-### 31. Weak Observability
-
-还有第三种情况：
-
-不是完全不可观， 也不是完全没问题。
-
-而是：
-
-information is very weak
-
-比如相机向前运动：
-
-```
-→
-```
-
-正前方非常远的 feature。 它的 image motion 很小。 所以 depth 对 measurement 的影响非常小。
-
-数学上：
-
-$$
-\frac{\partial z}{\partial Z}
-$$
-
-很小。
-
-于是：
-
-$$
-Depth
-$$
-
-虽然理论上 observable， 但估计得很差。
-
-这就是我们之前说的：
-
-> Observability 是理论 Yes/No，而工程上还有 information strength。
-
-### 32. 一个非常好的三层区分
-
-以后判断一个 state 时，可以按这三个层次：
-
-#### Level 1
-
-Unobservable 根本没有信息。
-
-例如：
-
-SLAM global translation
-
-#### Level 2
-
-Observable but weak 理论有信息，但 SNR 很低。
-
-例如：
-
-far depth
+单目还有尺度：投影只看见方向，
 
-#### Level 3
-
-Strongly observable measurement 对 state 非常敏感。 例如有较大 stereo disparity 的近距离目标。 这个分类在工程里非常实用。
-
-### 33. 为什么 Loop Closure 不能消除 Gauge Freedom？
-
-这是一个很好的思考题。
-
-你可能觉得：
-
-> Loop closure 给了很强的全局约束，那是不是就知道绝对位置了？
-
-不是。
-
-假设整个 trajectory 已经形成完美闭环：
-
-```
-┌──────┐
-│      │
-└──────┘
-```
-
-你仍然可以把整个闭环：
-
-- 向右平移
-- 向上平移
-- 整体旋转
-
-所有 loop constraints 仍然成立。
-
-所以：
-
-Loop Closure reduces drift, but does not create an absolute frame 这句话非常重要。
-
-### 34. Loop Closure 到底解决什么？
-
-它解决：
-
-relative inconsistency
-
-例如：
-
-机器人走了一圈以后：
-
-$$
-x_{100}
-$$
-
-和：
-
-$$
-x_0
-$$
-
-本来应该重合。
-
-但估计结果：
-
-```
-x0 ●
-
-        ● x100
-```
-
-Loop closure 会告诉 optimizer：
-
-$$
-x_{100}\approx x_0
-$$
-
-于是把 trajectory 拉回来。
-
-但最终整个地图位于：
-
-$$
-(0,0)
-$$
-
-还是：
-
-$$
-(100,100)
-$$
-
-并不重要。
-
-## 先验、绝对观测与估计一致性
-
-### 35. Anchor 和 Prior
-
-除了直接 fix 一个 pose，
-
-还可以给一个 prior：
-
-$$
-x_0\sim\mathcal N(\bar x_0,\Sigma_0)
-$$
-
-也就是：
-
-> 我认为第一帧大概在这里。
-
-如果：
-
-$$
-\Sigma_0
-$$
-
-非常小， 就相当于强约束。
-
-甚至：
-
-$$
-\Sigma_0\rightarrow0
-$$
-
-就接近 fixed pose。
-
-### 36. Fix 和 Prior 有什么区别？
-
-#### Fix
-
-$$
-x_0=\text{constant}
-$$
-
-优化器完全不允许它变化。
-
-#### Prior
-
-$$
-x_0\approx \bar x_0
-$$
-
-允许变化，
-
-但变化会增加 cost：
-
-$$
-r_{prior} = x_0-\bar x_0
-$$
-
-所以 prior 是一个软约束。
-
-### 37. GPS 本质上是什么？
-
-在 Factor Graph 里，
-
-GPS measurement 本质就是一个：
-
-Absolute Position Factor
-
-比如：
-
-$$
-r_{GPS} = p_t-p_{GPS}
-$$
-
-它会把 trajectory 锚定到真实世界坐标。
-
-所以从 graph perspective：
-
-```
-relative factors
-+
-absolute factor
-```
-
-Gauge Freedom 就会部分或者全部消失。
-
-### 38. Magnetometer 呢？
-
-Magnetometer 可以提供 heading reference。
-
-理论上它可以约束：
-
-$$
-Yaw
-$$
-
-于是：
-
-global yaw 也可能变得 observable。 当然现实里磁场干扰很多，所以工程上要谨慎。
-
-### 39. 一个很实用的传感器可观测性表
-
-大致可以这样理解：
-
-|Sensor|能提供的绝对参考|
-|---|---|
-|Camera only|基本没有|
-|Stereo|Metric scale|
-|RGB-D|Metric scale|
-|IMU|Gravity direction + metric acceleration|
-|GPS|Global position|
-|Magnetometer|Heading|
-|Wheel odometry|Relative motion|
-|LiDAR|Relative geometry|
-
-所以完整机器人系统往往通过传感器融合逐渐消除不同自由度的不确定性。
-
-### 40. 为什么这一章对工程特别重要？
-
-因为很多“算法崩了”的问题，
-
-其实不是：
-
-```
-optimizer 写错
-```
-
-而是：
-
-Problem itself is underconstrained
-
-比如：
-
-- 没有 anchor
-- 没有足够 parallax
-- 纯旋转
-- 特征全在同一平面
-- IMU 没激励
-- sensor configuration 有退化
-
-你如果不知道 observability， 可能一直调参数。 但其实根本没有足够 information。
-
-### 41. 一个很典型的工程判断
-
-以后遇到 estimator 不稳定，你可以先问：
-
-#### 第一问
-
-这个 state 理论上 observable 吗？
-
-如果 No：
-
-> 别调参数，没用。
-
-#### 第二问
-
-如果 observable：
-
-当前 measurement information 强吗？
-
-例如：
-
-- baseline 是否够大
-- feature 是否分布合理
-- motion excitation 是否充分
-
-#### 第三问
-
-才是：
-
-> 算法、noise、threshold、optimizer 是否合理。
-
-这个思考顺序非常重要。
-
-### 42. 和上一章 EKF-SLAM 连起来
-
-上一章我们讲：
-
-$$
-P
-$$
-
-表示 uncertainty。 现在如果某个方向完全不可观，
-
-理论上这个方向的 uncertainty：
-
-> 不应该因为相对 measurement 而神奇消失。
-
-但 EKF linearization 如果处理不好， 可能引入虚假的信息。
-
-于是 covariance：
-
-$$
-P
-$$
-
-错误缩小。
-
-这就是经典：
-
-EKF inconsistency 问题的重要来源之一。
-
-### 43. 为什么现代 VIO 很重视 Observability-Constrained EKF？
-
-像经典 MSCKF 系列等方法，
-
-一个很重要的问题就是：
-
-> 线性化不能破坏系统原本的 unobservable subspace。
-
-如果真实系统中 global yaw 不可观， 但线性化之后 estimator 错误地产生了 yaw information， 那 covariance 就会越来越过度自信。
-
-所以一些方法会特别保持：
-
-Unobservable directions 不被错误更新。
-
-### 44. 这和数学里的 Rank 有关系
-
-Observability 最终往往会落到：
-
-$$
-rank
-$$
-
-如果 information matrix：
-
-$$
-H
-$$
-
-或者 observability matrix：
-
-$$
-\mathcal O
-$$
-
-不满秩：
-
-$$
-rank(\mathcal O)<n
-$$
-
-说明存在某些 state direction：
-
-$$
-v
-$$
-
-无法从 measurement 区分。
-
-也就是：
-
-$$
-\mathcal O v=0
-$$
-
-这就是：
-
-null space
-
-### 45. 一个你以后看论文非常有用的关键词
-
-如果论文里出现：
-
-- null space
-- unobservable subspace
-- gauge freedom
-- rank deficiency
-- gauge fixing
-- anchor
-- prior
-- degeneracy
-
-它们其实都围绕同一个大问题：
-
-Measurement 到底能约束 State 的哪些方向？
-
-### 46. SLAM 最漂亮的一个观点
-
-我们甚至可以换个角度看 SLAM。
-
-SLAM 并不是：
-
-> “我要估计所有 state。”
-
-而是：
-
->  **我要估计 measurement 真正允许我估计的部分。**
-
-剩下那些无法从 measurement 判断的自由度，
-
-要么：
-
-- 人为固定
-- 引入 prior
-- 引入额外 sensor
-
-否则它就必须保持自由。
-
-### 47. 本章核心总结
-
-你需要牢牢记住下面几件事。
-
-第一：
-
-SLAM 的 measurement 主要提供相对约束 因此绝对坐标通常天然不可观。
-
-第二：
-
-二维 SLAM 通常有：
-
-$$
-\boxed{ 3\ DOF }
-$$
-
-Gauge Freedom：
-
-$$
-x,y,\theta
-$$
-
-第三：
-
-三维 metric SLAM 通常有：
-
-$$
-\boxed{ 6\ DOF }
-$$
-
-即整个：
-
-$$
-SE(3)
-$$
-
-第四：
-
-Monocular SLAM 还多一个：
-
-$$
-Scale
-$$
-
-因此通常是：
-
-$$
-\boxed{ 7\ DOF\ similarity\ gauge }
-$$
-
-第五：
-
-固定第一帧：
-
 $$
-T_0=I
+\frac{sX}{sZ} = \frac{X}{Z}
 $$
-
-并不是获得了真实绝对坐标，
-
-而只是：
-
-Gauge Fixing
-
-第六：
-
-Gauge Freedom
-
-和：
 
-Degenerate Motion 不是一回事。 前者是系统结构天然不可观。 后者是当前 measurement / motion 不够丰富。
+点、基线和轨迹一起放大，像素残差不变。于是单目是 7 自由度的相似 gauge：$$SE(3)$$ 再加尺度，也就是 $$\mathrm{Sim}(3)$$。
 
-> 修订说明：Hessian 的数值因代价是否含 1/2 而相差常数，不影响零空间结论。固定第一帧消除连通 metric SE(3) 图的全局位姿 gauge；单目系统还需选定尺度，欠约束或多个图组件也需分别处理。惯性观测提供重力方向／尺度信息的结论依赖充分激励与模型成立。
+这些方向上代价没有曲率。估计误差大，是有信息但噪声大；gauge 是沿这个方向怎么走，代价都一样。
 
-## 思考题
+用平面上的两个机器人和若干相对距离想一遍。把所有点和位姿的平面坐标同时加上 $$t = [10,\; 0]^\top$$，每个相对向量不变，距离和方位残差不变。再绕同一原点转同一个角度，相对夹角也不变。因此存在一整族代价相同的解。程序若不去掉这个自由度，线性求解会遇到奇异或数值上沿零空间乱走的增量。解在零空间上的分量没有测量意义，不能解释成“优化还没收敛”。
 
-### Q1：为什么两套完全不同世界坐标的 SLAM map，可以同样正确？
+三维时同样的论证对三个平移和三个旋转成立。单目再把所有点、所有平移乘上同一个正尺度 $$s$$：每条视线方向 $$X/Z$$ 不变，重投影残差不变。相似变换群 $$\mathrm{Sim}(3)$$ 就是在刚体变换上添上这个尺度。双目或 RGB-D 的尺度来自已知基线或深度，不在这 7 个自由度里。
 
-**参考答案**
+### 推导得到什么
 
-因为 SLAM measurement 主要描述：
+在只有相对测量的连通问题上，Hessian 的零空间维数等于未固定的 gauge。固定第一帧去掉刚体部分；单目还要另选尺度（例如把某一段基线定为 1，或固定一个深度）。图若分成互不观测的两块，每一块各有自己的 gauge，固定一块并不锚定另一块。
 
-relative geometry
+### 在 SLAM 中怎么用
 
-只要两张地图通过同一个刚体变换：
+加先验或固定变量是为了让 $$H\Delta x = -b$$ 可解，并让报告的坐标有一个约定原点。换锚之后，应把整张图做同一个刚体（或相似）变换再比较，而不是逐点比较绝对坐标。绝对误差指标在未对齐 gauge 时没有意义。
 
-$$
-T
-$$
-
-就能互相转换， 它们的所有内部相对关系完全一致。 所以它们代表的是同一个物理解。
-
+### 零空间的一维模型
 
-### Q2：固定第一帧以后，第一帧真的就成为“世界真实原点”了吗？
+两个标量位置，只约束差值。代价正比于 $$(x_1 - x_2 - z)^2$$ 时，Hessian 形如
 
-**参考答案**
-
-不是。
-
-只是人为定义：
-
 $$
-World\ Frame = First\ Camera\ Frame
+H = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}
 $$
-
-这是一种坐标 convention。
 
+$$H\begin{bmatrix}1\\1\end{bmatrix} = 0$$。一起平移不改变残差，$$H$$ 奇异，线性系统没有唯一解。固定 $$x_1$$，或给 $$x_1$$ 一个先验，零空间被去掉，剩下的是相对位置。
 
-### Q3：Loop Closure 为什么能消除 drift，却不能消除 global gauge？
+优化里因此要有锚：
 
-**参考答案**
+- **固定变量**：把第一帧从未知量里拿掉，或在增量里令它的更新为 0。
+- **先验因子**：$$x_0 \sim \mathcal{N}(\bar x_0, \Sigma_0)$$，残差 $$r_{\mathrm{prior}} = x_0 - \bar x_0$$。先验越紧，越接近固定；先验有宽度，锚自己也可以被绝对观测轻轻拉动。
 
-因为 loop closure 增加的是：
+固定第一帧之后，第一帧是**地图坐标的原点**，不是独立测量得到的世界真实位置。换一个锚，整张图刚体地变到另一个坐标，相对几何可以仍然正确。
 
-relative constraints
+> **修订说明：** Hessian 的数值因代价是否含 $$1/2$$ 而差一个常数，不影响零空间。固定第一帧，消除的是连通的度量 $$SE(3)$$ 图上的全局位姿 gauge。单目还要单独选定尺度。图不连通，或仍有欠约束方向时，每个分量各自处理。惯性观测能提供重力方向和尺度，依赖充分激励和模型成立。
 
-例如：
+### 绝对观测去掉哪些方向
 
-$$
-T_{0,100}
-$$
+| 信息来源 | 通常能约束的方向 |
+| --- | --- |
+| 仅相对位姿 / 单目点 | 没有全局平移、旋转；单目另加尺度 |
+| 双目、RGB-D、有尺度激光 | 尺度（基线或测距已知） |
+| GPS 位置残差 $$r = p_t - p_{\mathrm{GPS}}$$ | 平移 |
+| 磁力计一类的绝对航向 | 绕重力的转角，视传感器而定 |
+| IMU，重力可分辨且有加速度激励 | 滚转、俯仰；尺度在单目 VIO 中可变得可观 |
 
-但整个系统整体做一个 global transform 后， 所有 relative constraints 仍然不变。
+视觉惯性里程计里，重力把滚转和俯仰从 gauge 里拿掉。全局位置和绕重力的偏航通常仍没有绝对参考，剩下 4 个不可观方向：$$x, y, z$$ 和 yaw。尺度是否可观，还要看加速度激励能不能和加速度计 bias、重力分开。有 IMU 不等于尺度立刻可观。
 
+### 三层区分
 
-### Q4：单目为什么没有 metric scale？
+1. **Gauge。** 模型结构上就没有信息。全局平移不会因为机器人多走几步而出现，除非来了绝对传感器。
+2. **退化。** 当前运动或几何造成信息暂时没有。纯旋转时单目深度没有视差；之后有了平移，深度可以恢复。
+3. **弱可观。** 雅可比 $$\partial z / \partial Z$$ 很小，例如正前方很远的点。方向在理论上可观，信息却很弱，估计方差大。
 
-**参考答案**
+回环增加的是轨迹上相距很远的**相对**约束，用来暴露并分配累积漂移。它不引入世界坐标系的绝对原点，因此不消除全局 gauge。回环之后地图在所选锚点下会重新弯曲，绝对坐标相对锚点变了，但把锚点再挪到别处，仍可以得到另一套同样拟合全部相对残差的坐标。
 
-因为投影：
-
-$$
-u=f\frac{X}{Z}
-$$
+正前方很远的点是弱可观的典型：图像运动对深度的导数 $$\partial z / \partial Z$$ 很小，深度在理论上可观，方差却很大。纯旋转则是退化：在这次运动里导数接近零，出现平移之后可以恢复。全局平移 gauge 与这两者都不同，它不随轨迹变长而消失。
 
-对：
+线性化还会在不可观方向上造出虚假信息：雅可比在当前点的小误差被当成了沿 gauge 的曲率。视觉惯性滤波里因此出现可观性约束一类的更新，用来避免不可观方向上的虚假方差收缩。
 
-$$
-X,Z
-$$
+> **待核验：** 原稿把 Observability-Constrained EKF 作为后续关键词。这里只保留现象，没有从原稿复原修正项，不能当作公式使用。
 
-同时乘 scale：
+弱可观和 gauge 在 Hessian 里都表现为某个方向曲率很小或为零。工程上先看：是缺一个基准、缺一种运动，还是这个方向的测量本来就迟钝。秩亏时，优先检查 gauge、退化和错误约束，而不是把步长调到极小硬解。
 
-$$
-s
-$$
+### 和滤波协方差的关系
 
-结果不变。
+EKF 报告的方差缩小，表示在**当前线性化**和**所选坐标**下信息增加了。相对观测会把机器人和地标的相对位置估得更紧，同时保留“整张图一起平移”的不确定。若实现时忘了 gauge，协方差阵会奇异或数值上秩亏，行列式不能当成一个有限的不确定体积。
 
-所以图像无法区分：
+绝对传感器是加一条锚在世界坐标上的残差，例如 GPS 的 $$r = p_t - p_{\mathrm{GPS}}$$。它和“把第一帧固定住”不同：固定第一帧不引入测量，GPS 引入测量，并且允许在 $$\Sigma$$ 范围内拉动锚。磁力计一类航向测量同理，只作用在转角的某个分量上。读传感器清单时按方向填表，而不是按器件品牌判断 SLAM 是否“有了全局精度”。
 
-$$
-1m
-$$
+惯性那一行尤其容易读满：滚转和俯仰来自重力方向，尺度还要加速度激励把 $$b_a$$ 和 $$g$$ 分开，yaw 与全局位置通常仍空着。激励不足时，表中“可观”要降级成弱可观或暂时退化。这是模型加运动的结论，不是 IMU 数据手册上的指标。
 
-和：
+### 选定尺度和选定原点是两件事
 
-$$
-10m
-$$
+固定第一帧去掉的是刚体 gauge。单目点云仍可以整体放大，像素不变，所以还要一条尺度约定：某一段基线长度、某一个深度，或来自双目基线、激光、有激励的 IMU。只固定原点、不固定尺度，Hessian 仍有一个零方向。
 
-的同比例世界。
+双目在校正、水平极线和已知基线 $$b$$ 下，$$Z = fb/d$$ 把尺度写进观测模型，于是相似 gauge 里的那一维不再自由。视差 $$d$$ 接近 0 的点对尺度几乎没有贡献，这是弱可观或退化，不是基线公式失效。RGB-D 的深度测量扮演和 $$b$$ 类似的角色。
 
+多个互不共视的地图分量，各自有原点。回环或合并边出现之前，把它们画在同一张图上只是显示上的摆放。这条相对边加上之后，分量之间的相对位姿被约束，每个分量内部的 gauge 仍要各自有锚，除非边的某一端已经带有绝对观测。
 
-### Q5：为什么双目可以恢复 scale？
+Hessian 奇异时的检查顺序可以记成：图是否断开，锚是否加上，单目尺度是否仍自由，当前运动是否纯旋转或共线，然后才是求解器的阻尼。阻尼让步长变短，不给零空间补上测量。固定变量、先验和绝对观测都要能指出自己约束的是哪几个方向；说不清方向的“再加一个损失项”，往往只是把 gauge 变成一个很弱、数值上仍病态的方向。
 
-**参考答案**
+## 关键直觉
 
-因为 baseline：
+## 关键直觉
 
-$$
-b
-$$
+- 相对 SLAM 估计的是形状和相对运动，坐标原点是后来选定的。
+- 锚让线性系统可解。它不增加绝对测量。
+- 传感器表要按“它约束状态的哪个方向”来读，不按“它准不准”来排队。
 
-是已知真实长度。
+## 易混点
 
-$$
-Z=\frac{fb}{d}
-$$
+- 奇异 Hessian：沿零空间没有信息。病态 Hessian：有信息但很弱，数值上也不稳。
+- 回环减小的是漂移造成的不一致，不是 6 自由度或 7 自由度的全局 gauge。
+- 单目尺度未知；双目在水平极线、已知基线、视差非零时有 $$Z = fb/d$$。这是尺度信息的来源，不是优化技巧。
 
-因此 disparity 可以恢复 metric depth。
+## 本章小结
 
+只有相对测量时，平面 3 自由度、三维 6 自由度、单目 7 自由度的全局变换不改变残差，Hessian 带零空间。固定变量或先验用来选基准。绝对传感器、已知基线和有激励的 IMU 按方向填上信息。Gauge、退化和弱可观要分开处理。
 
-### Q6：纯旋转为什么对单目 depth 很危险？
+## 学习中的问题
 
 <details>
+<summary>Q1：两套世界坐标不同的地图，为什么可以都对？</summary>
 
-<summary>参考答案</summary>
-
-因为没有 translational baseline， 没有足够 parallax。 不同 depth 的点可能产生非常类似的 rotational image motion， 所以 depth information 极弱甚至不可观。
+若所有测量都是相对的，把全部位姿和点做同一个刚体变换（单目再乘同一个尺度），每个残差的输入相对关系不变。两条解对应同一几何，只是原点、朝向或尺度的约定不同。
 
 </details>
 
-### Q7：如果 optimization 的 Hessian singular，你第一反应应该是什么？
-
 <details>
+<summary>Q2：固定第一帧之后，它是世界的真实原点吗？</summary>
 
-<summary>参考答案</summary>
-
-不要立刻怀疑：
-
-> optimizer 有 bug。
-
-应该先检查：
-
-是否存在未处理的 Gauge Freedom 或系统欠约束 这在 SLAM 中非常常见。
+它是这张地图的坐标原点。没有独立的绝对测量说真实世界原点在那里。另选一帧作锚，图会整体变到另一个坐标。
 
 </details>
 
-## 相关章节与来源
+<details>
+<summary>Q3：回环为什么能减漂移，却去不掉全局 gauge？</summary>
 
-- 上一章：[Landmark SLAM 与 EKF-SLAM](ekf-slam.md)
-- 下一篇：[Visual SLAM 前端](visual-frontend.md)
-- 来源：本次新增 Part IV Chapter 39 课堂草稿；保留核心推理、例子与自测，删除聊天开场和重复课程预告。
+回环说的是“这段轨迹的两端彼此相对位姿应满足某个测量”。它约束的是内部不一致。全体未知量再做同一个刚体变换，回环残差和里程计残差一起保持不变。
+
+</details>
+
+<details>
+<summary>Q4：单目为什么没有度量尺度？双目为什么可以有？</summary>
+
+单目射线只提供方向，深度和基线同乘 $$s$$ 后投影不变。校正后的双目有已知基线 $$b$$ 和视差 $$d$$，在水平极线假设下 $$Z = fb/d$$，尺度来自 $$b$$。
+
+</details>
+
+<details>
+<summary>Q5：纯旋转为什么对单目深度危险？</summary>
+
+两条视线几乎没有夹角，交点沿射线方向极不稳定。这是当前运动下的退化，后来出现平移可以改变它。它和“全局平移永远不可观”不是同一层。
+
+</details>
+
+<details>
+<summary>Q6：Hessian 奇异时，第一反应是什么？</summary>
+
+检查不可观方向：是否缺锚、是否单目尺度自由、是否纯旋转或共线点、图是否断成几块。先补基准或去掉欠约束变量，再谈求解器参数。
+
+</details>
+
+## 相关笔记
+
+- 上一章：[EKF-SLAM](ekf-slam.md)
+- 下一章：[Visual SLAM 前端与关键帧](visual-frontend.md)
+- [视觉／激光惯性](visual-lidar-inertial.md)

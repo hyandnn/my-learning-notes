@@ -1,2049 +1,255 @@
 ---
-title: 回环检测与全局校正
-description: 怎样验证“来过这里”，并把可靠回环用于地图校正？
+title: Pose Graph 与回环校正
+description: 相对位姿约束怎样修正全局轨迹，回环又怎样被验证后写进这张图？
 icon: book-open
 course: Robot Perception & SLAM
 part: Part IV Mapping and SLAM
 week: 4
-chapter: 46
+chapter: 45-46
 chapter_type: lecture
 status: organized
-tags: [slam, mapping, state-estimation]
+tags: [slam, pose-graph, loop-closure]
 ---
 
-# 回环检测与全局校正
+# Chapter 45–46：Pose Graph 与回环校正
 
 ## 本章目标
 
-怎样验证“来过这里”，并把可靠回环用于地图校正？
+用只含位姿的图修正累积漂移，并说明回环边在进入这张图之前要经过哪些证据。
 
-## 前置知识
+## 本章位置
 
-[数据关联](../spatial/data-association.md)、[Pose Graph](pose-graph.md)、[关键帧与局部建图](keyframes-local-mapping.md)。
-
-## 定义与假设
-
-检索只生成候选，接受回环需要几何验证与一致性证据；保守门限、连续帧检查和鲁棒权重是工程策略，不能保证消除所有错误回环。
+[上一章](factor-graphs.md) 的相对位姿因子在这里成为整章的对象。回环检测给这些因子提供长程边。关键帧来自 [视觉前端](visual-frontend.md)。本章合并原 Chapter 45（Pose Graph）与 Chapter 46（回环检测与全局校正）。
 
 ## 核心问题
 
+里程计把轨迹串成一条会弯的链。怎样用一次“回到旧地方”的约束把链拉回，又怎样避免一次认错毁掉整张图？
 
-先把最重要的一句话放在前面：
+## 符号与假设
 
-Loop Closure 的核心不是“图像看起来像”，而是“确认当前地点和历史地点在几何上确实是同一个地方” 前者只是候选。 后者才能真正加进 SLAM Graph。
-
-## 地点识别与候选检索
-
-### 1. 为什么需要 Loop Closure？
-
-假设机器人从 A 出发：
-
-```
-A → B → C → D → E
-```
-
-每一步 odometry 都有一点误差：
+- 节点是位姿。平面可写 $$[x, y, \theta]^\top$$，三维用
 
 $$
-\epsilon_1,\epsilon_2,\dots
+T_i = \begin{bmatrix} R_i & t_i \\ 0 & 1 \end{bmatrix}
 $$
 
-长期以后：
-
-Drift 越来越大。
-
-如果机器人一直往未知区域走，其实很难判断：
-
-> 到底漂了多少？
-
-但是如果最后回到 A：
-
-```
-A → B → C → D
-↑             ↓
-└───── E ←────┘
-```
-
-Camera 突然看到：
-
-> “等等，这个地方好像和一开始一样。”
-
-于是产生：
+- 测量 $$Z_{ij}$$ 是从 $$i$$ 到 $$j$$ 的相对位姿。预测为 $$\hat Z_{ij} = T_i^{-1} T_j$$。
+- 残差用对数映射把群上的误差变成切空间小量：
 
 $$
-x_E\leftrightarrow x_A
+r_{ij} = \operatorname{Log}\left(Z_{ij}^{-1} T_i^{-1} T_j\right)
 $$
 
-这种长距离约束。 这就是 Loop Closure。
+无误差时 $$Z_{ij}^{-1} T_i^{-1} T_j = I$$，$$\operatorname{Log}$$ 为零。
 
-### 2. Loop Closure 真正提供什么？
+- 代价沿用加权最小二乘。有噪声的边彼此冲突，解是按信息矩阵平衡残差，不是同时精确满足每一条边。
+- $$\Omega_{ij}$$ 必须与 $$\operatorname{Log}$$ 残差的定义一致，不能把任意传感器的原始协方差直接套上。
+- 单目回环常在 $$\mathrm{Sim}(3)$$ 上估计相似变换，因为两边的尺度 gauge 可能不一致。
 
-很多入门介绍会说：
+## 正文
 
-> Loop Closure 就是识别曾经来过的场景。
+### Pose Graph 在优化什么
 
-这只是第一半。
-
-对于 SLAM 来说，真正有价值的是：
-
-Relative Geometric Constraint
-
-也就是说最终要得到：
+变量只有 $$\{T_i\}$$。边来自里程计，或来自回环、轮速、激光配准等任何能写成相对位姿的测量：
 
 $$
-Z_{ij}
+\min_{\{T_i\}} \sum_{(i,j)\in\mathcal{E}} r_{ij}^\top \Omega_{ij} r_{ij}, \qquad \Omega_{ij} = \Sigma_{ij}^{-1}
 $$
 
-描述：
-
-> 当前 Keyframe $$i$$ 和历史 Keyframe $$j$$ 之间的相对 Pose 应该是多少。
-
-然后才能放进：
-
-Pose Graph
-
-### 3. 完整 Loop Closure Pipeline
-
-我们先把整条链摆出来：
-
-```
-Current Keyframe
-      ↓
-Place Recognition
-      ↓
-Historical Candidates
-      ↓
-Appearance Check
-      ↓
-Feature Matching
-      ↓
-Geometric Verification
-      ↓
-Relative Pose Estimation
-      ↓
-Loop Accepted?
-      ↓ yes
-Create Loop Constraint
-      ↓
-Pose Graph / Map Correction
-```
-
-这一章就沿着这条链讲。
-
-### 4. 第一步：Place Recognition
-
-当前 Keyframe：
+里程计边把相邻关键帧连成链：
 
 $$
-K_t
+T_0 \rightarrow T_1 \rightarrow T_2 \rightarrow \cdots
 $$
 
-历史已经有：
+每段 $$Z_{i,i+1}$$ 都有噪声。复合之后，末端相对起点的误差一般越来越大，所以 $$x_E$$ 的里程计坐标可以离开真正重访的 $$x_A$$。回环边 $$Z_{AE}$$ 把这两个节点直接连上。优化不能让所有边的残差同时为零，而是按 $$\Omega_{ij}$$ 分摊：里程计边很多、单条信息通常中等；回环边少，但一旦被接受，会拉动整段链。
 
-$$
-K_1,K_2,\dots,K_{t-1}
-$$
+只改最后一个位姿会在链的末端留下不合理的跳变。漂移是沿链累积的，相关节点应一起动。边的来源可以是视觉、激光、轮速或由 GNSS 差分得到的相对关系；进图之后都写成同一个 $$\operatorname{Log}$$ 残差。
 
-问题：
+### 残差在说什么
 
-> 当前这张图和历史哪张图最像？
+$$T_i^{-1} T_j$$ 是当前估计下从 $$i$$ 到 $$j$$ 的相对位姿。左乘 $$Z_{ij}^{-1}$$ 得到“测量与估计差多少”的群元素。它在无误差时为单位元。$$\operatorname{Log}$$ 把这个元素送到李代数，得到可以放进 $$J^\top W J$$ 的六维（平面则三维）小量。增量更新仍要映回 $$SE(3)$$，具体左右扰动与 [上一章](factor-graphs.md) 的雅可比约定一致。
 
-最笨的方法当然可以：
+信息矩阵大的边更不愿意被拉弯。因此一条错误却被赋予很大 $$\Omega$$ 的回环，会压过许多条里程计边。这是后面把接受阈值放得很严的原因。
 
-$$
-K_t
-$$
+平面上可以先看三个节点。$$T_0$$ 固定为锚。里程计给出 $$Z_{01}, Z_{12}$$，回环给出 $$Z_{02}$$。三条边各自带噪声时，一般不存在一组 $$T_i$$ 让三个 $$\operatorname{Log}$$ 残差同时为零。解使 $$\sum r^\top \Omega r$$ 最小：更可信的边残差更小，漂移被分配到整段折线，而不是堆在最后一条边上。这就是“按信息权重平衡”，不是“所有测量都被精确满足”。
 
-和过去所有图逐张匹配。
+和 BA 的分工：
 
-但如果有：
+| | 局部 BA | Pose Graph |
+| --- | --- | --- |
+| 变量 | 位姿 + 点 | 位姿 |
+| 测量 | 重投影 | 相对位姿 |
+| 规模 | $$6N + 3M$$ 量级，$$M$$ 为大时更重 | 约 $$6N$$ |
+| 角色 | 局部几何精细 | 全局轨迹一致 |
 
-$$
-100000
-$$
+点被吸收进相对位姿测量之后，全局问题变小，点的细节也不再被全局优化直接改写。常见结构是局部 BA 管局部精度，Pose Graph 管长程一致。回环之后若资源允许，还可以再做一次全局 BA；大型系统往往先做位姿图，避免立刻触碰全部点。
 
-个 Keyframes， 计算量会非常大。
+### 回环提供的是哪一种边
 
-所以需要：
+漂移使 $$x_E$$ 与早期的 $$x_A$$ 在里程计坐标里不再重合。地点识别若确认它们是同一处，就得到一条跨越长时段的 $$Z_{AE}$$，而不是又一条只连接相邻帧的边。
 
-Image Retrieval 快速找几个最可能的候选。
+完整流程是候选检索，再几何验证，再写入图，再优化，再融合重复的地图元素。
 
-### 5. Place Recognition 和 Feature Matching 不一样
+**检索。** 不能把当前帧和全部历史做特征匹配，候选数随地图线性增长，几何验证会跟不上。词袋把局部描述子量化到离散的视觉词上，一幅关键帧变成词的直方图。常见词在很多地点都出现，区分力弱，所以用逆文档频率压低它们；某词在这一帧里反复出现，则词频升高。两者合成 TF-IDF 向量，在词表树里找近邻。得到的是“外观接近的关键帧列表”，不是相对位姿。
 
-这两个概念非常容易混。
+全局描述子把整幅图压成一个向量 $$g_t$$，用 $$\arg\min_i d(g_t, g_i)$$ 检索，角色相同。学习到的向量往往更能扛光照和视角变化，召回更高，但仍然只是候选：高相似度地点可以是另一条相似的走廊。
 
-#### Place Recognition
+**和跟踪的差别。** 跟踪在预测位姿附近做局部匹配，搜索范围小，时间上连续。回环要在整个历史里找一个可能相隔很久的地点，外观变化包括视角、光照、季节和动态物体。所以检索模型可以很强，确认仍然要几何。
 
-回答：
+**混淆。** 感知混淆（perceptual aliasing）是不同地点长得一样。误检（false positive）会加入一条错误的长程边，优化把无关的两段轨迹拉到一起，破坏范围远大于漏检。漏检只是少了一次修正，漂移继续留到下一次机会。所以接受阈值偏向高精确率。
 
-> 当前整张图，和历史哪几个地点可能是同一地方？
+**几何验证。** 候选关键帧之间做特征对应，估计相对位姿，检查内点数和空间分布。真正的回环应同时满足外观相似和一组几何上自洽的对应。单目两边尺度可能不同，模型用 $$\mathrm{Sim}(3)$$。连续几帧都指向同一旧地点，比孤立一帧更难由偶然相似解释；空间上，邻域关键帧的相对关系也应一致。
 
-属于：
+最近一小段轨迹本来就和当前帧共视，不能当成回环候选。回环找的是局部连续之外的返回。
 
-Global retrieval
+不确定时可以延迟：先保持候选，等下几帧的几何证据，而不是立刻写进图。这和序贯估计里“信息不够就不把假设定死”是同一习惯。
 
-#### Feature Matching
+可以把“同一地点”和“不同地点”看成两个假设。外观分数只提高其中一个假设的似然；几何内点、连续帧一致、邻域空间一致，才是足够把假设写进因子图的证据。证据不足就维持“尚未加边”。已经加进的边若随后与大量里程计冲突，还应允许降权或撤销，而不是把第一次决定当成永久事实。
 
-回答：
+一次可接受的回环，笔记里要求的证据可以收成：外观候选、足够的几何内点、一个可解释的相对位姿（单目常为相似变换）、时间上不落在最近的共视窗口内，以及最好有短序列或多关键帧的一致性。缺外观可区分性时，这一整段不会启动；语义标签能增加可区分性，相同功能的房间也会造成新的混淆，所以语义仍只是候选证据。
 
-> 两张已经选定的图里，具体哪些 feature 是对应的？
+### 接受之后
 
-属于：
-
-Local correspondence
-
-所以：
-
-```
-Place Recognition
-        ↓
-找到候选 Image / Keyframe
-
-Feature Matching
-        ↓
-找到具体点对应
-```
-
-两层完全不同。
-
-### 6. 为什么不能一开始直接 Feature Match 所有历史帧？
-
-因为代价太高。
-
-比如：
-
-$$
-50000
-$$
-
-个历史 Keyframes。
-
-每帧：
-
-$$
-1000
-$$
-
-个 features。
-
-如果全量 brute-force：
-
-> 完全没必要。
-
-所以 Place Recognition 相当于：
-
-Coarse Retrieval
-
-先从 50000 个缩到比如：
-
-$$
-5
-$$
-
-个 candidate。 再做精细 geometry。
-
-### 7. 经典方法：Bag of Words
-
-视觉 SLAM 历史上一个很重要的方法：
-
-Bag of Visual Words
-
-简称：
-
-$$
-BoW
-$$
-
-ORB-SLAM 系列非常经典地使用这一类思想。
-
-### 8. Bag of Words 的直觉
-
-自然语言里，一篇文章可以表示成：
-
-> 它出现了哪些词，每个词出现多少次。
-
-例如：
-
-```
-robot: 10
-camera: 5
-slam: 8
-map: 6
-```
-
-不太关心这些词在文章中的精确位置。 视觉里做类似事情。
-
-把很多 local descriptors：
-
-$$
-d_1,d_2,\dots,d_N
-$$
-
-映射成：
-
-Visual Words
-
-### 9. 什么是 Visual Word？
-
-假设训练阶段收集了海量 ORB descriptors。 然后做聚类。
-
-例如：
-
-```
-descriptor cluster 1 → word 1
-descriptor cluster 2 → word 2
-descriptor cluster 3 → word 3
-...
-```
-
-于是一个 ORB descriptor：
-
-$$
-d
-$$
-
-可以被量化成：
-
-$$
-word_k
-$$
-
-一张图片里所有 descriptors 最后变成：
-
-```
-word 3
-word 17
-word 17
-word 102
-word 7
-...
-```
-
-于是整张图可以表示成一个：
-
-word histogram
-
-### 10. 为什么这个表示适合快速检索？
-
-因为两张图如果来自同一地点， 通常会看到类似的 local visual patterns。 所以它们的 visual word 分布会比较接近。
-
-于是可以快速计算：
-
-$$
-score(K_t,K_j)
-$$
-
-找最像的历史 Keyframes。 这比对所有 descriptor 做完整精细匹配便宜很多。
-
-### 11. Vocabulary Tree
-
-实际 BoW 往往不会用一个平坦的大词典。
-
-而会建立：
-
-Vocabulary Tree
-
-例如：
-
-```
-             root
-          /   |   \
-         /    |    \
-       A      B     C
-      / \    / \
-    A1 A2  B1 B2
-```
-
-Descriptor 逐层比较， 最后落到某个 leaf word。 这样检索效率更高。
-
-### 12. TF-IDF 为什么会出现？
-
-有些 visual words 很常见。
-
-比如大量场景都有：
-
-- 普通墙角
-- 窗框
-- 重复纹理
-
-这种 word 区分能力不强。 但某些 rare words 很有辨识度。
-
-所以类似文本搜索里的：
-
-$$
-TF-IDF
-$$
-
-对常见 word 降权， 对稀有、区分度高的 word 增权。
-
-核心思想：
-
-不是所有视觉特征都有同样的 place-recognition 价值
-
-### 13. BoW 只是在说“看起来像”
-
-这一点特别重要。
-
-如果：
-
-$$
-score(K_t,K_j)
-$$
-
-很高，
-
-只能说：
-
-> 当前图像和历史图像 appearance 很像。
-
-不能直接说：
-
-They are the same place 为什么？
-
-因为有：
-
-Perceptual Aliasing
-
-## 感知混淆与几何验证
-
-### 14. Perceptual Aliasing 是什么？
-
-就是：
-
-> 不同地点看起来很像。
-
-例如长走廊：
-
-```
-门  门  门  门  门
-```
-
-另一个楼层：
-
-```
-门  门  门  门  门
-```
-
-视觉 appearance 可能非常接近。
-
-还有：
-
-- 地下停车场
-- 办公室格子间
-- 仓库货架
-- 酒店走廊
-- 高速公路
-- 重复建筑外墙
-
-这都会产生：
-
-False Loop Candidate
-
-### 15. False Positive 和 False Negative
-
-Loop Recognition 有两种错误。
-
-#### False Positive
-
-实际上没来过，
-
-但系统说：
-
-> 来过。
-
-这是：
-
-假闭环
-
-#### False Negative
-
-实际上来过， 但系统没认出来。
-
-这是：
-
-漏闭环
-
-### 16. 哪个更危险？
-
-通常：
-
-False Positive 更危险
-
-漏掉一个 loop：
-
-> 轨迹继续漂。
-
-虽然不好，但系统通常还能工作。
-
-错加一个 loop：
-
-> 可能直接把整个地图拉坏。
-
-所以 Loop Closure 的设计常偏向：
-
-$$
-\boxed{ High\ Precision > High\ Recall }
-$$
-
-也就是：
-
-> 宁可少闭一些，也不能乱闭。
-
-这是一个很重要的工程原则。
-
-### 17. 为什么还要做 Geometric Verification？
-
-Place Recognition 给 candidate：
-
-$$
-K_t\leftrightarrow K_j
-$$
-
-接下来真正问：
-
-> 两张图里的 feature correspondence，能不能被同一个几何模型解释？
-
-比如找到：
-
-$$
-100
-$$
-
-个 feature matches。
+输出是一条带协方差的相对位姿约束，加上两端关键帧的数据关联，而不是一句“这里曾来过”。
 
 然后：
 
-$$
-RANSAC
-$$
+1. 把回环边加入 Pose Graph，按 $$\Omega$$ 做全局位姿优化。
+2. 位姿改正之后，点随所属关键帧移动，地图会出现一次可见的调整。
+3. 融合重复地图点。同一物理点若在回环两侧各有一个拷贝，不合并就会留下双份结构：之后的跟踪可能交替贴到两个点上，局部 BA 也会维持一个不存在的厚度。融合仍是数据关联，只是对象从相邻帧的特征变成了相隔很久的地点。
+4. 把改正后的位姿交回跟踪所用的局部地图。跟踪若仍拿优化前的关键帧，下一帧会和全局图不一致。
 
-估计：
+位姿图优化之后地图会“跳”一下，是因为许多早期 $$T_i$$ 同时被长程边拉动，点随关键帧移动。跳的是估计坐标，不是机器人突然发生了运动。若计算预算不允许立刻做全局 BA，就先信任位姿图的轨迹，点只做刚体跟随和融合；精细重投影留在随后的局部 BA 里。
 
-- Essential Matrix
-- PnP Pose
-- Sim(3)
-- SE(3)
+### 在 SLAM 中怎么用
 
-看有多少：
+地点识别模块的输出接口应是：接受或拒绝、相对位姿 $$Z_{ij}$$、与 $$\operatorname{Log}$$ 残差一致的 $$\Sigma_{ij}$$、以及用于融点的对应。只输出一个相似度分数，后端无法把它写成因子。$$\Sigma_{ij}$$ 过大，边几乎不起作用；过小，则回到“一条错误边压过整条链”。
 
-Inliers 支持这个 model。
+错误边若已经进入并被发现，应能降权或删除后重优化。Switchable Constraints 给回环边一个开关 $$s_{ij}$$：可信时 $$s \approx 1$$，冲突大时 $$s \approx 0$$。开关需要偏向“保持打开”的先验或正则；否则把所有 $$s$$ 设为 0 就能关掉全部回环，优化会假装没有这些约束。动态协方差缩放是另一类做法：按冲突调低这条边的信息。具体算法这里不展开。
 
-### 18. 举个例子
+> **修订说明：** 有噪声的约束互相冲突，优化按信息权重平衡残差，不能表述成同时精确满足每一条测量。Switchable Constraints 必须有鼓励开关保持激活的先验，否则全零开关是平凡解。残差协方差与 $$\operatorname{Log}$$ 误差定义一致。
 
-BoW 觉得两个停车场图像非常像。
+### 和重定位、多段地图
 
-Feature matching 得到：
+重定位是跟踪丢失后，为当前帧在已有地图里找一个位姿。回环是跟踪仍在进行，但发现当前地点与早期地点重合，从而加边。两者都依赖地点识别和几何验证。
 
-$$
-120
-$$
+地图合并、多机器人，是在原先不相连或只弱连接的两张位姿图之间加入跨图边。差别只是两端是否属于同一条轨迹。
 
-个 appearance matches。
+环境若缺少可区分外观，检索没有候选，回环不会发生。语义可以增加可区分性，也会有自己的混淆（相同功能的房间）。它是另一条候选证据，仍要几何验证。
 
-但是进行几何验证后：
+跨时段建图和多机器人是同一图操作：两条轨迹原来不相连，地点识别在 $$A_i$$ 与 $$B_j$$ 之间给出一条边，优化把两个分量摆进同一坐标。是否同一条轨迹并不改变残差形式，只改变这条边是回环还是地图合并。分量各自仍可能带有 Chapter 39 的 gauge；合并边是相对约束，除非其中一端已经有绝对观测，合并不会自动得到世界坐标。
 
-$$
-8
-$$
+回环对漂移的修正也不是把误差清零。它增加约束之后，旧的里程计边还在。若局部轨迹已经扭得过狠，几何验证会因找不到一致的相对位姿而拒绝候选，长程边根本写不进去。所以局部里程计和回环是串联的：前者维持“还能认出来”的形状，后者提供稀疏的全局信息。
 
-个 inliers。
+### 模块接口
 
-这说明：
+| 步骤 | 输入 | 输出 | 失败时 |
+| --- | --- | --- | --- |
+| 检索 | 当前关键帧的词袋或全局描述 | 少量历史关键帧 | 没有候选，保持里程计 |
+| 几何验证 | 候选对的局部特征 | $$Z_{ij}$$ 或拒绝 | 拒绝，必要时留下待定 |
+| 写入 | $$Z_{ij}$$ 与匹配的 $$\Sigma$$ | 位姿图的一条边 | $$\Sigma$$ 与残差定义不一致则不要写入 |
+| 优化与融合 | 新边 + 原里程计边 | 更新后的 $$\{T_i\}$$ 与合并后的点 | 冲突过大则降权或删边重解 |
 
-> 虽然视觉纹理相似，但这些 features 无法由一个合理相机变换同时解释。
+地点识别和回环检测不是同一个模块。前者可以高召回地提出“也许来过”；后者是在验证和权重都通过之后才改变地图。把检索分数直接当成回环，等于跳过表里的第二行。
 
-所以：
+### 一条错误边为什么拉得很远
 
-$$
-Reject
-$$
+里程计图在加入回环之前是一条链（或一棵树）。链上每个节点的绝对位姿都由前面的边复合而来，所以一条连接链两端的边，残差里包含了中间所有里程计误差的总和。优化为了减小这一条残差，会去改链上的许多 $$T_i$$，因为它们都出现在复合关系里。
 
-### 19. 真 Loop 会是什么样？
+这和 EKF 里“看见 A 也可能更新 B”是同一类传播，载体从协方差换成了因子的连接。差别是：EKF 的相关已经写在 $$P$$ 里；位姿图要等这次优化才把长程边的信息分配到各节点。分配是按 $$\Omega$$ 进行的。回环 $$\Omega$$ 若远大于每一条里程计边，中间节点会明显弯曲去迎合回环；若回环 $$\Omega$$ 很小，轨迹几乎不动，边等于没加。
 
-假设两个 Keyframes 真的是同一地点。
+因此错误回环的破坏面是整段被它跨过的轨迹，加上随后跟着位姿走的地图点。局部的鲁棒核只能降低这一条边的权重，不能自动分辨“真的发生了大漂移”和“认错了地点”。分辨靠的是几何验证和连续一致性，而不是等优化自己把残差变小。代价变小只说明当前的边集合更自洽，错误边会让错误的几何变得自洽。
 
-Feature matches：
+开关 $$s_{ij}$$ 把这个判断放进优化：残差很大时倾向于关边。没有“尽量保持 $$s=1$$”的正则时，关掉所有回环使那些残差消失，目标函数会认为这是改进。正则的作用是让关闭成为有代价的动作，只有冲突大过这个代价才关闭。
 
-$$
-150
-$$
+### 验证在检查哪一类几何
 
-个。
+相邻帧跟踪用的是小运动下的 3D–2D 或光流。回环两端的关键帧基线大、视角可能差很多，模型是相对位姿本身：一组 3D–2D 或 3D–3D 对应能否用同一个 $$Z_{ij}$$ 解释。单目两侧地图尺度可能不一致，同一个刚体 $$SE(3)$$ 解释不了，所以估计 $$\mathrm{Sim}(3)$$ 上的相似变换，多出来的尺度和 Chapter 39 的单目 gauge 对应。尺度差很大时，强行用 $$SE(3)$$ 会把内点判成外点，真回环被拒绝。
 
-RANSAC 后：
+内点除了数量，还要看它们是否挤在图像的一小块。挤在一处的对应可以拟合一个偶然的单应，却不能代表两个地点的三维重合。这是几何验证里的空间分布，不是词袋能提供的。
 
-$$
-110
-$$
+连续帧同时指向同一旧关键帧，等于重复做了几次独立的几何检验。一次偶然的外观碰撞很难在短序列上都给出一致的 $$Z$$。所以延迟接受是在用时间换误检率，不是把系统做慢。
 
-个 inliers。
+### 优化之后跟踪看到什么
 
-而且这些点满足统一：
+位姿图解出新的 $$\{T_i\}$$ 之后，点若只是随所属关键帧做刚体变换，局部形状暂时保持优化前的样子，全局位置跟着关键帧走。重复点不融合，地图在重访处会有两层。融合之后，跟踪的投影匹配必须使用新的点和新的关键帧位姿；否则下一帧仍把特征投到优化前的位置，创新会被解释成又一次虚假的运动。
 
-$$
-SE(3)/Sim(3)
-$$
+若此时再做全局 BA，点不再只是跟随，重投影会在新的位姿下重新调整结构。大型系统常常跳过这一步，把精细化留在机器人再次经过时的局部 BA。两种选择都合理，差别是算力和“点的坐标何时对得上像素”。位姿图本身不看像素。
 
-几何。 那 confidence 就会很高。
+## 适用条件与方法边界
 
-于是：
+- $$\operatorname{Log}$$ 的定义（左乘或右乘误差、是否先乘一个固定的信息矩阵变换）必须和 $$\Omega_{ij}$$ 一起给定。原稿只要求二者一致。
 
-$$
-\boxed{ Appearance + Geometry }
-$$
+> **待核验：** 把传感器协方差变到李代数残差坐标的伴随公式，原稿未写出，这里不补。实现时不能把像素协方差或位置协方差直接填进六维 $$\Omega$$。
+- 三条带噪声的边一般不能同时残差为零。若优化结果几乎零残差，先检查是不是把冲突边的 $$\Omega$$ 设成了零，或开关把边关掉了。
+- 单目回环用 $$\mathrm{Sim}(3)$$ 的前提是两侧尺度可能不同。两侧都已有可靠尺度（双目、激光、已初始化的 VIO）时，多出来的尺度自由度应固定，否则相似变换会吸收本不该自由的尺度。
+- 高召回的检索可以留下大量候选。几何验证拒绝它们的代价，必须低于一次误检进入位姿图的代价。这个比较是系统设计，不是词袋阈值的唯一标准。
+- 位姿图改正 $$T_i$$ 之后，点的刚体跟随不最小化重投影。需要像素级结构时，还要局部或全局 BA。
 
-共同确认 Loop。
+## 关键直觉
 
-### 20. 为什么几何验证这么强？
+- Pose Graph 用相对位姿边平衡整条轨迹。回环是其中少数几条长程边。
+- 检索负责规模，几何验证负责正确性。误检比漏检更贵。
+- 全局修正分配的是累积漂移。局部细节仍交给 BA，点的融合要单独做。
 
-因为 appearance coincidence 很容易。
+## 易混点
 
-但如果几十、上百个 feature 都满足：
+- 词袋或全局描述子的高分不是回环。它是候选。
+- 单目回环的相似变换比 $$SE(3)$$ 多一个尺度，和 Chapter 39 的单目 gauge 对应。
+- 优化之后轨迹会改写早先的里程计位姿。这是图的解，不是跟踪线程当时算错了一步那么简单。
+- 回环不提供世界坐标原点，除非这条“回环”其实是 GPS 一类绝对观测。
 
-同一个 R,t 就困难得多。
+## 本章小结
 
-这意味着：
+Pose Graph 的节点是位姿，边是 $$\operatorname{Log}(Z_{ij}^{-1} T_i^{-1} T_j)$$ 的加权平方。里程计构成链，回环在通过外观检索和几何验证之后成为长程边。系统宁肯漏掉，也不轻易接受。接受后做全局位姿优化并融合重复点。错误长程边要用鲁棒核、开关加先验，或降权后重优化来限制破坏。
 
-> 不仅“长得像”，整个空间结构也对应得上。
-
-所以 geometry 是一个非常强的 consistency check。
-
-### 21. Loop Closure 的几何问题是哪一类？
-
-取决于系统。
-
-#### Monocular
-
-如果只有两个 2D images：
-
-$$
-2D-2D
-$$
-
-可以用：
-
-Essential Matrix 但如果有已有 MapPoints，
-
-也可能使用：
-
-$$
-3D-2D
-$$
-
-PnP。
-
-#### Stereo / RGB-D
-
-可以拥有：
-
-$$
-3D-3D
-$$
-
-correspondences。
-
-于是求：
-
-$$
-SE(3)
-$$
-
-#### Monocular SLAM with scale drift
-
-很多经典系统会估：
-
-$$
-Sim(3)
-$$
-
-因为需要同时检查 / 修正：
-
-$$
-Scale
-$$
-
-### 22. 为什么 ORB-SLAM 的 monocular loop 常关注 Sim(3)？
-
-上一章已经讲了一部分。
-
-因为单目地图长期可能：
-
-scale drift
-
-例如早期两个 Keyframes 认为距离：
-
-$$
-5
-$$
-
-个 arbitrary units。
-
-后面漂成：
-
-$$
-5.5
-$$
-
-如果 loop 只用：
-
-$$
-SE(3)
-$$
-
-不能调整尺度。
-
-所以使用：
-
-$$
-Sim(3): p'=sRp+t
-$$
-
-额外估：
-
-$$
-s
-$$
-
-## 连续一致性、重定位与地图融合
-
-### 23. Loop Detection 为什么常使用连续一致性？
-
-假设某一帧：
-
-$$
-K_{1000}
-$$
-
-突然说：
-
-> K50 很像。
-
-可能只是偶然。
-
-如果接下来：
-
-$$
-K_{1001}
-$$
-
-也和：
-
-$$
-K_{51}
-$$
-
-相似，
-
-然后：
-
-$$
-K_{1002}
-$$
-
-又和：
-
-$$
-K_{52}
-$$
-
-相似， 那就可信很多。
-
-因为形成：
-
-```
-current sequence:
-1000 → 1001 → 1002
-
-history:
-50   → 51   → 52
-```
-
-这是：
-
-Temporal Consistency
-
-### 24. 为什么序列一致性这么有效？
-
-单张图片可能因为重复纹理误识别。 但连续多帧都恰好匹配到一段连续历史轨迹， 概率就低很多。
-
-所以 Loop Closure 不一定只看：
-
-one image
-
-而会看：
-
-sequence consistency
-
-### 25. Spatial Consistency 也一样
-
-如果 candidate Keyframe：
-
-$$
-K_{50}
-$$
-
-和当前很像，
-
-而：
-
-$$
-K_{49},K_{51},K_{52}
-$$
-
-这些 covisible neighbors 也都匹配得上， 可信度会进一步提高。
-
-所以可以利用：
-
-Covisibility Graph 做 loop verification。 这又和 Chapter 41 接上了。
-
-### 26. Loop Closure 不是一个独立孤岛
-
-它会大量复用前面已有的信息：
-
-- Keyframes
-- Descriptors
-- Covisibility Graph
-- MapPoints
-- Feature Matching
-- PnP
-- RANSAC
-
-所以好的 SLAM 架构会让这些模块互相复用。
-
-### 27. Loop Closure 和 Relocalization 为什么很像？
-
-Relocalization 的问题：
-
-> Tracking 丢了，我现在在哪？
-
-Loop Closure：
-
-> Tracking 没丢，但我是不是回到了以前的地点？
-
-它们第一步几乎一样：
-
-Current Image  →  Historical Place Retrieval
-
-然后：
-
-Feature Matching Geometric Verification
-
-### 28. 两者区别在哪里？
-
-#### Relocalization
-
-目标：
-
-Recover Current Pose 因为 Tracking 已经 lost。
-
-#### Loop Closure
-
-目标：
-
-Discover a long-range constraint 当前 Pose 原本有 estimate， 只是可能 drift。 所以 Loop Closure 会纠正 graph。
-
-### 29. 可以这样理解
-
-Relocalization：
-
-> “我迷路了，告诉我现在在哪。”
-
-Loop Closure：
-
-> “我知道自己大概在哪，但突然发现这里和以前一个地方是同一个，那我的历史轨迹可能漂了。”
-
-这两者非常接近，但系统状态不同。
-
-### 30. Loop Closure Accepted 以后发生什么？
-
-假设：
-
-$$
-K_i
-$$
-
-和：
-
-$$
-K_j
-$$
-
-确认是 Loop。
-
-得到了：
-
-$$
-Z_{ij}^{loop}
-$$
-
-接下来一般会：
-
-第一，做局部 map / pose alignment。
-
-第二，加入：
-
-Loop Factor
-
-第三，执行：
-
-Pose Graph Optimization
-
-第四，修正：
-
-$$
-Keyframes + MapPoints
-$$
-
-必要时：
-
-第五，Global BA。
-
-### 31. 为什么 Loop Closure 后地图会突然“跳一下”？
-
-因为在 Loop 前：
-
-trajectory 已经有 drift。 Loop factor 加入后， 优化会修改大量历史 Keyframe Poses。
-
-可视化里就会看到：
-
-> 整条轨迹突然收回来。
-
-这不是 estimator 不稳定。
-
-而是：
-
-Global correction
-
-### 32. MapPoint Fusion
-
-Loop 后还有一个很重要的问题。
-
-假设第一次经过某处，建立了一组 landmarks：
-
-$$
-A_1,A_2,A_3
-$$
-
-第二次绕回来时，因为之前不知道是同一地方，
-
-又建立：
-
-$$
-B_1,B_2,B_3
-$$
-
-实际上：
-
-$$
-A_1=B_1
-$$
-
-$$
-A_2=B_2
-$$
-
-……
-
-所以 Loop Closure 后还应该：
-
-Fuse duplicate MapPoints
-
-### 33. 为什么不 Fusion 会怎样？
-
-地图里会出现：
-
-```
-wall copy 1
-wall copy 2
-```
-
-虽然轨迹拉回来了， 但同一个真实物体有两份 landmark representation。
-
-这样会：
-
-- 冗余
-- association 混乱
-- BA 约束割裂
-
-所以 map fusion 很重要。
-
-### 34. Map Fusion 实际上又是 Data Association
-
-没错。
-
-Loop Closure 后要回答：
-
-> 当前区域的 MapPoint A 和历史区域的 MapPoint B，是不是同一个真实点？
-
-所以：
-
-Loop Closure 本质仍然大量依赖 Data Association 这件事从 Chapter 37 到现在一直没有消失。
-
-### 35. 为什么说 Loop Closure 是“高层 Data Association”？
-
-普通 Tracking：
-
-$$
-feature_t \leftrightarrow feature_{t+1}
-$$
-
-是在近邻时间做 association。
-
-Loop Closure：
-
-$$
-place_t \leftrightarrow place_{t-10000}
-$$
-
-是在很长时间跨度做 association。
-
-所以可以理解：
-
-$$
-\boxed{ Loop\ Closure = Long-term Data Association }
-$$
-
-这是一个非常好的统一视角。
-
-## 长期变化与学习型检索
-
-### 36. Tracking 为什么比 Loop Closure 容易？
-
-Tracking 有一个很强 prior：
-
-$$
-T_t\approx T_{t-1}
-$$
-
-所以 feature 大概在哪都知道。
-
-Loop Closure 中：
-
-$$
-K_t
-$$
-
-可能对应历史任何一个：
-
-$$
-K_j
-$$
-
-搜索空间大得多。
-
-而且经过很长时间：
-
-- 光照变化
-- 视角变化
-- 物体移动
-- 季节变化
-- 家具变化
-
-所以 loop recognition 更难。
-
-### 37. Viewpoint Change
-
-同一个地点：
-
-第一次：
-
-```
-Camera → building
-```
-
-第二次：
-
-```
-building ← Camera
-```
-
-视角差 180°。 两张图 appearance 可能差很多。 于是传统 local descriptors 可能很难匹配。
-
-这会导致：
-
-False Negative
-
-### 38. Illumination Change
-
-同一个地点：
-
-白天：
-
-$$
-I_{day}
-$$
-
-晚上：
-
-$$
-I_{night}
-$$
-
-可能差异非常大。 所以 place recognition 如果严重依赖 raw appearance， 鲁棒性会下降。
-
-### 39. Seasonal Change
-
-尤其室外长期地图：
-
-```
-summer:
-green trees
-
-winter:
-snow + bare trees
-```
-
-甚至同一地点可能完全不像。
-
-这叫：
-
-Appearance Change 长期 SLAM 特别难。
-
-### 40. Dynamic Scene Change
-
-办公室里：
-
-- 椅子挪了
-- 箱子没了
-- 人很多
-- 门开了/关了
-
-但是几何地点仍然相同。
-
-所以好的 Place Recognition 应该尽量找到：
-
-Persistent place identity 而不是被短期物体状态完全支配。
-
-### 41. Learned Place Recognition 为什么越来越重要？
-
-传统 BoW 使用：
-
-local handcrafted features
-
-现代方法可以学习一个 global image descriptor：
-
-$$
-g(I)\in\mathbb R^D
-$$
-
-比如一张图片最后变成一个：
-
-$$
-512D
-$$
-
-或类似维度的向量。
-
-然后做：
-
-nearest neighbor search 找到相似地点。
-
-代表思想包括：
-
-- NetVLAD
-- learned global descriptors
-- modern retrieval transformers
-
-具体模型名以后需要时再细讲。
-
-### 42. Global Descriptor 和 Local Descriptor 不一样
-
-Global descriptor：
-
-$$
-g(I)
-$$
-
-描述整张图。
-
-主要用于：
-
-Retrieval 也就是找候选 place。
-
-Local descriptors：
-
-$$
-d_1,d_2,\dots
-$$
-
-描述局部 feature。
-
-主要用于：
-
-$$
-\boxed{ Correspondence + Geometric\ Verification }
-$$
-
-所以现代 pipeline 往往还是：
-
-```
-Global Descriptor
-      ↓
-Candidate Retrieval
-      ↓
-Local Feature Matching
-      ↓
-Geometry
-```
-
-这个两级结构非常自然。
-
-### 43. 为什么不用 Learned Retrieval 直接确认 Loop？
-
-原因还是一样：
-
-Appearance score 不是 geometry
-
-再强的 global descriptor 也可能：
-
-- 误认相似建筑
-- 误认重复走廊
-- 被场景 bias 影响
-
-所以在高可靠 SLAM 系统里：
-
-Geometric Verification 仍然非常重要
-
-### 44. Loop Candidate Retrieval 本身也是 Search 问题
-
-假设有：
-
-$$
-N
-$$
-
-个 historical keyframes。
-
-每个都有 descriptor：
-
-$$
-g_i
-$$
-
-当前：
-
-$$
-g_t
-$$
-
-需要找：
-
-$$
-\arg\min_i d(g_t,g_i)
-$$
-
-大型地图可能用：
-
-- inverted index
-- approximate nearest neighbor
-- hierarchical vocabulary
-- vector database-like retrieval structures
-
-目标都是：
-
-不要 O(N) 地做昂贵比较
-
-## 接受、延迟决策与异常回环
-
-### 45. 为什么不能把最近几十帧当 Loop Candidate？
-
-因为当前帧和最近帧当然很像。 但那不是 Loop。
-
-例如：
-
-$$
-K_t
-$$
-
-和：
-
-$$
-K_{t-1}
-$$
-
-一定高度相似。 如果不排除 temporal neighborhood，
-
-系统会每帧都认为：
-
-> 闭环了！
-
-所以 candidate retrieval 通常会排除：
-
-$$
-|t-j|<T_{min}
-$$
-
-的近期 Keyframes。
-
-### 46. 这其实是在区分 Local Continuity 和 Long-term Return
-
-相邻帧相似：
-
-Tracking 很正常。
-
-Loop Closure 关心：
-
-Temporal distance large, spatial distance small
-
-也就是：
-
-> 时间上很远，空间上又回来了。
-
-### 47. 一个完整 True Loop 需要哪些证据？
-
-可以粗略想成四层：
-
-#### Layer 1：Appearance
-
-global similarity
-
-#### Layer 2：Local Match
-
-feature correspondence
-
-#### Layer 3：Geometry
-
-consistent pose transform
-
-#### Layer 4：Context
-
-例如：
-
-- temporal consistency
-- covisibility consistency
-- neighboring keyframes support
-
-证据层层增强。
-
-### 48. 为什么 Loop Closure 要这么保守？
-
-因为它是一个：
-
-High leverage decision
-
-一次正确 loop：
-
-> 可以修正几百米 drift。
-
-一次错误 loop：
-
-> 也可以毁掉几百米地图。
-
-所以系统不会因为：
-
-$$
-Similarity = 0.91
-$$
-
-就立刻闭环。 通常会用多种 evidence。
-
-### 49. 从 Bayesian 角度怎么看？
-
-我们实际上在判断两个 hypothesis：
-
-$$
-H_1: \text{same place}
-$$
-
-$$
-H_0: \text{different place}
-$$
-
-根据：
-
-- appearance
-- geometry
-- temporal context
-
-更新：
-
-$$
-p(H_1|Z)
-$$
-
-只有足够高才接受。
-
-这和 Part II 学过的：
-
-Multi-hypothesis 本质一样。
-
-### 50. 为什么“不确定时延迟决定”很合理？
-
-假设当前 candidate 有点像， 但 geometry support 不够强。
-
-不一定非要：
-
-$$
-Accept
-$$
-
-或：
-
-Reject forever
-
-可以等待：
-
-$$
-K_{t+1},K_{t+2}
-$$
-
-更多 evidence。 如果连续三帧都支持同一历史区域， 再接受。
-
-这就是我们以前讲的：
-
-Defer decision until more information
-
-### 51. Loop Closure 和 Sequential Estimation 其实很一致
-
-每一帧增加 evidence：
-
-$$
-Belief_{t} \rightarrow Belief_{t+1}
-$$
-
-所以 place recognition 并不一定必须是：
-
-> 单帧 one-shot 分类。
-
-也可以是：
-
-Sequential Evidence Accumulation 这个思路非常普遍。
-
-### 52. False Loop 被加入后能不能撤销？
-
-一些系统可以。
-
-最简单系统可能：
-
-> 一加进去就永久存在。
-
-更 robust 的系统可以：
-
-- robust kernel
-- switchable constraints
-- dynamic covariance scaling
-- loop hypothesis management
-
-允许后续 evidence 发现：
-
-> 这条 loop 不对。
-
-然后弱化甚至禁用。
-
-### 53. 为什么这比“永远相信第一次决定”合理？
-
-因为 perception 本身有不确定性。 尤其 Loop Closure 是离散 Data Association。 一次 recognition score 不是绝对真理。
-
-所以允许：
-
-Hypothesis revision 是更加稳健的状态估计思想。
-
-### 54. Loop Closure 和 Map Merge
-
-假设机器人有两张独立建立的地图：
-
-$$
-Map_A
-$$
-
-和：
-
-$$
-Map_B
-$$
-
-如果发现：
-
-$$
-KF_A
-$$
-
-和：
-
-$$
-KF_B
-$$
-
-其实是同一个地点，
-
-就可以求：
-
-$$
-T_{AB}
-$$
-
-然后把两张地图对齐、合并。
-
-所以：
-
-Map Merging 本质上和 Loop Closure 极其相似。
-
-### 55. 区别只是在“是不是同一条轨迹”
-
-Loop Closure：
-
-> 同一 session 的过去和现在连起来。
-
-Map Merge：
-
-> 两个原本独立的 map components 连起来。
-
-数学上都是：
-
-$$
-\boxed{ 发现两个 previously disconnected / weakly connected graph regions 之间的新约束 }
-$$
-
-### 56. Multi-Robot SLAM 也是类似
-
-Robot A 地图：
-
-$$
-G_A
-$$
-
-Robot B 地图：
-
-$$
-G_B
-$$
-
-当它们发现共同地点：
-
-$$
-A_i\leftrightarrow B_j
-$$
-
-就得到：
-
-Inter-Robot Loop 两张 Pose Graph 可以合成一个。 所以 Loop Closure 的思想其实非常通用。
-
-### 57. Loop Closure 对 Map Drift 的修正不是魔法
-
-它不能纠正所有问题。
-
-如果从没回到已知地点：
-
-No loop, no loop information 那系统仍然会漂。
-
-所以 SLAM 并不是：
-
-> 加了 Loop Closure 就永远不漂。
-
-它只能在发生 revisit 时利用新的约束修正。
-
-### 58. 如果环境本身没有可辨识特征呢？
-
-比如：
-
-- 超长重复走廊
-- 空白墙
-- 完全重复货架
-
-Place Recognition 本身就很困难。
-
-这时可能需要融合：
-
-- LiDAR geometry
-- IMU
-- Wi-Fi / UWB
-- GPS
-- known markers
-- semantic landmarks
-
-来增强 place identity。
-
-### 59. 为什么 Semantic Information 可能帮助 Loop Closure？
-
-例如图像纹理变化很大，
-
-但系统识别到：
-
-```
-elevator
-fire door
-room 301
-stairs
-```
-
-这些高层语义可能比低层 texture 更稳定。
-
-所以长期 SLAM 会越来越关注：
-
-$$
-\boxed{ Geometry + Appearance + Semantics }
-$$
-
-而不是只靠一种 signal。
-
-### 60. 但 Semantic 也可能有 Alias
-
-比如：
-
-$$
-100
-$$
-
-扇一模一样的门。 “door”这个 semantic label 完全不够定位。 所以语义只是额外 information， 不能自动解决 Data Association。
-
-还是要结合：
-
-- spatial arrangement
-- context
-- geometry
-
-## 模块接口与完整流程
-
-### 61. Loop Closure 的输出到底是什么？
-
-不是：
-
-$$
-\boxed{ true/false }
-$$
-
-这么简单。
-
-对 Backend 真正有价值的是：
-
-$$
-\boxed{ Candidate\ pair + Relative\ transform + Uncertainty }
-$$
-
-即：
-
-$$
-(i,j,Z_{ij},\Sigma_{ij})
-$$
-
-然后建立：
-
-Loop Factor
-
-### 62. Uncertainty 为什么还重要？
-
-假设 loop geometry 很强：
-
-$$
-100
-$$
-
-个高质量 inliers， reprojection error 很小。
-
-可以设置较强：
-
-$$
-\Omega_{loop}
-$$
-
-如果只有较弱几何支持， 应该更保守。 否则即使 loop 是真的， 过强的错误 covariance 也会让优化不合理。
-
-所以：
-
-Loop Detection 不只是判断有没有，还应该知道有多可信
-
-### 63. 一个经典 Loop Closure Pipeline
-
-可以记成：
-
-```
-1. Current Keyframe
-        ↓
-2. Compute retrieval representation
-        ↓
-3. Search historical candidates
-        ↓
-4. Exclude temporal neighbors
-        ↓
-5. Consistency filtering
-        ↓
-6. Local feature matching
-        ↓
-7. RANSAC geometric verification
-        ↓
-8. Estimate SE(3) / Sim(3)
-        ↓
-9. Check inlier count / residual
-        ↓
-10. Accept loop
-        ↓
-11. Add loop factor
-        ↓
-12. Pose graph optimization
-        ↓
-13. Map-point fusion / correction
-```
-
-这一整套才叫成熟的 Loop Closure。
-
-### 64. 为什么 Place Recognition 和 Loop Closure 不应该画等号？
-
-因为 Place Recognition 只完成：
-
-Candidate generation
-
-Loop Closure 真正完成的是：
-
-Geometrically verified long-range state constraint 这是两个层级。
-
-所以有人说：
-
-> “NetVLAD 做 Loop Closure。”
-
-严格来说，更准确应该说：
-
-> NetVLAD 可以做 Loop Candidate Retrieval / Place Recognition。
-
-最终闭环仍然需要系统其他环节。
-
-### 65. 这和 Object Detection 很像
-
-你可以类比一下。
-
-一个 classifier 说：
-
-> 图里可能有 car。
-
-但最终机器人如果要规划，
-
-通常还需要：
-
-- bbox
-- depth
-- tracking
-- geometry
-
-一样。
-
-Place Recognition 说：
-
-> 这里可能以前来过。
-
-但 SLAM 要真正使用，
-
-还需要：
-
-Geometric Relation
-
-### 66. Loop Closure 和你的 Stereo 背景怎么联系？
-
-Stereo 给你：
-
-$$
-metric\ 3D
-$$
-
-所以如果两个 historical/current stereo keyframes 匹配，
-
-你可以拥有：
-
-$$
-3D\leftrightarrow3D
-$$
-
-对应。
-
-然后直接估计：
-
-$$
-SE(3)
-$$
-
-这比纯 monocular 的尺度问题简单不少。 所以 stereo SLAM 的 Loop Geometry 往往更加直接。
-
-### 67. 一个很好的统一理解
-
-我们之前一直讲：
-
-#### Tracking
-
-short-term association
-
-#### Local Mapping
-
-medium-term association
-
-#### Loop Closure
-
-long-term association
-
-所以整个 Visual SLAM 其实可以从一个角度理解成：
-
-不断在不同时间尺度上解决 Data Association
-
-### 68. Tracking 问
-
-> 这个点是不是上一帧那个点？
-
-### 69. Local Mapping 问
-
-> 这个 observation 是不是 Local Map 里的那个 Landmark？
-
-### 70. Loop Closure 问
-
-> 当前这个地点是不是几千帧前那个地点？
-
-从 point 到 place，
-
-本质都是：
-
-Identity Association 只是尺度不同。 这个理解我很推荐你记住。
-
-### 71. Loop Closure 为什么是 SLAM 里最危险的模块之一？
-
-因为它同时具备：
-
-High uncertainty
-
-和：
-
-High global impact
-
-普通 local measurement：
-
-> 影响小，频率高。
-
-Loop：
-
-> 频率低，但一旦加入影响巨大。
-
-所以它需要比普通 Tracking 更严格的 acceptance policy。
-
-### 72. 本章最重要的八句话
-
-第一：
-
-$$
-\boxed{ Loop\ Closure = Long-term\ Data\ Association }
-$$
-
-第二：
-
-Place Recognition 只负责找 Candidate
-
-第三：
-
-Appearance Similarity  ≠  Same Place
-
-第四：
-
-必须经过：
-
-Geometric Verification
-
-第五：
-
-False Positive 通常比 False Negative 更危险，所以：
-
-Loop Closure 更重 Precision
-
-第六：
-
-真正输出给 Backend 的是：
-
-Relative Pose Constraint
-
-第七：
-
-Loop Accepted 后：
-
-$$
-\boxed{ Pose\ Graph\ Optimization + Map\ Correction }
-$$
-
-第八：
-
-Relocalization 和 Loop Closure 的前半部分非常像，但：
-
-一个恢复当前 Pose，一个创建长期约束
-
-> 整理说明：回环与重定位共享检索和验证能力，但回环建立跨历史状态的约束，重定位恢复当前状态与已有地图的关系。长期误差是否累积还取决于已有地图重观测与其他有效约束；没有显式回环模块，不等于必然只有纯 dead reckoning。
-
-## 思考题
-
-### Q1：为什么图像检索分数非常高，也不能直接加入 Loop Edge？
-
-**参考答案**
-
-因为高 retrieval score 只表示：
-
-Appearance Similarity
-
-而重复走廊、停车场、窗户等可能造成：
-
-Perceptual Aliasing 只有经过 feature correspondence 和 geometric verification，
-
-证明这些 observations 能被同一个：
-
-$$
-SE(3)/Sim(3)
-$$
-
-解释， 才应该形成 Loop Constraint。
-
-
-### Q2：为什么 Loop Closure 宁可漏检一些，也不能过于激进？
+## 学习中的问题
 
 <details>
+<summary>Q1：为什么回环不能只改当前位姿？</summary>
 
-<summary>参考答案</summary>
-
-漏掉 loop：
-
-Drift 暂时无法修正 但系统通常仍可继续运行。
-
-错误 loop：
-
-False long-range constraint 可能让全局 optimizer 扭曲整条轨迹和地图。
-
-所以工程上通常更重视：
-
-Precision
+漂移是里程计边沿链复合出来的，不只存在于最后一个节点。把末端硬拉回旧地点，最后一条 $$Z_{N-1,N}$$ 的 $$\operatorname{Log}$$ 残差会突然变得很大，中间几何被这一跳破坏。位姿图应让相关节点在各自 $$\Omega_{ij}$$ 下一起动，使整段链和这一条长程边同时达到加权最小。只改当前位姿等于假装误差没有历史。
 
 </details>
 
-### Q3：为什么需要排除当前帧附近的历史帧？
-
-**参考答案**
-
-因为：
-
-$$
-K_t
-$$
-
-和：
-
-$$
-K_{t-1}
-$$
-
-本来就应该很像。 那属于 Tracking / Local Map 关系， 不是“长时间离开后再次回来”的 Loop。
-
-所以需要：
-
-temporal exclusion
-
-
-### Q4：为什么连续多帧都支持同一个历史区域，比单帧高分更可靠？
-
-**参考答案**
-
-因为随机 appearance aliasing 可能发生一次。
-
-但：
-
-$$
-K_t,K_{t+1},K_{t+2}
-$$
-
-连续对应：
-
-$$
-K_j,K_{j+1},K_{j+2}
-$$
-
-说明两段 trajectory 的 appearance 和 temporal structure 都一致。
-
-所以：
-
-Evidence 明显更强。
-
-
-### Q5：Loop Closure 和 Relocalization 有什么本质区别？
-
 <details>
+<summary>Q2：为什么全局问题常用 Pose Graph，而不是每次全局 BA？</summary>
 
-<summary>参考答案</summary>
-
-两者都可能：
-
-Image  →  Place Retrieval  →  Feature Matching  →  Geometry
-
-但：
-
-Relocalization：
-
-Tracking lost, recover current pose
-
-Loop Closure：
-
-Tracking alive, discover a new historical constraint
+BA 的变量含点和位姿，规模大约是每个位姿 6 维再加每个点 3 维，点的个数通常远大于关键帧。位姿图把点吸收进已经估计好的相对位姿测量，未知量只剩约 $$6N$$。全局校正因此便宜，代价是这次优化不再直接看像素，点的结构不会在同一步里变精细。
 
 </details>
 
-### Q6：为什么 Loop Closure 后还需要 MapPoint Fusion？
-
 <details>
+<summary>Q3：既然位姿图更快，为什么还留着 BA？</summary>
 
-<summary>参考答案</summary>
-
-因为同一地点第一次和第二次经过时， 可能分别创建两套 landmarks。
-
-闭环只是确认：
-
-> 两个区域其实是同一个地方。
-
-还需要把重复：
-
-MapPoints 重新 association / merge， 才能得到真正统一地图。
+相对位姿是从重投影压缩来的，压缩时丢掉了点和像素的细节。局部地图仍要靠 $$p-\pi(TP)$$ 同时改位姿和点，否则跟踪用的结构会停在三角化初值。常见分工是局部 BA 管局部精度，位姿图管长程一致。回环之后若还要像素级结构，可以再做 BA，但不是每一次全局修正都必须做。
 
 </details>
 
-### Q7：为什么 Learned Place Recognition 也不能完全取代 Geometry？
-
-**参考答案**
-
-因为 neural descriptor 本质仍然是在解决：
-
-$$
-Similarity / Retrieval
-$$
-
-而 SLAM 最终需要：
-
-Metric geometric relationship
-
-即：
-
-$$
-R,t
-$$
-
-甚至：
-
-$$
-scale
-$$
-
-这些要通过 geometric constraints 得到。
-
-
-### Q8：如果一个环境完全没有 Loop，SLAM 能不能做到永远不漂？
-
 <details>
+<summary>Q4：为什么误检比漏检更危险？</summary>
 
-<summary>参考答案</summary>
-
-一般不能。 如果没有任何新的绝对或长距离约束， 局部 odometry noise 会持续积累。
-
-除非系统还有：
-
-- GPS
-- known global map
-- beacon
-- global landmark
-
-等绝对 reference。
-
-否则：
-
-Drift is fundamentally unavoidable
+漏检只是少一条约束，漂移留到下一次识别。误检是一条跨得很远、往往权重还不小的边。链上被它跨过的节点都会为了减小这一条残差而移动，点再跟着关键帧走，正确的局部几何被拉到错误的地点重合。所以接受阈值偏向高精确率，不确定时延迟写边。
 
 </details>
 
-## 相关章节与来源
+<details>
+<summary>Q5：外观已经很像，为什么还要几何验证？</summary>
 
-- 上一章：[Pose Graph Optimization](pose-graph.md)
-- 下一篇：[视觉／激光惯性状态估计](visual-lidar-inertial.md)
-- 来源：本次新增 Part IV Chapter 46 课堂草稿；保留核心推理、例子与自测，删除聊天开场和重复课程预告。
+词袋或全局描述子只说明视觉词或整图向量接近。重复走廊、相似门面会得到高分，但两组局部特征对不上同一个相对位姿。几何验证要求内点能用一个 $$SE(3)$$ 或单目情形的 $$\mathrm{Sim}(3)$$ 解释，并且不要挤在图像的一小块里。检索负责把历史收成少量候选，验证负责否决偶然相似。
+
+</details>
+
+<details>
+<summary>Q6：开关变量为什么不能没有先验？</summary>
+
+若 $$s_{ij}=0$$ 就从代价里拿掉该边，且没有任何惩罚，则把所有回环开关设为 0 会使那些残差消失，优化认为目标变好了。偏向 $$s\approx 1$$ 的先验或正则让“无故关闭”本身有代价，只有几何冲突大过这个代价，开关才应该落下。没有这项，开关不能区分错误回环和真实的大漂移。
+
+</details>
+
+## 相关笔记
+
+- 上一章：[非线性最小二乘、BA 与 Factor Graph](factor-graphs.md)
+- 下一章：[视觉／激光惯性状态估计](visual-lidar-inertial.md)
+- [Visual SLAM 前端与关键帧](visual-frontend.md)

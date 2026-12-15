@@ -1,2231 +1,305 @@
 ---
-title: Factor Graph
-description: 如何用变量与因子统一表示多传感器估计、消元与边缘化？
+title: 非线性最小二乘、BA 与 Factor Graph
+description: 残差怎样变成 Gauss–Newton、BA 的 Schur 消元，以及变量–因子表示？
 icon: book-open
 course: Robot Perception & SLAM
 part: Part IV Mapping and SLAM
 week: 4
-chapter: 44
+chapter: 42-44
 chapter_type: lecture
 status: organized
-tags: [slam, mapping, state-estimation]
+tags: [slam, optimization, bundle-adjustment, factor-graph]
 ---
 
-# Factor Graph
+# Chapter 42–44：非线性最小二乘、BA 与 Factor Graph
 
 ## 本章目标
 
-如何用变量与因子统一表示多传感器估计、消元与边缘化？
+沿一条推导看完：Gaussian 似然怎样变成加权最小二乘，非线性问题怎样迭代成线性系统，BA 怎样消掉点，Factor Graph 又怎样把同一件事说成变量和因子。
 
-## 前置知识
+## 本章位置
 
-[非线性最小二乘](nonlinear-least-squares.md)、[Bundle Adjustment](bundle-adjustment.md)。
-
-## 定义与假设
-
-Gaussian 噪声、局部线性化和固定数据关联都是建模条件；相应推导只在这些条件下适用。三维位姿采用 SE(3)，局部扰动按 [δρ,δφ] 排列，平移用 m、旋转用 rad。Exp 输入六维向量时表示先经 hat 映射再取矩阵指数，Log 输出六维坐标；左右更新需与残差和 Jacobian 一致。 各因子由假设的条件依赖结构决定；同一测量不可重复当作独立证据。完整后验中还应包括先验因子。
+前端已经给出残差和关键帧。本章是后端数学主线，合并原 Chapter 42（非线性最小二乘）、43（Bundle Adjustment）、44（Factor Graph）。Pose Graph 是只保留位姿因子的特例，放在 [下一章](loop-closure.md)。
 
 ## 核心问题
 
+$$r_{ij} = z_{ij} - \pi(T_i P_j)$$ 之后，计算机到底在解什么？为什么可以先不解成千上万个点？
 
-先给你最重要的一句话：
+## 符号表
 
-Variable 是未知量，Factor 是对这些未知量施加约束的 Measurement
+| 符号 | 含义 |
+| --- | --- |
+| $$r_i(x)$$ | 第 $$i$$ 个测量残差，已在当前线性化点取值时记作 $$r$$ |
+| $$\Sigma_i,\; W_i$$ | 该测量的协方差与信息 $$W_i = \Sigma_i^{-1}$$ |
+| $$J$$ | $$\partial r / \partial x$$，行对应残差分量，列对应状态增量 |
+| $$H, b$$ | Gauss–Newton 近似 Hessian 与右端，$$H\Delta x = -b$$ |
+| $$T_i, P_j$$ | 第 $$i$$ 个相机位姿、第 $$j$$ 个点 |
+| $$x_c, x_p$$ | 所有相机增量、所有点增量堆在一起 |
 
-整个状态估计问题就是：
+位姿增量的具体坐标（李代数或左/右扰动）必须和 $$J$$ 的列一致。本章只保留正规方程的结构；某一篇论文的投影雅可比在换扰动约定后差一个符号，使用前按该约定重推。
 
-> 找一组 variable values，让所有 factors 尽可能同时满意。
+## 基本假设
 
-## 概率分解与变量／因子
+- 测量噪声独立、零均值 Gaussian 时，极大似然等价于加权平方和。先验另加项后成为 MAP。
+- 在当前估计附近用一阶泰勒展开，忽略残差二阶导数，得到 Gauss–Newton。这是局部近似。
+- $$W$$ 半正定时 $$J^\top W J$$ 半正定。线性化点差会带来秩亏、病态或很差的局部模型，但不会因此让这个矩阵变成不定。完整 Newton Hessian 可以不定。
+- 逆矩阵写法要求满秩。有 gauge 时解线性系统，不先写 $$H^{-1}$$。$$H$$ 的逆只在 gauge 已固定、模型可辨识时才近似局部协方差。
+- BA 里不同点之间没有直接测量，故点块在未消元前为块对角。点块可逆才允许按块求逆；视差不足时要先筛点、加阻尼或做秩处理。
 
-### 1. 从最简单的例子开始
+## 公式推导
 
-假设机器人只有三个 Pose：
+### 1. 从似然到加权最小二乘
 
-$$
-x_0,x_1,x_2
-$$
-
-Odometry 告诉我们：
-
-$$
-x_0\rightarrow x_1
-$$
-
-移动了大约 1m。
-
-然后：
-
-$$
-x_1\rightarrow x_2
-$$
-
-也移动了大约 1m。
-
-图可以画成：
-
-```
-x0 ----- x1 ----- x2
-```
-
-这里：
-
-$$
-x_0,x_1,x_2
-$$
-
-是我们不知道的状态。
-
-而两条边：
-
-$$
-z_{01}
-$$
-
-和：
-
-$$
-z_{12}
-$$
-
-是 Measurement。
-
-### 2. 普通 Graph 和 Factor Graph 稍微不一样
-
-普通 Graph 常画：
-
-```
-x0 -------- x1
-```
-
-一条 edge 表示 constraint。 Factor Graph 会把 constraint 本身也画成 node。
-
-例如：
-
-```
-x0 --- f01 --- x1
-```
-
-其中：
-
-$$
-x_0,x_1
-$$
-
-叫：
-
-Variable Nodes
-
-而：
-
-$$
-f_{01}
-$$
-
-叫：
-
-Factor Node
-
-所以 Factor Graph 是一种：
-
-Bipartite Graph
-
-两类节点：
-
-- Variables
-- Factors
-
-Factor 只连接 Variable。
-
-### 3. 为什么要把 Factor 单独画出来？
-
-因为一个 measurement 不一定只连接两个变量。
-
-例如：
-
-IMU factor 可能连接：
-
-$$
-x_i,v_i,b_i
-$$
-
-和：
-
-$$
-x_j,v_j,b_j
-$$
-
-甚至涉及很多 state components。
-
-如果只画普通 edge：
-
-> “这条边到底是什么 measurement？”
-
-不够明确。
-
-Factor Graph 直接把 measurement 建模成对象：
-
-```
-variables ── factor ── variables
-```
-
-所以表达能力更强。
-
-### 4. Factor 到底是什么？
-
-数学上，一个 factor 可以理解成：
-
-$$
-\phi_i(X_i)
-$$
-
-它只依赖整个 State 的一小部分：
-
-$$
-X_i\subset X
-$$
-
-例如 Odometry Factor：
-
-$$
-\phi_{ij}(x_i,x_j)
-$$
-
-GPS Factor：
-
-$$
-\phi_i(x_i)
-$$
-
-Landmark Observation Factor：
-
-$$
-\phi_{ij}(x_i,m_j)
-$$
-
-IMU Factor：
-
-$$
-\phi_{ij}(x_i,v_i,b_i,x_j,v_j,b_j)
-$$
-
-所以不同 sensor 只是：
-
-产生了不同类型的 Factor
-
-### 5. 概率形式怎么写？
-
-假设整个状态：
-
-$$
-X
-$$
-
-所有 observations：
-
-$$
-Z
-$$
-
-我们想求 posterior：
-
-$$
-p(X|Z)
-$$
-
-Factor Graph 的核心思想是把这个大概率分布分解：
-
-$$
-p(X|Z) \propto \prod_i \phi_i(X_i)
-$$
-
-也就是说：
-
-> 整体概率由很多局部 factor 相乘组成。
-
-### 6. 为什么能分解？
-
-因为每个 measurement 通常只和少数 state 有关。
-
-比如 GPS at time 10：
-
-$$
-z_{GPS,10}
-$$
-
-只和：
-
-$$
-x_{10}
-$$
-
-有关。
-
-它和：
-
-$$
-x_{500}
-$$
-
-没有直接 measurement relation。
-
-所以：
-
-$$
-p(z_{GPS,10}|X) = p(z_{GPS,10}|x_{10})
-$$
-
-这种局部依赖关系正是 Factor Graph 的基础。
-
-### 7. 从概率变成 Optimization
-
-对于 Gaussian measurement：
-
-$$
-z_i=h_i(X_i)+\epsilon_i
-$$
-
-其中：
-
-$$
-\epsilon_i\sim\mathcal N(0,\Sigma_i)
-$$
-
-那么 factor 可以写成：
-
-$$
-\phi_i(X_i) \propto \exp \left( -\frac12 r_i^T\Sigma_i^{-1}r_i \right)
-$$
-
-其中：
-
-$$
-r_i = z_i-h_i(X_i)
-$$
-
-最大化 posterior：
-
-$$
-\max_X\prod_i\phi_i(X_i)
-$$
-
-取：
-
-$$
--\log
-$$
-
-就变成：
-
-$$
-\boxed{ X^* = \arg\min_X \sum_i r_i^T\Sigma_i^{-1}r_i }
-$$
-
-你是不是已经完全认识了？ 这就是 Chapter 42 的 Nonlinear Least Squares。
-
-## SLAM 中的观测与先验因子
-
-以下相对位姿因子中 T_i 表示节点到世界的变换，预测为 T_i⁻¹T_j；视觉投影因子中的 T_i 表示 world-to-camera。两种局部例子采用不同方向，放入同一系统时需显式统一或取逆，不能仅按符号相同直接拼接。
-
-### 8. 所以 Factor Graph 不是另一套优化算法
-
-这点非常重要。
-
-不要理解成：
-
-> Gauss-Newton 是一个算法，Factor Graph 又是另一个算法。
-
-不是。
-
-Factor Graph 是：
-
-Problem Representation
-
-而：
-
-- Gauss-Newton
-- Levenberg-Marquardt
-- Dogleg
-
-是：
-
-Optimization Method 两者处在不同层级。
-
-### 9. 一个很实用的层级关系
-
-可以这样理解：
-
-```
-Real Sensors
-    ↓
-Measurements
-    ↓
-Factor Graph
-    ↓
-Residual Functions
-    ↓
-Nonlinear Least Squares
-    ↓
-Gauss-Newton / LM
-    ↓
-Sparse Linear Solver
-```
-
-所以：
-
-Factor Graph
-
-负责描述：
-
-> 这个问题是什么。
-
-Solver 负责：
-
-> 这个问题怎么算。
-
-### 10. Factor Graph 的一个简单例子
-
-假设机器人三个 pose：
-
-$$
-x_0,x_1,x_2
-$$
-
-有：
-
-- 一个 prior
-- 两个 odometry measurements
-
-Factor Graph：
-
-```
-        f01          f12
-x0 ------------ x1 ------------ x2
-|
-f_prior
-```
-
-更严格地画：
-
-```
-         [f01]         [f12]
-        /     \       /     \
-      x0      x1     x1      x2
-      |
-   [prior]
-```
-
-为了简洁，我们通常还是画：
-
-```
-prior
-  |
- x0 -- odom -- x1 -- odom -- x2
-```
-
-### 11. Prior Factor 是干什么的？
-
-假设：
-
-$$
-x_0
-$$
-
-没有任何绝对 reference。 那么整条轨迹可以一起平移。
-
-Chapter 39 已经知道：
-
-Gauge Freedom
-
-所以我们加入：
-
-$$
-f_{prior}(x_0)
-$$
-
-例如：
-
-$$
-r_{prior} = x_0-\bar x_0
-$$
-
-这会固定/约束世界坐标。
-
-所以：
-
-$$
-\boxed{ Prior\ Factor = Anchor }
-$$
-
-### 12. Odometry Factor 怎么写？
-
-假设 measurement：
-
-$$
-z_{ij}
-$$
-
-表示：
-
-> 从 pose $$i$$ 到 pose $$j$$ 的相对变换。
-
-预测相对变换：
-
-$$
-\hat z_{ij} = x_i^{-1}x_j
-$$
-
-残差大致：
-
-$$
-r_{ij} = z_{ij}^{-1} \hat z_{ij}
-$$
-
-当然 Pose 在：
-
-$$
-SE(3)
-$$
-
-上，所以真正 residual 会通过：
-
-$$
-Log()
-$$
-
-映射到：
-
-$$
-\mathfrak{se}(3)
-$$
-
-例如：
-
-$$
-r_{ij} = \operatorname{Log} \left( Z_{ij}^{-1} T_i^{-1}T_j \right)
-$$
-
-得到一个：
-
-$$
-6D
-$$
-
-residual。
-
-### 13. 不用害怕 Log
-
-你现在只需要理解：
-
-$$
-Z_{ij}^{-1}T_i^{-1}T_j
-$$
-
-表达的是：
-
-> prediction 和 measurement 之间还差多少刚体变换。
-
-然后：
-
-$$
-Log
-$$
-
-把这个小变换变成一个普通 6D vector：
-
-$$
-r\in\mathbb R^6
-$$
-
-这样就能放进 Least Squares。
-
-### 14. Landmark Factor 怎么写？
-
-Camera $$i$$ 看到 MapPoint $$j$$。
-
-Variable：
-
-$$
-T_i
-$$
-
-和：
-
-$$
-P_j
-$$
-
-Measurement：
-
-$$
-z_{ij}
-$$
-
-预测：
-
-$$
-\hat z_{ij} = \pi(T_iP_j)
-$$
-
-Residual：
-
-$$
-r_{ij} = z_{ij} - \pi(T_iP_j)
-$$
-
-这个 factor 就连接：
-
-```
-Pose_i --- VisualFactor --- Landmark_j
-```
-
-这正是上一章 BA 的一条 observation。
-
-所以：
-
-BA 本质上就是一种 Factor Graph
-
-### 15. BA 的 Factor Graph 长什么样？
-
-例如：
-
-```
-P1       P2       P3
-|\       / \      /|
-| \     /   \    / |
-C1     C2    C3
-```
-
-更准确地说，每条 Camera-Landmark relation 中间都有一个 visual factor。
-
-所以 BA 是：
-
-$$
-Camera\ Variables + Landmark\ Variables + Reprojection\ Factors
-$$
-
-### 16. Pose Graph 又是什么？
-
-如果我们把 Landmark 消掉，
-
-只保留：
-
-$$
-T_1,T_2,\dots,T_N
-$$
-
-然后 measurement 是：
-
-Relative Pose
-
-那么：
-
-```
-T1 --- T2 --- T3 --- T4
-|                  |
-└------ loop ------┘
-```
-
-这就是：
-
-Pose Graph 所以 Pose Graph 也是 Factor Graph 的一个特例。 只是 variables 全是 Pose。
-
-### 17. VIO 的 Factor Graph 更丰富
-
-假设每个时刻 state：
-
-$$
-x_i= (T_i,v_i,b_i)
-$$
-
-其中：
-
-- $$T_i$$：Pose
-- $$v_i$$：Velocity
-- $$b_i$$：IMU bias
-
-然后有：
-
-#### IMU Factor
-
-连接：
-
-$$
-x_i \leftrightarrow x_{i+1}
-$$
-
-#### Visual Factor
-
-连接：
-
-$$
-x_i \leftrightarrow Landmark_j
-$$
-
-#### Prior Factor
-
-连接：
-
-$$
-x_0
-$$
-
-于是：
-
-```
-x0 ---- IMU ---- x1 ---- IMU ---- x2
-|                 |                |
-visual            visual           visual
-|                 |                |
-P1                P2               P3
-```
-
-这就是一个典型 Visual-Inertial Factor Graph。
-
-### 18. 加 GPS 怎么办？
-
-超级简单。
-
-在某个 pose：
-
-$$
-x_i
-$$
-
-旁边加一个 GPS factor：
-
-```
-GPS
- |
-x_i
-```
-
-Residual：
-
-$$
-r_{gps} = p_i-p_{gps}
-$$
-
-再根据 GPS covariance：
-
-$$
-\Sigma_{gps}
-$$
-
-加权。
-
-所以：
-
-$$
-\boxed{ Sensor\ Fusion = Add\ Factors }
-$$
-
-这是 Factor Graph 特别漂亮的地方。
-
-### 19. 加 Wheel Odometry 呢？
-
-再加：
-
-Wheel Factor 连接相邻 poses。
-
-### 20. 加 Loop Closure 呢？
-
-如果：
-
-$$
-x_{20}
-$$
-
-和：
-
-$$
-x_{500}
-$$
-
-检测到 loop：
-
-```
-x20 ---------------- x500
-       loop factor
-```
-
-加入一个 relative pose factor：
-
-$$
-f_{loop}(x_{20},x_{500})
-$$
-
-就行。
-
-### 21. 所以 Factor Graph 为什么适合多传感器融合？
-
-因为不同 sensor 最后都统一成：
-
-$$
-\boxed{ Residual + Uncertainty }
-$$
-
-Camera：
-
-$$
-r_{cam}
-$$
-
-IMU：
-
-$$
-r_{imu}
-$$
-
-GPS：
-
-$$
-r_{gps}
-$$
-
-Wheel：
-
-$$
-r_{wheel}
-$$
-
-Loop：
-
-$$
-r_{loop}
-$$
-
-然后整体：
-
-$$
-E(X) = E_{cam} + E_{imu} + E_{gps} + E_{wheel} + E_{loop}
-$$
-
-统一 optimize。
-
-### 22. 这就是“公共语言”
-
-不同 sensor 原始数据完全不同。
-
-Camera：
-
-$$
-pixel
-$$
-
-IMU：
-
-acceleration, angular velocity
-
-GPS：
-
-position
-
-Wheel encoder：
-
-wheel rotation
-
-但进入后端后都变成：
-
-This measurement says these variables should satisfy this relation 所以 Factor Graph 是一种非常强的系统抽象。
-
-### 23. 一个很重要的思想：Factor 是局部的
-
-比如 GPS Factor：
-
-$$
-f(x_{10})
-$$
-
-只连接一个变量。
-
-Odometry：
-
-$$
-f(x_{10},x_{11})
-$$
-
-只连接两个。
-
-Visual Factor：
-
-$$
-f(x_i,P_j)
-$$
-
-也只连接两个。
-
-IMU Factor：
-
-连接有限几个 variable blocks。
-
-因此：
-
-Global problem is built from local constraints 这也是 sparsity 的来源。
-
-## 权重、稀疏结构与图模型
-
-### 24. Graph sparsity 怎么变成 Matrix sparsity？
-
-假设：
-
-$$
-x_1
-$$
-
-和：
-
-$$
-x_2
-$$
-
-有 factor。
-
-那 Hessian 中：
-
-$$
-H_{12}
-$$
-
-可能非零。
-
-如果：
-
-$$
-x_1
-$$
-
-和：
-
-$$
-x_5
-$$
-
-没有任何 factor，也没有通过同一个 factor 直接关联，
-
-那么对应 Hessian block 初始上通常是：
-
-$$
-0
-$$
-
-所以：
-
-Graph connectivity  ↔  Hessian sparsity 这就是上一章最后说的那句话。
-
-### 25. Factor Graph 为什么能帮助我们“看懂”优化问题？
-
-因为一个巨大 Hessian：
-
-$$
-10000\times10000
-$$
-
-你直接看矩阵， 基本没有直觉。
-
-但是如果看 Graph：
-
-```
-x1 -- x2 -- x3
-      |
-      P1
-```
-
-你马上知道：
-
-- 谁约束谁
-- 哪个 variable 信息少
-- 有没有 loop
-- 哪里可能 gauge
-- 哪个 node 连接度高
-
-所以 Graph 是一种：
-
-Structural representation
-
-### 26. Factor Graph 也能帮我们看 Observability
-
-例如：
-
-```
-x0 -- x1 -- x2
-```
-
-但没有 prior。 那么整个链可以整体平移/旋转。
-
-看到图就知道：
-
-> 缺 absolute anchor。
-
-再比如某个 landmark：
-
-```
-x1 --- P
-```
-
-只被一个 pose 观察一次。 那它 depth 可能很弱。
-
-如果：
-
-```
-x1 --- P --- x2 --- P
-```
-
-多个不同 viewpoint 观察， information 更强。 所以图结构和 observability 有直接关系。
-
-### 27. Factor 数量多就一定好吗？
-
-不一定。
-
-比如：
-
-$$
-1000
-$$
-
-个 factors 都表达几乎一样的信息。 那 information gain 并不会线性增加。
-
-而一个非常关键的 loop closure factor：
-
-$$
-x_0\leftrightarrow x_{1000}
-$$
-
-可能比几百个局部 odometry factors 更有长期价值。
-
-所以：
-
-Factor importance  ≠  Factor count
-
-### 28. Factor 的权重从哪里来？
-
-每个 factor 有 measurement covariance：
-
-$$
-\Sigma_i
-$$
-
-Information matrix：
-
-$$
-\Omega_i=\Sigma_i^{-1}
-$$
-
-Cost：
-
-$$
-E_i = r_i^T\Omega_i r_i
-$$
-
-所以：
-
-$$
-\Omega_i
-$$
-
-决定这个 factor 对整体优化的话语权。
-
-### 29. 一个例子
-
-GPS：
-
-$$
-\sigma=5m
-$$
-
-那么它比较不可信。
-
-Camera relative pose：
-
-$$
-\sigma=0.05m
-$$
-
-局部可能很可靠。
-
-Optimizer 会综合：
-
-Residual magnitude
-
-和：
-
-Measurement uncertainty 来决定怎么调整状态。 不是简单“谁 residual 大听谁”。
-
-### 30. Robust Kernel 在 Factor Graph 里怎么理解？
-
-一个 factor：
-
-$$
-E_i=r_i^T\Omega_i r_i
-$$
-
-如果 residual 很大， 可能是 outlier。
-
-于是改成：
-
-$$
-\rho(E_i)
-$$
-
-这等于说：
-
-> 这个 factor 看起来越来越可疑，就逐渐减少它的影响。
-
-所以 robust kernel 可以理解成：
-
-Factor confidence adaptation
-
-### 31. Loop Closure Factor 为什么特别危险？
-
-因为它通常连接：
-
-$$
-x_i
-$$
-
-和很久以后的：
-
-$$
-x_j
-$$
-
-跨度很大。
-
-如果正确：
-
-> 可以修正整个长期 drift。
-
-如果错误：
-
-> 可以把整张地图扭曲。
-
-所以 loop factor 通常必须经过非常严格的：
-
-- place recognition
-- geometric verification
-- RANSAC
-- consistency check
-
-之后才加入 graph。
-
-### 32. 一个错误 Factor 为什么会影响很远？
-
-假设：
-
-```
-x0 -- x1 -- x2 -- x3 -- x4
-```
-
-加入：
-
-```
-x0 ----------- x4
-```
-
-这条 factor 会要求：
-
-$$
-x_0,x_4
-$$
-
-满足某种关系。 为了满足它，
-
-optimizer 可能调整：
-
-$$
-x_1,x_2,x_3
-$$
-
-因为这些状态都通过其他 factors 连在一起。 所以局部 factor 也可以通过 graph 传播影响。
-
-### 33. 这和 EKF 的 Covariance propagation 有什么对应？
-
-EKF 中：
-
-> information 通过 covariance 相关性传播。
-
-Factor Graph 中：
-
-> information 通过 graph constraints 和 optimization 传播。
-
-两者在概率意义上有深层统一。 只是 representation 不一样。
-
-### 34. Factor Graph 和 Bayesian Network 是一回事吗？
-
-不是完全一样。
-
-Bayesian Network 是：
-
-Directed Graph
-
-强调：
-
-conditional probability 和因果/条件依赖结构。
-
-Factor Graph 则是：
-
-Bipartite Undirected Representation
-
-强调：
-
-> 一个大函数如何分解成多个局部 factors。
-
-对于 SLAM optimization，Factor Graph 特别直观。
-
-### 35. Markov Random Field 呢？
-
-你以后可能也会看到：
-
-$$
-MRF
-$$
-
-它也是无向概率图。 Factor Graph 和 MRF 可以表达很多相似结构， 但 Factor Graph 把高阶 factor 显式画出来，
-
-所以更方便表示：
-
-$$
-f(x_1,x_2,x_3,x_4)
-$$
-
-这种多变量约束。
-
-## 变量消元与 Fill-in
-
-### 36. Factor Graph 求解本质上还是 Variable Elimination
-
-我们前面 BA 讲 Schur Complement。
-
-那其实就是：
-
-Eliminate Landmark
-
-Factor Graph 里可以更一般地说：
-
-> 选择一个 variable，收集所有和它相关的 factors，然后把它消掉，把信息转移给它的邻居。
-
-这就是：
-
-Variable Elimination
-
-### 37. 一个简单例子
-
-假设：
-
-```
-x1 --- x2 --- x3
-```
-
-Factor：
-
-$$
-f_{12}(x_1,x_2)
-$$
-
-和：
-
-$$
-f_{23}(x_2,x_3)
-$$
-
-如果消掉：
-
-$$
-x_2
-$$
-
-那么：
-
-$$
-x_1
-$$
-
-和：
-
-$$
-x_3
-$$
-
-之间会产生一个新的关系：
-
-```
-x1 -------- x3
-```
-
-这就是消元带来的：
-
-fill-in
-
-### 38. 所以 Variable Elimination Order 很重要
-
-假设一个 node：
-
-```
-        x2
-       / | \
-     x1 x3 x4
-```
-
-如果先消：
-
-$$
-x_2
-$$
-
-那么：
-
-$$
-x_1,x_3,x_4
-$$
-
-之间会形成更多 connections。 这会让矩阵变 dense。 所以 solver 会尽量选择好的 elimination ordering。
-
-例如：
-
-- COLAMD
-- AMD
-
-之类方法。
-
-目的就是：
-
-Reduce fill-in
-
-### 39. BA 的 Schur Complement 就是一个特殊 ordering
-
-BA 中：
-
-```
-Camera --- Point --- Camera
-```
-
-我们选择：
-
-> 先消所有 Point。
-
-因为 point blocks：
-
-- 小
-- 独立
-- 易消
-
-这是一个非常聪明的 elimination order。 所以 Chapter 43 的 Schur Complement 其实就是 Chapter 44 的一个特例。
-
-### 40. Bayes Net / Bayes Tree 为什么会出现？
-
-像 GTSAM / iSAM2 会进一步把 Factor Graph 消元后的结构表示成：
-
-Bayes Net
-
-甚至：
-
-Bayes Tree
-
-这样做的一个巨大好处是：
-
-> 新 factor 加进来以后，不需要整个图重新求。
-
-只更新受影响的那部分。 这就是 incremental smoothing。
-
-## 增量求解、边缘化与全局参数
-
-### 41. 为什么机器人特别需要 Incremental？
-
-因为机器人数据是一帧帧来的：
-
-$$
-z_1,z_2,z_3,\dots
-$$
-
-不是一开始就拿到全部 measurements。
-
-所以最笨的方法：
+一维测量 $$z_i = h_i(x) + \epsilon_i$$，$$\epsilon_i \sim \mathcal{N}(0, \sigma_i^2)$$，独立。似然
 
-```
-new measurement
-↓
-re-optimize everything from scratch
-```
-
-会非常浪费。
-
-更理想：
-
-```
-new measurement
-↓
-find affected graph region
-↓
-update only necessary part
-```
-
-这就是：
-
-Incremental Optimization
-
-### 42. iSAM 和 iSAM2 的直觉
-
-你现在不需要掌握它们完整数学。
-
-先知道目标：
-
-高效地做在线 Smoothing
-
-也就是：
-
-> 保留历史状态的优化优势，又避免每次从头做完整 batch optimization。
-
-iSAM2 会利用 Bayes Tree：
-
-> graph 哪块变化，就主要更新哪块。
-
-这和“局部重算”非常类似。
-
-### 43. Batch Optimization vs Incremental Optimization
-
-Batch：
-
-$$
-Z_{1:t}
-$$
-
-全部拿出来， 从当前 initial guess 做整体优化。
-
-优点：
-
-- 简单
-- 全局一致
-
-缺点：
-
-- 每次重新算很贵
-
-Incremental：
-
-新来：
-
-$$
-z_{t+1}
-$$
-
-只更新受影响结构。
-
-优点：
-
-- 在线效率高
-
-这也是 GTSAM 很重要的方向。
-
-### 44. Sliding Window 又在哪里？
-
-Factor Graph 不一定保存全部历史。
-
-你可以只保留：
-
-$$
-x_{t-k},...,x_t
-$$
-
-形成 Fixed-Lag Smoother。
-
-老状态：
-
-$$
-x_{t-k-1}
-$$
-
-Marginalize 掉。
-
-所以 Factor Graph 可以实现：
-
-- Full smoothing
-- Fixed-lag smoothing
-- Local optimization
-
-非常灵活。
-
-### 45. Marginalization 在 Factor Graph 里怎么理解？
-
-假设：
-
-```
-x0 -- x1 -- x2
-```
-
-现在要删掉：
-
-$$
-x_0
-$$
-
-但不能简单把 factor：
-
-$$
-f_{01}
-$$
-
-一起扔了。 否则 x0 带来的历史信息全丢。
-
-所以我们计算：
-
-$$
-\int p(x_0,x_1,\dots)\,dx_0
-$$
-
-把：
-
-$$
-x_0
-$$
-
-积分掉。
-
-最后生成一个新的 prior：
-
-$$
-f_{prior}(x_1)
-$$
-
-也就是：
-
-```
-old:
-
-prior -- x0 -- x1
-
-new:
-
-new_prior -- x1
-```
-
-所以：
-
-$$
-\boxed{ Marginalization = remove variable, preserve its information as a new factor }
-$$
-
-### 46. 这是不是和 Schur Complement 很像？
-
-是的。 在线性 Gaussian 问题里， Marginalization 和 Schur Complement 紧密相关。
-
-都体现：
-
-消掉变量，但把它的信息留下 你会发现 Part IV 一直反复出现这个主题。
-
-### 47. 但 Marginalization 会带来一个问题：Dense Prior
-
-假设旧变量：
-
-$$
-x_0
-$$
-
-同时和：
-
-$$
-x_1,x_2,x_3
-$$
-
-都有关系。 把 x0 marginalize 后，
-
-可能得到一个 factor：
-
-$$
-f(x_1,x_2,x_3)
-$$
-
-于是这些变量被更紧密地连接起来。
-
-也就是说：
-
-Marginalization creates fill-in 所以 sliding-window estimator 的 prior 往往变 dense。
-
-### 48. 这又是为什么窗口不能无限大
-
-窗口越大：
-
-- 精度可能更好
-- 保留信息更多
-
-但：
-
-- optimization 更贵
-- marginalization 更复杂
-
-所以还是：
-
-Accuracy  ↔  Computation 的平衡。
-
-### 49. Factor Graph 如何表示 Static Parameter？
-
-除了动态 state：
-
-$$
-x_t
-$$
-
-还可以加入全局参数。
-
-例如：
-
 $$
-T_{cam-imu}
+p(z_i \mid x) \propto \exp\left( -\frac{(z_i - h_i(x))^2}{2\sigma_i^2} \right)
 $$
-
-相机-IMU 外参。
-
-或者：
-
-time offset
-
-甚至：
-
-camera intrinsic 这些变量可能被所有时刻的 factors 连接。
-
-例如：
-
-```
-x0 \
-x1  \
-x2 --- Extrinsic
-x3  /
-```
-
-然后在线 calibration。
-
-### 50. 但这种 variable 会造成什么？
-
-它连接很多 factors， 所以 graph degree 很高。
 
-一旦把它加入优化：
+极大化 $$\prod_i p(z_i \mid x)$$ 等价于
 
-- Hessian coupling 增强
-- fill-in 变多
-- 计算更贵
-
-而且 observability 也更复杂。 所以全局 calibration variable 要谨慎。
-
-### 51. 一个很好用的 Factor Graph 分析法
-
-以后看到一个陌生系统，先别急着看代码。 先问四个问题。
-
-第一：
-
-Variables 是什么？
-
-比如：
-
-- pose
-- velocity
-- bias
-- landmark
-- calibration
-
-第二：
-
-Factors 是什么？
-
-比如：
-
-- camera
-- IMU
-- GPS
-- wheel
-- loop
-
-第三：
-
-每个 Factor 连接哪些 Variables？
-
-第四：
-
-哪些 Variables 被固定或 marginalize？ 只要回答这四个问题， 整个 estimator 结构基本就清楚了。
-
-### 52. 举个实际机器人例子
-
-假设机器人有：
-
-- Stereo Camera
-- IMU
-- Wheel Encoder
-- GPS
-
-State：
-
 $$
-x_i= (T_i,v_i,b_i)
+x^* = \arg\min_x \sum_i \frac{(z_i - h_i(x))^2}{\sigma_i^2}
 $$
 
-再加一些 landmarks：
+多维残差 $$r_i$$、协方差 $$\Sigma_i$$ 时，单次测量的代价是 $$r_i^\top \Sigma_i^{-1} r_i$$。记 $$W = \Sigma^{-1}$$：
 
 $$
-P_j
+E(x) = \sum_i r_i(x)^\top W_i r_i(x)
 $$
 
-Factor Graph：
+信息越大（$$\Sigma^{-1}$$ 越大），这条残差越能拉动状态。
 
-```
-             GPS
-              |
-x0 ==== x1 ==== x2 ==== x3
-|       |       |       |
-IMU     IMU     IMU
-|       |       |
-wheel   wheel   wheel
+线性模型 $$z = Hx + \epsilon$$ 可以一次解完。令 $$\partial E / \partial x = 0$$：
 
- \      |      /
-  visual factors
-       |
-   landmarks
-```
-
-整个后端 cost：
-
 $$
-E= E_{visual} + E_{imu} + E_{wheel} + E_{gps} + E_{prior}
+H^\top W H\, x = H^\top W z
 $$
-
-这就是一个很标准的 multi-sensor estimator。
-
-### 53. 如果 GPS 丢了会怎样？
-
-GPS factors 暂时不再加入。
-
-系统仍然可以靠：
-
-- visual
-- IMU
-- wheel
-
-保持 relative localization。
-
-但是：
-
-global drift 会逐渐增加。
-
-GPS 恢复后：
-
-absolute factor 重新加入， 可以把 trajectory 拉回 global frame。 这就是 Factor Graph 对 sensor dropout 非常自然的处理方式。
 
-### 54. 如果某个 Sensor 很差怎么办？
+满秩时 $$x^* = (H^\top W H)^{-1} H^\top W z$$。实际计算解线性方程。SLAM 的投影
 
-两种主要手段。
-
-第一：
-
-正确设置：
-
 $$
-\Sigma
+u = f_x \frac{X}{Z} + c_x, \qquad v = f_y \frac{Y}{Z} + c_y
 $$
-
-让它 information weight 变小。
-
-第二：
-
-如果出现 gross outlier：
-
-Robust Loss
-
-甚至直接：
-
-Reject Factor
-
-所以传感器融合不是：
-
-> 所有 sensor 一视同仁。
-
-而是：
-
-Information-weighted fusion
-
-### 55. Factor Graph 为什么特别适合解释 Fusion？
-
-因为传统说法：
-
-> “融合 Camera 和 IMU。”
 
-太抽象。
+以及 $$T \in SE(3)$$ 都非线性，没有这个闭式解。
 
-Factor Graph 会明确变成：
+### 2. Gauss–Newton
 
-> Camera factor 在约束哪些 variables？
+在 $$x_k$$ 附近找增量 $$x_{k+1} = x_k + \Delta x$$（流形上则是加在切空间再回映射）。一阶近似
 
-> IMU factor 在约束哪些 variables？
-
-> 两者在哪些 state 上发生 coupling？
-
-比如：
-
-velocity Camera 通常不直接测。 IMU factor 会直接约束 velocity evolution。 但 Camera 通过 Pose observation 可以间接修正 Velocity。 这就是 graph 中的信息传播。
-
-### 56. Graph 中的信息传播不是“消息真的沿边跑”吗？
-
-不一定。 如果使用某些 message passing 算法，确实可以这么理解。 但在常见 nonlinear least-squares solver 中，
-
-更准确地说：
-
-> 所有 factors 共同形成一个线性系统，解这个系统后 correction 同时作用于多个 variables。
-
-所以“信息沿 graph 传播”主要是一个结构性直觉。
-
-### 57. Factor Graph 和神经网络 Graph 不一样
-
-名字里都有 Graph，但别混。
-
-Factor Graph：
-
-Probabilistic graphical model
-
-描述：
-
 $$
-Variables + Constraints
+r(x_k + \Delta x) \approx r + J\Delta x, \qquad J = \frac{\partial r}{\partial x}\bigg|_{x_k}
 $$
-
-Graph Neural Network：
-
-Neural Architecture 在图结构上学习表示。 两者完全不是一回事。 当然未来也可以把 GNN 用于 SLAM，但概念不同。
 
-### 58. 为什么说 Factor Graph 是“现代机器人状态估计的语言”？
+无权重时代价 $$E = (r + J\Delta x)^\top (r + J\Delta x)$$ 展开为
 
-因为它能非常统一地表达：
-
 $$
-SLAM
+E = r^\top r + 2 r^\top J \Delta x + \Delta x^\top J^\top J \Delta x
 $$
 
-$$
-VIO
-$$
+对 $$\Delta x$$ 求导并除以 2：
 
 $$
-LIO
+J^\top J\, \Delta x = -J^\top r
 $$
-
-Sensor Fusion Calibration Loop Closure GPS Fusion
 
-你只需要不断问：
+加权情形把内积换成 $$W$$，同样展开 $$(r+J\Delta x)^\top W (r+J\Delta x)$$，得到
 
-Variable? Factor? Residual?
-
 $$
-Noise?
+H = J^\top W J, \qquad b = J^\top W r, \qquad H\Delta x = -b
 $$
-
-整个系统就可以被统一表达。
-
-### 59. 一句话把 BA 放进 Factor Graph
-
-BA：
 
-Variables：
+无权重推导是 $$W = I$$ 的特例。笔记原文对无权重形式展开，总结式使用 $$H = J^\top W J$$。
 
-$$
-\boxed{ Camera\ Poses + Landmarks }
-$$
+重复：算 $$r$$ 和 $$J$$，解增量，更新，直到步长或代价不再下降。
 
-Factors：
+$$J$$ 的第 $$j$$ 列接近零，表示状态沿该方向几乎不改变残差，对应 Chapter 39 的弱可观或 gauge。$$v^\top H v$$ 大，表示这个方向信息强。
 
-Reprojection Measurements
+### 推导得到什么
 
-Residual：
+每一步把非线性残差换成当前点的线性最小二乘。$$H$$ 是忽略 $$\sum_i r_i \nabla^2 r_i$$ 之后的近似 Hessian。靠近最优点且残差较小时，丢掉的二阶项较小。
 
-$$
-\boxed{ z-\pi(TP) }
-$$
+### 在 SLAM 中怎么用
 
-Noise：
+所有高斯因子，不管来自图像、里程计还是 GPS，都是往 $$H$$ 和 $$b$$ 里加一块 $$J_i^\top W_i J_i$$ 与 $$J_i^\top W_i r_i$$。因子不连接的变量，对应块为零，矩阵稀疏。
 
-Pixel Measurement Covariance
+### 3. 阻尼与鲁棒核
 
-所以：
+高斯–牛顿步在线性化很差时可能使代价上升。Levenberg–Marquardt 解
 
 $$
-\boxed{ BA = Visual Factor Graph Optimization }
+(H + \lambda I)\Delta x = -b
 $$
-
-### 60. 一句话把 Pose Graph 放进去
-
-Variables：
-
-Poses
-
-Factors：
 
-Relative Pose Measurements
+$$\lambda$$ 很小，步子接近高斯–牛顿；$$\lambda$$ 很大时 $$H + \lambda I \approx \lambda I$$，$$\Delta x \approx -b/\lambda$$，沿梯度方向小步走。$$\lambda$$ 按这步是否真的降低代价来增减。这是信赖域的一种实现：模型不可信就缩短步长。
 
-包括：
+平方损失对外点敏感：残差从 1 到 20，贡献从 1 到 400。鲁棒损失改成 $$\rho(s)$$，其中 $$s = r^\top W r \ge 0$$。小残差 $$\rho(s) \approx s$$；大残差增长变慢，相当于把可疑测量的权重降下来。
 
-- odometry
-- loop closure
+> **修订说明：** 鲁棒损失统一为 $$\rho(s)$$，$$s = r^\top W r$$。不能把输入写成 $$r^2$$ 的同时又要求 $$\rho(r) \approx r^2$$。$$J^\top W J$$ 在 $$W$$ 半正定时保持半正定。完整 Newton Hessian 才可能不定。$$H^{-1}$$ 不能在 gauge 未定时当成协方差。
 
-Residual：
+代价下降只说明当前线性化模型下的目标变小，不能区分局部极小和错误关联。
 
-$$
-\operatorname{Log} (Z_{ij}^{-1}T_i^{-1}T_j)
-$$
-
-这就是 Pose Graph。 下一章就会专门讲它。
-
-### 61. 一句话把 VIO 放进去
+## BA：点与相机一起动
 
-Variables：
+### 代价与稀疏性
 
-$$
-\boxed{ Pose + Velocity + Bias + maybe\ Landmarks }
-$$
+PnP 固定点，只解一个 $$T$$。BA 的变量是
 
-Factors：
-
 $$
-\boxed{ Visual + IMU + Prior }
+X = [T_1, \ldots, T_N,\; P_1, \ldots, P_M]
 $$
-
-如果再加 GPS：
 
 $$
-+GPS\ Factor
+E = \sum_{(i,j)\in\mathcal{O}} r_{ij}^\top \Omega_{ij} r_{ij}, \quad
+r_{ij} = z_{ij} - \pi(T_i P_j), \quad
+\Omega_{ij} = \Sigma_{ij}^{-1}
 $$
 
-如果加 wheel：
+一条观测只依赖 $$T_i$$ 和 $$P_j$$。因此 $$\partial r_{ij}/\partial T_k = 0$$（$$k \ne i$$），$$\partial r_{ij}/\partial P_l = 0$$（$$l \ne j$$）。把增量分成相机 $$x_c$$ 与点 $$x_p$$：
 
 $$
-+Wheel\ Factor
+\begin{bmatrix} H_{cc} & H_{cp} \\ H_{pc} & H_{pp} \end{bmatrix}
+\begin{bmatrix} \Delta x_c \\ \Delta x_p \end{bmatrix}
+= -\begin{bmatrix} b_c \\ b_p \end{bmatrix}
 $$
 
-系统框架完全不需要推翻。 只是继续加 factor。
+点与点之间没有因子，$$H_{pp}$$ 在消元前是块对角的，每块约 $$3\times 3$$。
 
-### 62. 本章真正应该形成的思维转换
+### Schur 补
 
-以前看到：
+点通常远多于相机。从第二块行解
 
 $$
-Camera
+\Delta x_p = -H_{pp}^{-1}(b_p + H_{pc}\Delta x_c)
 $$
-
-你可能先想到：
-
-> 图像处理。
-
-看到 IMU：
-
-> 惯导。
-
-看到 GPS：
-
-> 全球定位。
-
-从 Factor Graph 视角：
-
-你应该转换成：
 
->  **它提供了什么 measurement relation？**
+代回第一块行：
 
-然后问：
-
->  **这个 relation 连接哪些 State？**
-
-这就是状态估计工程里非常关键的抽象能力。
-
-### 63. Factor Graph 的完整逻辑链
-
-原始世界：
-
-Sensor Measurements
-
-↓
-
-每个 measurement 建立：
-
 $$
-Factor
+\left(H_{cc} - H_{cp} H_{pp}^{-1} H_{pc}\right)\Delta x_c
+= -b_c + H_{cp} H_{pp}^{-1} b_p
 $$
 
-↓
+左端矩阵 $$S$$ 是相机约化系统，称为 Schur 补。先解 $$\Delta x_c$$，再回代 $$\Delta x_p$$。$$H_{pp}^{-1}$$ 按点分成许多 $$3\times 3$$，不必反演整块稠密矩阵。消元后，同时看见同一点的相机之间会出现填充（fill-in），$$S$$ 比 $$H_{cc}$$ 更密，但维数仍是相机而不是点。
 
-Factor 连接：
+> **修订说明：** $$H_{pp}^{-1}$$ 要求被消的点块可逆。缺视差时先筛点、加阻尼或做秩处理。这次消元加回代，求的是**当前线性化**里的联合更新。永久边缘化则会把该信息冻在当时的线性化点上，二者不能互换。局部协方差同样要先处理 gauge。
 
-Variables
+局部 BA 只把共视窗口里的相机和点放进 $$x_c, x_p$$，边界关键帧固定。单目 BA 仍有 Chapter 39 的尺度 gauge，除非窗口被固定帧或绝对尺度锚住。
 
-↓
+重投影在像素上比较，是因为测量噪声模型写在图像上。直接比较两个三角化点，等于把不确定的深度当成了独立测量。远点对平移迟钝，有时仍能约束旋转，因为方向对 $$R$$ 敏感。
 
-Factor 定义：
+一条观测的雅可比分成两块：对位姿的导数和对点的导数。深度很大时，点沿视线移动引起的像素变化很小，对平移的列接近 Chapter 39 的弱可观；绕光轴以外的小旋转仍可能改变射线方向。因此“远点没有用”不成立，它常常更像一个方向观测。内参若也放进状态，焦距和深度会在投影里相乘，短基线下两者难以分开。在线系统通常固定已标定的内参，只在有足够视差和视场覆盖时才把焦距放进优化。本笔记不给出某个特定相机模型的展开式；换针孔、鱼眼或扰动约定时，应重算这两块导数，并与残差对位姿的左右约定一致。
 
-Residual
+初值来自前端：PnP 或本质矩阵给出位姿，三角化给出点。这个顺序是因为投影的线性化范围不大，从零位姿开始的高斯–牛顿步常常无效。优化之后仍要用 $$\chi^2$$ 一类的门限再剔点，因为内点和外点的划分依赖当前残差。剔点改变 $$J$$ 和 $$W$$，所以要再迭代几轮，而不是只做一次求解。
 
-↓
+BA 对初值敏感：投影强非线性，错误关联会把解拉进别的极小。鲁棒核和 $$\chi^2$$ 门限用来丢掉与当前解差得过大的观测。内点判定依赖当前估计，所以要交替做“优化—剔点”。
 
-Residual 有：
-
-$$
-Covariance / Information
-$$
-
-↓
-
-所有 Factor cost 相加：
-
-$$
-E(X)=\sum_iE_i
-$$
+## Factor Graph：同一优化的分解
 
-↓
+### 概率到因子
 
-Nonlinear Optimization：
+独立测量把联合分布写成局部函数的乘积：
 
 $$
-Gauss\text{-}Newton / LM
+p(X \mid Z) \propto \prod_i \phi_i(X_i)
 $$
 
-↓
+$$X_i$$ 只是第 $$i$$ 个因子碰到的变量。Gaussian 因子
 
-Linearization：
-
 $$
-H\Delta x=-b
+\phi_i \propto \exp\left(-\frac12 r_i^\top \Sigma_i^{-1} r_i\right)
 $$
-
-↓
-
-Graph topology 决定：
-
-Hessian sparsity
 
-↓
+取负对数，MAP 又回到
 
-利用：
-
 $$
-Sparse\ Solver / Variable\ Elimination
+X^* = \arg\min_X \sum_i r_i^\top \Sigma_i^{-1} r_i
 $$
-
-求 State。 这就是整个 Factor Graph framework。
 
-### 64. 本章最重要的七句话
+Factor Graph 不另造算法。它把“谁和谁有关”显式画出来，求解仍是上面的高斯–牛顿或 LM。
 
-第一：
-
-$$
-\boxed{ Variable\ Node = Unknown\ State }
-$$
+| 因子 | 残差（本章约定） | 连接的变量 |
+| --- | --- | --- |
+| 先验 / 锚 | $$r = x_0 - \bar x_0$$ | 单个位姿 |
+| 相对位姿 | $$r_{ij} = \operatorname{Log}(Z_{ij}^{-1} T_i^{-1} T_j)$$ | 两个位姿 |
+| 重投影 | $$r_{ij} = z_{ij} - \pi(T_i P_j)$$ | 一个位姿、一个点 |
+| GPS | 位置差 $$p_t - p_{\mathrm{GPS}}$$ | 一个位置 |
 
-第二：
+BA 就是相机变量、点变量和重投影因子。Pose Graph 去掉点，只留相对位姿因子。多一个传感器，就多一种只连相关变量的因子，不必重写整个估计器。
 
-$$
-\boxed{ Factor\ Node = Measurement / Constraint }
-$$
+### 消元与边缘化
 
-第三：
+求解是变量消元：选一个变量，收集它的因子，把它从线性系统里去掉，信息留在邻居上。链 $$x_1 - x_2 - x_3$$ 消掉 $$x_2$$，$$x_1$$ 与 $$x_3$$ 之间出现新因子，这就是填充。先消高度数的节点会把邻居连成一团。BA 的 Schur 补是一种固定顺序：先消点。点的邻居是看见它的相机，填充落在相机之间，而点块又是对角的，所以这个顺序通常合适。排序算法（如 AMD、COLAMD）追求的是少填充。
 
-整个 posterior：
+在线系统若丢掉旧状态 $$x_0$$，不能连同因子一起扔。边缘化计算
 
 $$
-\boxed{ p(X|Z)\propto\prod_i\phi_i(X_i) }
+\int p(x_0, x_1, \ldots)\, dx_0
 $$
-
-第四：
 
-Gaussian factor 最后会变成：
+得到新先验因子，例如只连在 $$x_1$$ 上；若 $$x_0$$ 连着多个变量，新因子会同时连接那些邻居，先验变稠密。滑窗因此不能无限制加大：窗口里既有稀疏的新测量，也有一块越来越密的边缘化先验。
 
-Weighted Least Squares Residual
+线性高斯下，边缘化与 Schur 补是同一类代数。差别在生命周期：BA 迭代里的 Schur 是临时消元，下一次还可以在新线性化点上重算；滑窗边缘化通常把旧信息固定在消去时的线性化点，以后不再重线性化那些被删变量。
 
-第五：
+增量平滑的目标是：新测量来了，只重算受影响的部分，而不是每次从零做完全批量优化。iSAM2 用 Bayes Tree 组织这种局部更新。本章只要求这个意图；不把某一种增量实现写成唯一算法。
 
-Graph Connectivity  ↔  Hessian Sparsity
+## 关键直觉
 
-第六：
+- 后端是在找使加权残差平方和变小的状态。高斯–牛顿每步解 $$H\Delta x = -b$$。
+- 稀疏来自因子的局部性。先消点，是因为点块对角、点又很多。
+- 图是矩阵的形状。消元会填出新边。边缘化是“删变量、留信息”，并可能把信息变成稠密先验。
 
-$$
-\boxed{ Sensor\ Fusion = Add\ Different\ Factors }
-$$
+## 易混点
 
-第七：
-
-$$
-\boxed{ Variable\ Elimination = 删除变量，但把它携带的信息传递给邻居 }
-$$
+- $$H = J^\top W J$$ 是近似 Hessian，不是含二阶残差导数的完整 Newton 矩阵。
+- 临时 Schur 回代仍然在求本轮的联合 $$\Delta x$$。永久边缘化把历史冻住。
+- 因子图不是消息在边上跑的神经网络，也不是求解器本身。
+- 观测越多越好，只在关联正确、信息方向不重复时成立。错误回环因子会沿图拉很远的变量。
 
-> 整理说明：Factor Graph 表示函数分解，算法还可以采用迭代／直接线性求解等路径；变量消元是重要求解视角，不是唯一算法。Bayesian Network 的有向结构表达条件依赖，未经额外因果假设不能直接解释为因果。非线性边缘化通常是在固定线性化点附近压缩信息，并非完整保留任意状态范围内的历史非线性似然。
+## 本章小结
 
-## 思考题
+独立高斯测量的极大似然是加权最小二乘。非线性残差在当前点线性化后得到 $$J^\top W J\, \Delta x = -J^\top W r$$，LM 用 $$\lambda I$$ 控制步长，鲁棒核限制大残差。BA 同时优化相机和点；Schur 补利用 $$H_{pp}$$ 的块对角结构先求相机增量。Factor Graph 把同一代价写成局部因子的乘积，消元顺序决定填充，边缘化把旧状态收成先验。Pose Graph、VIO 都是换一组因子，不换这套推导。
 
-### Q1：Factor Graph 为什么比“直接写一个巨大 Cost Function”更好理解？
+## 学习中的问题
 
 <details>
+<summary>Q1：为什么 BA 不能只优化相机、把三角化点当成真值？</summary>
 
-<summary>参考答案</summary>
-
-因为它显式展示：
-
-哪个 measurement 依赖哪些 variables
-
-所以：
-
-- sparsity
-- observability
-- sensor coupling
-- loop closure
-- marginalization
-
-都能直观看出来。
+点由带噪声的射线求出，本身是不确定的。固定点等于把这部分误差全部算进位姿。联合优化让一条重投影残差同时解释相机和点。只是在 PnP 跟踪里，为了速度才暂时把地图点按住。
 
 </details>
 
-### Q2：Factor Graph 自己负责优化吗？
-
-**参考答案**
-
-不是。
-
-Factor Graph 是：
-
-Problem Representation
-
-真正优化仍然可以用：
-
-Gauss-Newton
-
-$$
-LM
-$$
-
-等算法。
-
-
-### Q3：为什么加入 GPS 只需要增加 GPS Factor，而不用重新设计整个 estimator？
-
-**参考答案**
-
-因为所有 sensor 都统一表达为：
-
-$$
-Residual + Uncertainty
-$$
-
-GPS 只是提供一种新的：
-
-Absolute Position Constraint 所以它自然加入现有 graph。
-
-
-### Q4：为什么一个 Factor 通常只连接少量 Variables？
-
 <details>
+<summary>Q2：$$H_{pp}$$ 为什么可以按点分开求逆？</summary>
 
-<summary>参考答案</summary>
-
-因为物理 measurement 通常具有局部依赖。
-
-例如：
-
-Camera observation 只依赖当前 Camera Pose 和被观察 Landmark。
-
-这种局部性产生了：
-
-Sparse Graph
-
-和：
-
-Sparse Hessian
+重投影因子只连接一个点和若干相机，点与点之间没有直接因子，所以未消元的 $$H_{pp}$$ 是 $$3\times 3$$ 块对角。前提是该点块可逆；几乎没有视差的点要先剔除或加阻尼。
 
 </details>
 
-### Q5：为什么消掉一个 Variable 会让它的邻居产生新联系？
-
-**参考答案**
-
-因为原来它是邻居之间的信息桥梁。
-
-例如：
-
-$$
-x_1-f(x_1,x_2)-x_2-f(x_2,x_3)-x_3
-$$
-
-把：
-
-$$
-x_2
-$$
-
-消掉后，
-
-x2 携带的信息必须转移成：
-
-$$
-x_1\leftrightarrow x_3
-$$
-
-的关系。
-
-所以产生：
-
-fill-in
-
-
-### Q6：Marginalization 为什么不是简单删除旧 State？
-
 <details>
+<summary>Q3：Factor Graph 自己会优化吗？</summary>
 
-<summary>参考答案</summary>
-
-因为简单删除会把过去 measurement 提供的信息也一起删除。
-
-Marginalization 要做到：
-
-remove state, preserve information
-
-通常把历史信息变成剩余状态上的：
-
-Prior Factor
+不会。它是分解后的目标函数。真正的迭代仍是高斯–牛顿、LM，以及利用稀疏性的线性求解。图的价值是看清变量、信息和填充。
 
 </details>
 
-### Q7：为什么 Loop Closure 可以在 Factor Graph 里非常自然地表示？
+<details>
+<summary>Q4：加入 GPS 为什么不用重写估计器？</summary>
 
-**参考答案**
+GPS 是只连接位置变量的一个高斯因子，往总和里加 $$r^\top \Sigma^{-1} r$$ 即可。求解器看见的仍是 $$H$$ 和 $$b$$。能这样做，是因为原来的代价已经是因子之和。
 
-因为它本质上就是：
+</details>
 
-> 两个相距很远的历史 Pose 之间，新发现了一条 relative-pose measurement。
+<details>
+<summary>Q5：消掉一个变量，为什么邻居会新连边？</summary>
 
-所以只需加入：
+该变量是几条因子的公共参数。把它积分或消元之后，剩余变量必须共同解释那些因子里的信息，于是出现一个同时依赖这些邻居的新因子。链上去掉中间节点，两端就会直接相连。
 
-$$
-f_{loop}(x_i,x_j)
-$$
+</details>
 
-图里就多了一条长距离约束。
+## 相关笔记
 
-
-### Q8：如果我要分析一个完全陌生的 VIO/LIO/SLAM 系统，最值得先问哪四个问题？
-
-**参考答案**
-
-先问：
-
-$$
-\boxed{1.\ Variables\ 是什么？}
-$$
-
-$$
-\boxed{2.\ Factors\ 是什么？}
-$$
-
-$$
-\boxed{3.\ 每个 Factor 连接哪些 Variables？}
-$$
-
-$$
-\boxed{4.\ 哪些 Variables 被固定、滑窗或 Marginalize？}
-$$
-
-这四个问题回答出来，整个 estimator 的骨架基本就已经清楚了。
-
-
-## 相关章节与来源
-
-- 上一章：[Bundle Adjustment](bundle-adjustment.md)
-- 下一篇：[Pose Graph Optimization](pose-graph.md)
-- 来源：本次新增 Part IV Chapter 44 课堂草稿；保留核心推理、例子与自测，删除聊天开场和重复课程预告。
-- 核验参考：[GTSAM：Factor Graph 入门](https://gtsam.org/tutorials/intro.html)。
+- 上一章：[Visual SLAM 前端与关键帧](visual-frontend.md)
+- 下一章：[Pose Graph 与回环校正](loop-closure.md)
+- [可观测性与 Gauge Freedom](gauge-freedom.md)

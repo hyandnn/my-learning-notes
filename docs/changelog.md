@@ -5,6 +5,14 @@ icon: clock-rotate-left
 
 # 更新记录
 
+## 2026-12-15
+
+- 启动全书重构：按 `.regulation/LearningNoteRules.md` 去口语铺垫、合并重复章节、统一「目标 / 位置 / 核心问题 / 正文 / 直觉 / 总结」骨架。
+- Part I：合并「观测与 Belief」与「用分布表达位置」；合并「预测与校正」与「Kalman Gain 直觉」为「预测、校正与融合权重」。
+- Part II：合并信息与不确定性、Data→Constraint 与约束语言、分布表示与 Gaussian、一维 KF 与位置-速度 KF。
+- Part III：合并 SO(2)/SE(2)、SO(3)/四元数/SE(3)、运动+传感器、定位+关联；长文压缩至约 1.9k 行（原约 15k）。
+- Part IV：合并前端+关键帧、NLS+BA+Factor Graph、Pose Graph+回环；`modern-slam-pipeline` 改为系统设计总结章；目录约 2.0k 行（原约 25k）。
+
 ## 2026-10-04
 
 - 建立个人机器人学习站，整理并发布 Part I、Part II 和 Part III Chapter 24–30，补充术语、例题与学习计划；统一课程图标和页面格式。

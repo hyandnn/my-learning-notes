@@ -6,11 +6,9 @@ status: active
 
 # 课程计划与学习轨迹
 
-本时间表记录实际学习轨迹。已完成内容以真实 Chapter 为准；未来安排是方向性计划，可根据学习中的问题拆分、合并或调整。
+本时间表记录实际学习轨迹与重构后的章节结构。已完成内容以当前 `docs/slam/` 目录为准；历史 Chapter 编号保留在「实际调整记录」中便于对照。
 
 ## 课程设计
-
-课程不直接从滤波公式开始，而是先建立机器人世界观，再进入概率数学和空间估计：
 
 ```mermaid
 flowchart TD
@@ -20,96 +18,73 @@ flowchart TD
     D --> E["Part V: Modern Robot Intelligence"]
 ```
 
-Part I 与 Part II 的边界是：Chapter 1–8 回答 State、Belief、Model 和 Kalman 为什么存在；Chapter 9 起正式量化 Information、Uncertainty 和 Belief。
+Part I 建立 State、Belief、Model 与融合直觉；Part II 量化 Information、Uncertainty 与滤波；Part III 进入空间几何与定位；Part IV 联合估计轨迹与地图。
 
-## 已完成
+## 重构后目录（2026-12-15）
 
-### Week 1：Part I Robot Foundations
+### Part I · 机器人基础
 
-| Chapter | 实际主题 | 状态 |
+| 现章节 | 主题 | 说明 |
 | --- | --- | --- |
-| 1 | 机器人系统与信息流 | 完成 |
-| 2 | Odometry Error 与 Localization | 完成 |
-| 3 | Observation、Reality 与 Belief | 完成 |
-| 4 | Belief over Pose | 完成 |
-| 5 | Bayesian Thinking | 完成 |
-| 5.5 | 时间连续性、State 与 Markov Assumption | 完成 |
-| 6 | Model 与 State Design | 完成 |
-| 7 | Prediction / Correction 状态估计循环 | 完成 |
-| 8 | Kalman Gain 直觉 | 完成 |
+| 1 | 机器人系统与信息流 | 保留 |
+| 2 | 里程计与定位漂移 | 保留 |
+| 3 | 观测、Belief 与位置分布 | 原 Ch3+Ch4 合并 |
+| 4 | 贝叶斯更新的直觉 | 原 Ch5 |
+| 5 | 状态与时间连续性 | 原 Ch5.5 |
+| 6 | 从状态到模型 | 原 Ch6 |
+| 7 | 预测、校正与融合权重 | 原 Ch7+Ch8 合并 |
+| 总结 | Part I 回顾与自测 | 保留 |
 
-### Week 2：Part II Probabilistic State Estimation
+### Part II · 概率状态估计
 
-| Chapter | 实际主题 | 状态 |
+| 现章节 | 主题 | 说明 |
 | --- | --- | --- |
-| 9 | Information | 完成 |
-| 10 | Uncertainty | 完成 |
-| 11 | Observation Validation、Innovation 与 Gating | 完成 |
-| 11.5 | Data、Feature、Observation 与 Constraint | 完成 |
-| 12 | Constraint、Likelihood 与 Cost | 完成 |
-| 13 | Belief Representation | 完成 |
-| 14 | Gaussian、Mean 与 Covariance | 完成 |
-| 15 | Bayes Filter | 完成 |
-| 16 | 一维 Kalman Filter 推导 | 完成 |
-| 17 | Position-Velocity Kalman Filter | 完成 |
-| 18-19 | Observability 与 Information Strength | 完成 |
-| 20 | Jacobian 与 Linearization | 完成 |
-| 21 | Extended Kalman Filter | 完成 |
-| 22 | Unscented Kalman Filter | 完成 |
-| 23 | Non-Gaussian Filters 与方法选择 | 完成 |
+| 8 | 信息与不确定性 | 原 Ch9+Ch10 |
+| 9 | 观测可信度与残差 | 原 Ch11 |
+| 10 | 从 Data 到 Constraint | 原 Ch11.5+Ch12 |
+| 11 | 从最佳估计到 Gaussian Belief | 原 Ch13+Ch14 |
+| 12 | Bayes Filter | 原 Ch15 |
+| 13 | Kalman Filter（含位置-速度例） | 原 Ch16+Ch17 |
+| 14 | 可观测性与信息强度 | 原 Ch18–19 |
+| 15 | Jacobian 与线性化 | 原 Ch20 |
+| 16–18 | EKF / UKF / 非 Gaussian 选型 | 原 Ch21–23 |
+| 总结 | Part II 回顾与自测 | 保留 |
 
-### Week 3：Part III Spatial State Estimation
+### Part III · 空间状态估计
 
-| Chapter | 实际主题 | 状态 |
+| 现章节 | 主题 | 说明 |
 | --- | --- | --- |
-| 24 | [坐标系与坐标变换](spatial/coordinate-frames.md) | 完成 |
-| 25 | [二维旋转与 SO(2)](spatial/so2.md) | 完成 |
-| 26 | [二维位姿与 SE(2)](spatial/se2.md) | 完成 |
-| 27 | [三维旋转与 SO(3)](spatial/so3.md) | 完成 |
-| 28 | [四元数](spatial/quaternions.md) | 完成 |
-| 29 | [三维位姿与 SE(3)](spatial/se3.md) | 完成 |
-| 30 | [坐标系约定与变换调试](spatial/transform-debugging.md) | 完成 |
-| 31 | [SE(3) 上的位姿不确定性](spatial/pose-uncertainty.md) | 完成 |
-| 32 | [机器人运动模型](spatial/robot-motion-models.md) | 完成 |
-| 33 | [传感器观测模型](spatial/sensor-models.md) | 完成 |
-| 34 | [已知地图中的定位](spatial/localization.md) | 完成 |
-| 35 | [数据关联](spatial/data-association.md) | 完成 |
-| 36 | [扫描匹配与 ICP](spatial/scan-matching-icp.md) | 完成 |
-| 阶段总结 | [Part III 回顾与自测](spatial/summary.md) | 完成 |
+| 24 | 坐标系与坐标变换 | 大幅精简 |
+| 25–26 | 二维旋转与 SE(2) | 原 SO(2)+SE(2) |
+| 27–29 | 三维旋转、四元数与 SE(3) | 原 SO(3)+四元数+SE(3) |
+| 30 | 坐标系约定与变换调试 | 大幅精简 |
+| 31 | SE(3) 上位姿不确定性 | 大幅精简 |
+| 32–33 | 运动模型与传感器观测模型 | 合并 |
+| 34–35 | 已知地图定位与数据关联 | 合并 |
+| 36 | 扫描匹配与 ICP | 精简 |
+| 总结 | Part III 回顾与自测 | 链接已更新 |
 
-Chapter 31–36 按真实课堂内容完成整理。综合草稿按原课程编号拆成 Chapter 32–36，并把阶段回顾独立为总结页。Chapter 32 仅完成差速底盘模型；此前预告的 Ackermann 与全向底盘未展开，保留为后续补充方向。
+### Part IV · 建图与 SLAM
 
-### Week 4：Part IV Mapping and SLAM
-
-| Chapter | 实际主题 | 状态 |
+| 现章节 | 主题 | 说明 |
 | --- | --- | --- |
-| 37 | [SLAM 问题定义](mapping/slam-formulation.md) | 完成 |
-| 38 | [Landmark SLAM 与 EKF-SLAM](mapping/ekf-slam.md) | 完成 |
-| 39 | [SLAM 可观测性与 Gauge Freedom](mapping/gauge-freedom.md) | 完成 |
-| 40 | [Visual SLAM 前端](mapping/visual-frontend.md) | 完成 |
-| 41 | [关键帧与局部建图](mapping/keyframes-local-mapping.md) | 完成 |
-| 42 | [非线性最小二乘](mapping/nonlinear-least-squares.md) | 完成 |
-| 43 | [Bundle Adjustment](mapping/bundle-adjustment.md) | 完成 |
-| 44 | [Factor Graph](mapping/factor-graphs.md) | 完成 |
-| 45 | [Pose Graph Optimization](mapping/pose-graph.md) | 完成 |
-| 46 | [回环检测与全局校正](mapping/loop-closure.md) | 完成 |
-| 47 | [视觉／激光惯性状态估计](mapping/visual-lidar-inertial.md) | 完成 |
-| 48 | [现代 SLAM 流程与系统设计](mapping/modern-slam-pipeline.md) | 完成 |
-| 阶段总结 | [Part IV 回顾与自测](mapping/summary.md) | 完成 |
-
-Chapter 37–48 按本次实际课程内容整理。Chapter 48 的系统设计保留为章节，Part IV 总回顾与八道综合自测独立为总结页；VIO/LIO 基础已在 Chapter 47 完成。
+| 37 | SLAM 问题定义 | 精简 |
+| 38 | Landmark SLAM 与 EKF-SLAM | 精简 |
+| 39 | 可观测性与 Gauge Freedom | 精简 |
+| 40–41 | Visual SLAM 前端与关键帧 | 合并 |
+| 42–44 | 非线性最小二乘、BA 与 Factor Graph | 三章并一 |
+| 45–46 | Pose Graph 与回环校正 | 合并 |
+| 47 | 视觉／激光惯性状态估计 | 精简 |
+| 48 | 现代 SLAM 流程 | 改为系统设计总结章 |
+| 总结 | Part IV 回顾与自测 | 链接已更新 |
 
 ## 实际调整记录
 
 - 原计划把 Coordinate Frames 放在 Week 2，实际延后到 Part III。
-- 原计划将概率与滤波分散到 Week 5–8，实际集中提前到 Week 2。
-- 根据课堂互动新增 Chapter 5.5 与 Chapter 11.5。
-- Observability 与 Information Strength 作为连续主题合并记录为 Chapter 18-19。
-- Part III 综合讲解按 Chapter 32–36 分章整理，Scan Matching / ICP 的基础介绍已在 Chapter 36 完成；Part IV 再深入 SLAM 前端与后端集成。
-- VIO/LIO 原属 Part V 的方向性计划，实际提前到 Part IV Chapter 47；后续课程方向移除已完成的 Part IV 与已学基础主题。
-- Week 2 的实际密度远高于最初按自然周划分的计划；`Week` 在这里表示学习阶段，不强制等于七个自然日。
-
-下一阶段进入 Part V：从动态／语义 SLAM 与现代场景表示开始，再学习 World Model 和 Embodied AI；具体章节编号按实际学习确定。VIO/LIO 已完成基础讲解，可按需要继续深化。
+- 根据课堂互动曾新增 Chapter 5.5 与 Chapter 11.5；重构后分别并入状态章与 Constraint 章叙事。
+- Observability 与 Information Strength 早已合并记录为 Chapter 18–19。
+- VIO/LIO 原属 Part V 方向，已提前到 Part IV；后续课程方向移除已完成的 Part IV 主题。
+- 2026-12-15 全书重构：压缩 ChatGPT 课堂实录式冗长表述，合并相邻重复章，统一章节骨架。
 
 ## 后续课程方向
 

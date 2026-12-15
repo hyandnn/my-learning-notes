@@ -1,458 +1,137 @@
 ---
 title: Part III 回顾与自测
-description: 串联空间几何、位姿不确定性、定位与扫描匹配，并进入地图未知的 SLAM 问题。
+description: 串联空间表示、切空间不确定性、运动与观测、定位关联和扫描匹配。
 icon: book-open
 course: Robot Perception & SLAM
 part: Part III Spatial State Estimation
 week: 3
 chapter_type: summary
 status: organized
+tags: [slam, geometry, state-estimation]
 ---
 
 # Part III 回顾与自测
 
-覆盖 Chapter 24–36：空间表示 → 局部变化与不确定性 → 运动和观测 → 定位与关联 → 扫描匹配。
+## 本章目标
 
-## 第一层：空间怎么表示？
+用一条链把本部分各章连起来，并用几道题检查几何、不确定性和关联是否还分得开。
 
-我们首先解决：
+## 本章位置
 
-> Robot、Sensor、Point 到底在哪？
+Part III 从坐标系开始，到扫描匹配结束。地图与位姿同时未知的问题在 [Part IV · 建图与 SLAM](../mapping/README.md)，起点是 [轨迹与地图的联合估计](../mapping/slam-formulation.md)。
 
-二维：
+## 核心问题
 
-$$
-SE(2)
-$$
+若隐藏状态是机器人位姿，Part II 的 Belief 要改写在什么空间里，观测又在进入这个 Belief 之前多了哪一步？
 
-三维 Rotation：
+## 正文
 
-$$
-SO(3)
-$$
+### 空间怎么表示
 
-三维 Pose：
+坐标属于某个坐标系。[坐标系与坐标变换](coordinate-frames.md) 把点写成 $${}^A p=R\,{}^B p+t$$。[二维旋转与 SE(2)](se2.md) 里，平面旋转是一个角，平面位姿却不能把 $$[x,y,\theta]$$ 逐项相加。[三维旋转、四元数与 SE(3)](se3.md) 里，同一朝向可以存成 $$R$$、旋转向量或单位四元数；位姿是
 
 $$
-SE(3)
+T=\begin{bmatrix}R&t\\0&1\end{bmatrix}\in SE(3),
 $$
 
-Rotation 可以表示为：
+六个自由度。实现上的左右乘、轴约定和 OpenCV 的 $$t$$ 见 [坐标系约定与变换调试](transform-debugging.md)。
+
+### 变化和误差在切空间
+
+有限变化用 $$\operatorname{Exp}(\delta\xi)$$，两个位姿的差用 $$\operatorname{Log}(T_1^{-1}T_2)$$。状态留在流形上，误差留在切空间。指数映射里的平移成分经过 Jacobian，才变成有限位移。
+
+不确定性不放在矩阵的十六个元素上。[位姿不确定性](pose-uncertainty.md) 写成
 
 $$
-R,\quad q,\quad \phi
+T=\bar T\operatorname{Exp}(\delta\xi^\wedge),\qquad \delta\xi\sim\mathcal N(0,P),
 $$
 
-但它们都在描述同一个物理 Orientation。
+或左扰动版本。换帧时 $$\delta\xi_A=\operatorname{Ad}_T\delta\xi_B$$，$$P_A=\operatorname{Ad}_T P_B\operatorname{Ad}_T^\top$$。旋转误差会在远处变成位置误差。
 
-核心认识：
+### 预测、观测、关联、配准
 
-$$
-\boxed{\text{Pose is geometry, not an ordinary vector}}
-$$
+[运动模型与传感器观测模型](robot-motion-models.md)：轮速经差速模型变成位姿预测；若状态和地图为真，传感器应读到 $$h(x,m)$$。残差是测量减去这个预测。
 
----
+[已知地图定位与数据关联](localization.md)：地图固定时，这就是位姿上的贝叶斯滤波。单峰可以用 EKF，多峰用粒子。更新之前要决定测量对应哪个地图对象；错误关联会把正确位姿拉偏。
 
-## 第二层：Pose 怎么变化？
+[扫描匹配与 ICP](scan-matching-icp.md) 把对应和 $$SE(3)$$ 更新套在一起。点到面主要约束法向。残差小表示当前拟合好；$$J^\top J$$ 的小特征值表示某个位姿方向几乎不可观测。
 
-局部变化：
+整条链是：运动模型给出位姿预测，观测模型给出期望测量，数据关联给出对应，残差约束状态，滤波或优化修正位姿。
 
-$$
-\delta\xi\in\mathfrak{se}(3)
-$$
+### 和前两部分的关系
 
-通过：
+Part I：机器人看到的是 $$z=h(x)+v$$，不是隐藏状态本身。Part II：维护 $$p(x_t\mid z_{1:t},u_{1:t})$$，而不是一个不带不确定性的数。Part III：当 $$x$$ 是位姿时，它是 $$SE(2)$$ 或 $$SE(3)$$ 上的元素，高斯写在切空间，而且 $$h$$ 还要先完成坐标变换和数据关联。
 
-$$
-\operatorname{Exp}(\delta\xi)
-$$
+## 关键直觉
 
-映射成有限 Pose Change。
+位姿是几何对象。它的局部误差才像 Part II 里的高斯向量。观测先要说清“看见的是地图里的谁”，残差才约束得了这个几何对象。
 
-反过来：
-
-$$
-\operatorname{Log}(T_1^{-1}T_2)
-$$
-
-得到两个 Pose 的局部六维 Difference。
-
-因此：
-
-$$
-\boxed{ \text{State on Manifold, Error in Tangent Space} }
-$$
-
-这是 Part III 最值得记住的一句话之一。
-
----
-
-## 第三层：Pose 怎么带 Uncertainty？
-
-不是：
-
-$$
-T+\epsilon
-$$
-
-而是：
-
-$$
-T = \bar T\operatorname{Exp}(\delta\xi)
-$$
-
-其中：
-
-$$
-\delta\xi\sim\mathcal N(0,P)
-$$
-
-Frame 改变时：
-
-$$
-\delta\xi_A = Ad_T\delta\xi_B
-$$
-
-Covariance：
-
-$$
-P_A = Ad_TP_BAd_T^T
-$$
-
-于是 Part II 的概率状态估计与 Part III 的几何正式接起来。
-
----
-
-## 第四层：Robot 如何利用这些东西定位？
-
-Motion：
-
-$$
-x_t=f(x_{t-1},u_t)+w_t
-$$
-
-Observation：
-
-$$
-z_t=h(x_t,m)+v_t
-$$
-
-Localization：
-
-$$
-Prediction \rightarrow Observation \rightarrow Correction
-$$
-
-但 Observation 首先要回答：
-
-$$
-\boxed{\text{我看到的东西到底对应 Map 里的谁？}}
-$$
-
-于是产生：
-
-$$
-Data\ Association
-$$
-
-对于 Point Cloud：
-
-$$
-Data\ Association + SE(3)\ Optimization
-$$
-
-进一步产生：
-
-$$
-Scan\ Matching / ICP
-$$
-
-所以整个逻辑链现在已经闭合：
-
-$$
-\boxed{ \begin{aligned} Motion\ Model &\rightarrow Pose\ Prediction\\ Sensor\ Model &\rightarrow Expected\ Observation\\ Data\ Association &\rightarrow Observation\ Correspondence\\ Residual &\rightarrow State\ Constraint\\ Optimization/Filter &\rightarrow Pose\ Correction \end{aligned} }
-$$
-
----
-
-## Part I、II、III 的连接
-
-我们最开始在 Part I 讨论：
-
-> Robot 永远接触不到 Truth。
-
-现在可以写成：
-
-$$
-z=h(x)+v
-$$
-
-Robot 只能看到 $$z$$，而真正想知道的是隐藏状态 $$x$$。
-
----
-
-Part II 我们讨论：
-
-> Robot 应该维护 Belief，而不是一个自信满满的单值答案。
-
-于是：
-
-$$
-p(x_t|z_{1:t},u_{1:t})
-$$
-
----
-
-Part III 又进一步回答：
-
-> 如果这个隐藏 State 是 Robot Pose，它甚至不是普通欧氏向量。
-
-而是：
-
-$$
-T\in SE(3)
-$$
-
-所以最终形成：
-
-$$
-\boxed{ \text{Physical World} \rightarrow \text{Sensor Observation} \rightarrow \text{Probabilistic Belief} \rightarrow \text{Geometric State} }
-$$
-
-这三部分其实是在从三个不同角度描述同一个机器人问题。
-
----
-
-## 思考题与参考答案
+## 思考题
 
 ### 思考题 1
 
-一个 LiDAR Odometry 在长直走廊中出现：
+长直走廊里的激光里程计：沿走廊的位置在漂，横向较稳，某个旋转方向也不稳，ICP 残差仍然很小。更应先怀疑哪一类问题？
 
-- 沿走廊前后方向位置开始漂；
-- 横向位置比较稳定；
-- 某个 Rotation Direction 也不稳定；
-- ICP Residual 仍然很小。
+<details>
+<summary>参考答案</summary>
 
-你认为应该首先怀疑：
+优先怀疑几何退化，而不是“残差还没收敛”或“传感器噪声忽然变大”。两侧墙面主要约束横向；沿走廊的平移和某些旋转可以几乎不增加点到面残差。应看法向分布和 $$J^\top J$$ 的弱特征向量。走廊这个名字本身不能代替该检查：真实场景的弱方向要以数据和海森为准。
 
-A. ICP 没有收敛  
-B. Sensor Noise 太大  
-C. Geometry Degeneracy  
-D. $$SE(3)$$ 实现错误
+> 修订说明：课堂草稿里的走廊例子曾把强弱方向说反。按两侧墙面的理想几何，弱方向是沿走廊，横向较强。
 
-**参考答案**
-
-选择：
-
-$$
-\boxed{C}
-$$
-
-很可能是 Geometry Degeneracy。
-
-走廊的几何结构可能对某些 Pose Direction 提供很弱 Constraint。
-
-关键证据是：
-
-> Residual 很小，但某些方向仍然漂。
-
-这正说明：
-
-$$
-\text{Good Fit}\neq\text{Fully Observable Pose}
-$$
-
-> 修订说明：按理想直走廊两侧墙面的几何，将草稿示例改为沿走廊方向弱约束、横向较强约束。真实弱方向仍需查看法向分布与 Hessian，不能仅凭走廊名称判定。
-
+</details>
 
 ### 思考题 2
 
-Visual Odometry 得到一个 Pose Increment：
+视觉里程计和轮式里程计给出两段不一致的相对位姿。为什么不能对两个矩阵做 $$0.5/0.5$$ 平均？
 
-$$
-T_{t-1,t}
-$$
+<details>
+<summary>参考答案</summary>
 
-Wheel Odometry 也得到：
+两段测量的不确定性不同，误差所在的帧可能不同，旋转和平移也不是可以逐元素平均的线性坐标，而且可能有系统偏差。应变到同一帧，用约定好的 $$SE(3)$$ 误差映到切空间，再按协方差融合。
 
-$$
-\tilde T_{t-1,t}
-$$
-
-两者不一致。
-
-为什么不能简单：
-
-```
-Visual 0.5
-Wheel 0.5
-```
-
-做平均？
-
-**参考答案**
-
-因为两个 Pose Measurement：
-
-- Uncertainty 不同；
-- Error Frame 可能不同；
-- Rotation 与 Translation 不是普通线性变量；
-- 可能存在 Cross-Covariance；
-- 两个 Sensor 甚至可能有 Systematic Bias。
-
-正确思路应该是：
-
-1. 把 Measurement 转到统一 Frame；
-2. 明确 $$SE(3)$$ Error Definition；
-3. 映射到 Tangent Space；
-4. 根据 Covariance / Information 进行 Fusion。
-
-不是对两个 $$4\times4$$ Matrix 求平均。
-
+</details>
 
 ### 思考题 3
 
-机器人使用 ICP 定位。
+某一帧 ICP 残差突然很大。比较合理的检查顺序是什么？
 
-某一帧：
+<details>
+<summary>参考答案</summary>
 
-$$
-Residual
-$$
+先看观测和关联，再看模型和状态：点云是否异常、时间戳是否错位、对应是否大面积错误、动态物体是否增多、初值是否偏离、几何是否退化、运动模型是否失效。不要一看到残差变大就只调 ICP 参数。
 
-突然非常大。
-
-按照我们 Part II + III 的思路，你认为合理的诊断顺序是什么？
-
-**参考答案**
-
-比较合理的是：
-
-$$
-\boxed{ Observation \rightarrow Association \rightarrow Model \rightarrow State }
-$$
-
-先检查：
-
-- Point Cloud 是否异常；
-- Timestamp 是否异常；
-- Correspondence 是否突然大量错误；
-- Dynamic Objects 是否增多；
-- Initial Guess 是否偏离；
-- Geometry 是否发生 Degeneracy；
-- Motion Model 是否失效。
-
-而不是看到 Residual 大，就立即调 ICP 参数。
-
-这与“分层验证 + 控制变量”的诊断方法一致。
-
+</details>
 
 ### 思考题 4
 
-Camera Observation 的 Reprojection Error 很小。
+只有很准确的轮编码器，在已知地图里，没有相机或激光。能否长期保持定位？
 
-能否证明 Camera Pose 很准确？
+<details>
+<summary>参考答案</summary>
 
-**参考答案**
+通常不能。编码器准确测量的是轮子转角，不是机体相对地图的位移。打滑、碰撞、轮径和地面都会让运动模型失效，而又没有外部观测把位姿拉回地图。里程计误差会随组合积累，朝向误差还会放大后续平移。
 
-不能。
-
-可能：
-
-- Scene Geometry 本身退化；
-- Pose 落入 Local Minimum；
-- Association 错但内部自洽；
-- Observation 只约束某几个 Pose Direction；
-- Repetitive Texture 形成错误 Geometry。
-
-所以：
-
-$$
-\boxed{ Small\ Residual \not\Rightarrow Correct\ State }
-$$
-
+</details>
 
 ### 思考题 5
 
-一个机器人只有 Wheel Encoder。
+重投影误差很小，能否说明相机位姿准确？
 
-在一个完全已知的 Map 中运行。
+<details>
+<summary>参考答案</summary>
 
-Encoder 极其精确。
+不能。场景可能退化，位姿可能停在局部极小，错误关联也可能在内部自洽，观测也许只约束了部分自由度。小残差只说明当前残差模型拟合得好。
 
-但没有任何 Camera/LiDAR/其他环境 Observation。
+</details>
 
-它能否长期保持准确 Localization？
+## 本章小结
 
-**参考答案**
+Part III 把状态放进刚体变换群，把不确定性放进切空间，再用运动模型、观测模型、数据关联和扫描匹配完成已知地图下的定位闭环。下一步是地图本身也要估计。
 
-通常不能。
+## 相关笔记
 
-Encoder 再准确，也只是准确测量：
-
-$$
-\text{Wheel Rotation}
-$$
-
-它无法直接验证：
-
-$$
-\text{Robot Motion}
-$$
-
-Wheel Slip、碰撞、轮径模型、地面状态都会造成 Motion Model Error。
-
-而且没有外部 Observation，就没有绝对 Correction。
-
-所以 Odometry Error 会持续累积。
-
-
-### 思考题 6
-
-ICP 的：
-
-$$
-J^TJ
-$$
-
-有一个非常小的 Eigenvalue。
-
-这个信息比“ICP Score 比较差”多告诉了你什么？
-
-**参考答案**
-
-ICP Score 只是告诉你：
-
-> “匹配得怎么样。”
-
-而 Hessian Eigenstructure 可以进一步告诉你：
-
-> **哪个 Pose Direction 有多少信息。**
-
-如果：
-
-$$
-\lambda_i\approx0
-$$
-
-那么对应 Eigenvector：
-
-$$
-v_i
-$$
-
-就指出了：
-
-> 当前 Geometry 无法有效约束的 State Direction。
-
-这比一个单独的 Scalar Score 提供的信息丰富得多。
-
-
-## 衔接 Part IV：地图也未知
-
-Part III 建立了几何、位姿不确定性、运动与观测模型、定位、关联和扫描匹配的基础。接下来阅读 [Part IV · 建图与 SLAM](../mapping/README.md)，从[轨迹与地图的联合估计](../mapping/slam-formulation.md)开始。Part IV Chapter 37–48 已完成，具体章节与状态见[课程计划](../study-plan.md)。
-
-## 相关笔记与来源
-
-[Part III 章节目录](README.md) · [课程计划](../study-plan.md) · [扫描匹配与 ICP](scan-matching-icp.md)。来源为本次新增的 Part III 综合课堂草稿；保留全部六道阶段思考题及其答案。
+- [本部分目录](README.md)
+- [扫描匹配与 ICP](scan-matching-icp.md)
+- [Part IV](../mapping/README.md)
+- 来源：按合并后的章节重写阶段回顾。思考题保留原综合草稿中的五道，并改成与新标题一致的链接。

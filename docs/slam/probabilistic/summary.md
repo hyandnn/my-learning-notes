@@ -90,7 +90,7 @@ Part III 将进入 Spatial State Estimation，把概率估计框架应用到 Pos
 
 ## 相关笔记
 
-- [Bayes Filter](bayes-filter.md)
-- [Position-Velocity Kalman Filter](position-velocity-kf.md)
-- [Observability 与 Information Strength](observability.md)
-- [Non-Gaussian Filters 与方法选择](non-gaussian-filters.md)
+- [信息与不确定性](information.md)
+- [Kalman Filter](kalman-filter.md)
+- [可观测性与信息强度](observability.md)
+- [非 Gaussian 滤波与方法选择](non-gaussian-filters.md)

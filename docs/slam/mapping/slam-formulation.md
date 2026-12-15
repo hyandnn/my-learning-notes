@@ -11,1477 +11,188 @@ status: organized
 tags: [slam, mapping, state-estimation]
 ---
 
-# SLAM 问题定义
+# Chapter 37：SLAM 问题定义
 
 ## 本章目标
 
-怎样把轨迹与地图写成相互依赖的联合估计问题？
+把“同时定位与建图”写成轨迹和地图的联合估计，并看清它怎样通向残差优化。
+
+## 本章位置
+
+承接 [已知地图中的定位](../spatial/localization.md)。地图不再是已知量。后面的 [EKF-SLAM](ekf-slam.md) 用联合协方差实现一次在线版本；[可观测性](gauge-freedom.md) 说明相对观测留下的坐标自由度。
+
+## 核心问题
+
+只知道运动和相对观测时，轨迹与地图为什么必须一起估，概率问题又怎样变成最小二乘？
 
 ## 前置知识
 
-[已知地图中的定位](../spatial/localization.md)、[Part III 回顾](../spatial/summary.md)。
+定位里的运动模型、观测模型和贝叶斯更新。本章不重推滤波器，只把状态从“当前位姿”扩大到“轨迹 + 地图”。
 
-## 定义与假设
+## 基本假设
 
-X 表示轨迹，M 表示地图，Z 表示观测，U 表示运动输入；联合状态也会在正文中记为 X，需按上下文区分。MAP 优化需要先验；仅凭相对观测得到的解存在坐标基准自由度。
+- $$X$$ 表示轨迹，$$M$$ 表示地图，$$Z$$ 表示观测，$$U$$ 表示运动测量。正文里联合未知量有时也记成 $$X$$，以上下文为准。
+- 地标在所讨论的时间尺度上静止。
+- MAP 需要先验。只有相对观测时，解差一个坐标基准；这一点在 Chapter 39 展开。
+- 由负对数把后验变成平方残差，默认噪声模型允许这样写（常见情形是独立 Gaussian）。
 
-## 核心问题
- 本章先说明 SLAM 为什么是联合估计，再理解模块怎样形成。
+## 正文
 
-因为很多人学 SLAM 时会直接进入：
+### 从定位到联合状态
 
-- ORB
-- PnP
-- ICP
-- Bundle Adjustment
-- Factor Graph
-- Loop Closure
+定位回答：地图已知时，机器人在哪里。建图回答：位姿已知时，环境是什么。SLAM 把两件事同时打开。
 
-最后会变成：
+一次观测同时依赖“我在哪”和“看到的是什么”。位姿错了，地标会被放错；地标错了，下一次又会把位姿拉偏。所以未知量是一对：
 
-> “我大概知道每个模块干什么，但不知道为什么 SLAM 必须长成这个样子。”
-
-这一章解决的就是这个问题。
-
-## 从定位与建图到联合状态
-
-### 1. SLAM 的全称其实已经把问题说完了
-
-SLAM：
-
->  **Simultaneous Localization and Mapping**
-
-中文一般翻译成：
-
->  **同时定位与建图**
-
-关键就在  **Simultaneous** 。 因为单独的 Localization 和 Mapping 都没那么麻烦。
-
-#### 情况 A：地图已知
-
-假设机器人已经有一张非常准确的地图。
-
-机器人看到：
-
-```
-墙
-门
-路标
-柱子
-```
-
-然后问：
-
-> “根据我现在看到的这些东西，我在地图哪个位置？”
-
-这是：
-
-Localization 也就是定位。
-
-未知量主要是机器人位姿：
-
-$$
-x_t
-$$
-
-#### 情况 B：机器人位置已知
-
-反过来。
-
-假设机器人每一时刻的位姿都由某种“上帝级 GPS”精确告诉你：
-
-$$
-x_t
-$$
-
-机器人看到一个物体。
-
-你就可以把这个物体投到世界坐标系：
-
-$$
-p_w = T_{wc}p_c
-$$
-
-于是地图可以慢慢建立出来。
-
-这叫：
-
-Mapping
-
-#### 真正麻烦的是 SLAM
-
-现实中：
-
-```
-地图不知道
-+
-自己的位置也不知道
-```
-
-于是：
-
-> 我想知道自己在哪，需要地图。
-
-但：
-
-> 我想建立地图，又需要知道自己在哪。
-
-形成一个循环依赖：
-
-Pose  ↔  Map 这就是 SLAM 最核心的困难。
-
-### 2. 一个非常直观的例子
-
-想象你被蒙着眼睛送进一个完全陌生的办公室。
-
-你睁眼之后看到：
-
-```
-左边一个沙发
-前面一根柱子
-右边一盆植物
-```
-
-于是脑子里建立一个局部认识：
-
-```
-      柱子
-
-沙发        植物
-
-       我
-```
-
-然后你往前走几步。
-
-再次看到：
-
-```
-柱子在左后方
-植物在右边
-新看到一个门
-```
-
-你会同时做两件事情。
-
-第一件：
-
-> “根据柱子和植物的位置变化，我应该移动到这里了。”
-
-这是  **Localization** 。
-
-第二件：
-
-> “门应该位于整个环境的这个位置。”
-
-这是  **Mapping** 。 问题来了。
-
-如果你第一次估计自己的移动位置错了：
-
-```
-真实移动 1.0 m
-你认为移动 1.1 m
-```
-
-那么你加入地图里的“门”位置也会错。
-
-于是：
-
-Pose Error  →  Map Error
-
-之后你又用这张错误地图定位：
-
-Map Error  →  Pose Error 两者相互影响。 这就是为什么 SLAM 本质上是一个 **联合估计问题** 。
-
-### 3. SLAM 的 State 是什么？
-
-Part II 我们反复强调一句话：
-
->  **先定义 State，再谈算法。**
-
-所以现在第一件事情不是问：
-
-> 用 ORB 还是 SuperPoint？
-
-而是问：
-
-> SLAM 到底要估计什么？
-
-最简单的 SLAM 状态可以写成：
-
-$$
-X = \left[ x_0, x_1, x_2, \dots, x_T, m_1, m_2, \dots, m_N \right]
-$$
-
-其中：
-
-$$
-x_t
-$$
-
-是机器人在第 $$t$$ 时刻的位姿。
-
-而：
-
-$$
-m_j
-$$
-
-是地图中的第 $$j$$ 个 Landmark。
-
-因此：
-
-$$
-\boxed{ State = Trajectory + Map }
-$$
-
-### 4. Pose 是什么？
-
-对于移动机器人，简单一点可以是：
-
-$$
-x_t = [x,y,\theta]
-$$
-
-也就是二维：
-
-```
-x
-y
-yaw
-```
-
-但三维机器人通常需要：
-
-$$
-T_t \in SE(3)
-$$
-
-包含：
-
-$$
-R_t,\quad t_t
-$$
-
-也就是：
-
-```
-Rotation
-+
-Translation
-```
-
-可以写成齐次变换矩阵：
-
-$$
-T = \begin{bmatrix} R & t\\ 0 & 1 \end{bmatrix}
-$$
-
-这个我们以后在 Visual SLAM、BA、Pose Graph 中都会不断看到。
-
-现在只要记住：
-
-$$
-x_t = \text{robot pose}
-$$
-
-即可。
-
-### 5. Map 又是什么？
-
-这件事情其实没有唯一答案。
-
-早期 SLAM 很喜欢用：
-
-$$
-m_j=[X_j,Y_j,Z_j]
-$$
-
-也就是一些 3D Landmark。
-
-例如：
-
-```
-墙角
-桌角
-纹理点
-路标
-```
-
-于是地图就是：
-
-$$
-M= \{m_1,m_2,\dots,m_N\}
-$$
-
-这叫：
-
-> Landmark Map
-
-但现代 SLAM 的 Map 可以完全不同。
-
-例如：
-
-#### Sparse Map
-
-一些离散特征点：
-
-```
-.      .
-   .
-       .   .
- .
-```
-
-ORB-SLAM 就很典型。
-
-#### Dense Map
-
-几乎每个位置都有几何：
-
-```
-Point Cloud
-Voxel
-TSDF
-Mesh
-```
-
-#### LiDAR Map
-
-例如：
-
-```
-Point Cloud
-Surfel
-Voxel Map
-```
-
-甚至可以有：
-
-#### Semantic Map
-
-地图元素可能是：
-
-```
-chair
-table
-door
-wall
-car
-```
-
-所以：
-
->  **SLAM 不等于建立某一种地图。**
-
-更准确地说：
-
-$$
-\boxed{ SLAM = Estimate trajectory + some representation of environment }
-$$
-
-### 6. SLAM 的 Observation 是什么？
-
-现在按照我们以前的框架：
-
-```
-State
-Prediction
-Observation
-Correction
-```
-
-State 已经知道：
-
-$$
-X=\{poses,map\}
-$$
-
-那么 Observation 是什么？ 取决于传感器。
-
-#### Camera
-
-例如图像中的 feature：
-
-$$
-z_{t,j}
-$$
-
-表示：
-
-> 在第 $$t$$ 帧，我观察到了 Landmark $$j$$。
-
-如果 Landmark 世界坐标：
-
-$$
-P_j^w
-$$
-
-当前相机位姿：
-
-$$
-T_{cw}
-$$
-
-理论上可以预测它应该出现在图像哪里：
-
-$$
-\hat z_{t,j} = \pi(T_{cw}P_j^w)
-$$
-
-其中：
-
-$$
-\pi()
-$$
-
-就是相机投影模型。
-
-然后实际观察：
-
-$$
-z_{t,j}
-$$
-
-和预测：
-
-$$
-\hat z_{t,j}
-$$
-
-比较。
-
-得到 residual：
-
-$$
-r_{t,j} = z_{t,j}-\hat z_{t,j}
-$$
-
-这就是 Part II、III 那套东西。
-
-### 7. SLAM 其实就是我们之前那套估计框架的巨大版本
-
-以前我们讲：
-
-State  →  Prediction  →  Observation  →  Residual  →  Correction SLAM 一模一样。
-
-例如机器人从：
-
-$$
-x_t
-$$
-
-根据轮速计 / IMU / motion model：
-
-$$
-x_{t+1}^{pred}=f(x_t,u_t)
-$$
-
-得到预测位置。
-
-然后相机看到 Landmark：
-
-$$
-z_{t+1}
-$$
-
-预测它应该看到：
-
-$$
-\hat z_{t+1}=h(x_{t+1},m)
-$$
-
-计算：
-
-$$
-r=z-\hat z
-$$
-
-最后修正：
-
 $$
-x,\quad m
+X = \left[ x_0, x_1, \ldots, x_T,\; m_1, m_2, \ldots, m_N \right]
 $$
-
-所以：
-
-SLAM 没有发明一种新的估计理论
-
-它只是把我们之前学的 State Estimation 扩展成：
-
->  **机器人轨迹 + 环境地图的联合状态估计。**
-
-这就是 Part I–III 和 Part IV 真正接上的地方。
-
-## 跨时间约束与 SLAM 问题
-
-### 8. 为什么需要历史 Pose？
 
-既然机器人现在只需要知道：
-
 $$
-x_t
+\boxed{\text{State} = \text{Trajectory} + \text{Map}}
 $$
 
-为什么很多 SLAM 系统还保存：
+位姿用刚体变换表示：
 
 $$
-x_0,x_1,\dots,x_t
+T = \begin{bmatrix} R & t \\ 0 & 1 \end{bmatrix}
 $$
-
-这么多历史位姿？ 原因马上会出现。
-
-假设：
-
-```
-t0
-机器人看到 A
-
-↓
-
-t1
-
-↓
-
-t2
-
-↓
-
-t3
-
-↓
-
-t100
-再次看到 A
-```
-
-机器人发现：
-
-> “等等，这里好像就是我之前来过的地方。”
-
-这就是：
-
-Loop Closure
-
-假设里程计累计误差导致：
 
-```
-理论轨迹：
+地图不必一开始就是稠密点云。稀疏地标、占据栅格、表面或语义区域都是环境表示。本章先用地标，因为观测方程最清楚。可沉淀为 Concept：Trajectory / Map / Joint State。
 
-─────────
-         │
-         │
-─────────
+### 运动、观测与残差
 
-实际估计：
+运动把相邻位姿接起来：
 
-─────────
-          \
-           \
-────────────
-```
-
-机器人重新看到 A 后发现：
-
-> t100 应该和 t0 在同一个位置附近。
-
-于是产生一个约束：
-
 $$
-x_{100} \leftrightarrow x_0
+x_{t+1}^{\mathrm{pred}} = f(x_t, u_t)
 $$
-
-如果想利用这个约束修正过去的误差，你必须保留历史状态。
-
-于是 SLAM 很自然变成：
-
-Trajectory Optimization
-
-这也就是后面：
 
-- Bundle Adjustment
-- Factor Graph
-- Pose Graph
+观测把某一时刻的位姿和某一地图元素接起来。相机情形：
 
-为什么会成为 SLAM 核心。
-
-### 9. Odometry 和 SLAM 到底差在哪里？
-
-很多人会把：
-
-```
-Visual Odometry
-Visual SLAM
-```
-
-混在一起。 其实区别非常清楚。
-
-#### Odometry
-
-核心目标：
-
 $$
-x_t \rightarrow x_{t+1}
+\hat z_{t,j} = \pi(T_{cw} P_j^w), \qquad r_{t,j} = z_{t,j} - \hat z_{t,j}
 $$
-
-不断估计相邻运动：
-
-```
-Frame 1 → Frame 2
-Frame 2 → Frame 3
-Frame 3 → Frame 4
-```
 
-于是：
+里程计把局部运动链成轨迹。离散复合
 
 $$
 T_{04} = T_{01} T_{12} T_{23} T_{34}
 $$
 
-问题是每一步都有误差。
+里，每一小段的误差会传到后面。没有跨时间的新约束时，末端相对起点越来越不可信。回环是后文的事；这里只需看到：长期约束之所以有用，是因为它把相距很远的状态重新连上。
 
-例如每次只有：
+### 概率形式
 
-$$
-0.1\%
-$$
-
-误差。 累计 1000 次以后也会出现明显 drift。
-
-所以：
-
-Odometry 天生会漂
-
-#### SLAM
-
-SLAM 会加入额外约束。
-
-例如：
-
-```
-x0 ─ x1 ─ x2 ─ x3 ─ ... ─ x100
-│                         │
-└──────── loop ───────────┘
-```
-
-于是：
+给定运动和观测，要找的是联合后验
 
 $$
-x_{100}
+p(X, M \mid Z, U)
 $$
 
-不能随便漂。
-
-因为它还必须满足：
+最大后验估计写成
 
 $$
-x_{100}\approx x_0
+X^*, M^* = \arg\max_{X,M} p(X, M \mid Z, U)
 $$
 
-所以 SLAM 可以利用：
+在独立 Gaussian 噪声下，负对数把这个最大化变成加权残差平方和：
 
->  **空间中的重复观测来修正时间上的累计误差。**
+$$
+\arg\min \sum_i \| r_i(X) \|_{\Sigma_i}^2
+$$
 
-这是一个清晰的思想。
+于是学习路径是：
 
-### 10. 所以 Loop Closure 为什么这么重要？
-
-想象机器人沿走廊运行：
-
-```
-A → B → C → D → E
+```text
+联合后验  →  MAP  →  加权残差  →  非线性最小二乘  →  Factor Graph
 ```
 
-每段都有一点误差。
+Chapter 42–44 把这条链写成一次推导。数据关联决定 $$r_i$$ 连的是哪一个状态；关联错了，优化只会把错误约束做得很自洽。
 
-最后估计变成：
+### 一个最小例子
 
-```
-A → B' → C' → D' → E'
-```
+三个位姿 $$x_0, x_1, x_2$$，两个地标 $$m_A, m_B$$。观测是：$$x_0$$ 看见 $$A$$，$$x_1$$ 看见 $$A$$ 和 $$B$$，$$x_2$$ 看见 $$B$$。
 
-如果机器人一直不回头：
+$$A$$ 把 $$x_0$$ 和 $$x_1$$ 系在同一物体上，$$B$$ 再把 $$x_1$$ 和 $$x_2$$ 系上。没有任何一个变量可以单独算完。这就是“联合”的最小图像：共享地标是位姿之间的间接约束。若 $$x_2$$ 从未看见 $$A$$ 或 $$B$$，它只通过运动模型挂在 $$x_1$$ 上，地图对它没有额外约束。
 
-> 你很难知道到底哪里漂了。
+### 在线与整段轨迹
 
-但如果：
+Full SLAM 关心整段 $$x_{0:T}$$ 与地图的联合后验。在线问题时，机器人往往只需要当前位姿，历史被压缩进信念（滤波）或被采样成关键帧（滑窗、局部 BA）。两种做法都还是 SLAM，只要地图未知且和位姿一起估。
 
-```
-A → B → C → D
-↑             ↓
-←──── E ←─────
-```
+| | 滤波（Chapter 38） | 平滑 / 关键帧（后几章） |
+| --- | --- | --- |
+| 保留的状态 | 当前位姿 + 地图 | 一段位姿 + 相关地图 |
+| 历史信息 | 压进协方差或信息矩阵 | 留在测量因子里 |
+| 线性化 | 通常不回头 | 可以在新的点上重算 |
+| 长程约束 | 能改当前信念里仍相关的量 | 能直接连到被保留的旧位姿 |
 
-最后回到 A。
+数据关联是这个写法的隐藏变量：残差 $$r_{t,j}$$ 的下标 $$j$$ 必须先选定。关联不属于运动模型 $$f$$，也不被 MAP 的公式自动解出。后面的前端、马氏距离和回环验证，都是在为这个下标提供证据。
 
-突然获得一个强约束：
+### 推导得到什么
 
-$$
-x_E \approx x_A
-$$
+在独立高斯噪声下，联合 MAP 的计算形式是加权残差平方和。权重是各测量协方差的逆。没有先验且只有相对测量时，这个最小值不唯一，差一个 Chapter 39 的坐标基准。
 
-整个轨迹之前累积的误差都暴露出来了。
+### 在 SLAM 中怎么用
 
-所以 Loop Closure 本质上不是：
+读任何系统时先列出 $$X$$ 与 $$M$$ 里到底有哪些量，再列出每条 $$z$$ 或 $$u$$ 依赖其中哪些量。列表决定了后面是 EKF 的长向量、BA 的相机加点，还是只有位姿的图。
 
-> “发现我来过这里。”
+### 历史要留多少
 
-这个描述太表面。
+Smoothing 保留一段历史，以便后来的观测回头修正早期位姿，并在更好的点上重新线性化。Filtering 把历史压进当前联合信念，状态里往往只留当前位姿和地图。关键帧则是介于两者之间的采样：不是每帧都当未知量。
 
-更深一层是：
+> **修订说明：** 保存全部历史位姿并非所有 SLAM 的必要条件。Filtering 可将历史压缩进当前联合信念；关键帧与 smoothing 保留部分历史以便重新线性化。回环能提供长期约束，但不是判定一个系统是否为 SLAM 的唯一标准。
 
-产生一个长时间跨度的几何约束
+后面每一章都是在这个联合估计上换表示：协方差、图、关键帧或滑窗。先写清未知量、哪条测量约束哪些未知量、噪声怎么加权，再选滤波或优化。
 
-### 11. SLAM 可以用概率形式怎么描述？
+### 这一章故意还不写的东西
 
-Part II 学过 Bayesian Estimation。
+数据关联的算法、矩阵如何稀疏求解、关键帧如何取舍，都还没有出现。它们是实现联合估计的手段。若一开始就从 ORB、ICP 或某个求解器进入，容易把模块当成 SLAM 的定义。本章的定义只需要三样：未知量是轨迹和地图，测量是运动和观测，目标是在噪声模型下找自洽的联合解释。手段从下一章的协方差开始换，直到 Factor Graph。
 
-SLAM 的最终目标可以写成：
+符号在后文会细化：$$T$$ 是刚体位姿，$$\pi$$ 是相机投影，$$\Sigma$$ 是该测量的协方差。本章的 $$\|r\|_{\Sigma}^2$$ 表示 $$r^\top \Sigma^{-1} r$$。若代价写作 $$\tfrac12 r^\top \Sigma^{-1} r$$，极值点不变，Hessian 差一个常数因子。比较不同文献的信息矩阵时先对齐这个因子，再判断零空间。
 
-$$
-p(X,M|Z,U)
-$$
+## 关键直觉
 
-其中：
+## 关键直觉
 
-$$
-X = \text{trajectory}
-$$
+- 一次相对观测分不清“机器人偏了”还是“地标偏了”，所以两边都是状态。
+- 地图不是事后的图画，它是后来观测用来约束轨迹的记忆。
+- 残差平方和是后验在 Gaussian 假设下的计算形式，权重来自 $$\Sigma^{-1}$$。
 
-$$
-M = \text{map}
-$$
+## 易混点
 
-$$
-Z = \text{observations}
-$$
+- 定位：地图给定，只估位姿。SLAM：地图也未知。
+- “边走边画”描述的是输出。估计问题是寻找与全部测量自洽的 $$(X, M)$$。
+- 相对观测的 MAP 解可以整体平移、旋转后仍然同样拟合数据。那是坐标基准，不是还没收敛。
 
-$$
-U = \text{motion measurements}
-$$
+## 本章小结
 
-意思就是：
+SLAM 估计轨迹与环境表示的联合状态。运动约束相邻位姿，观测约束位姿与地图，Gaussian 负对数把 MAP 写成加权残差。历史可以滤波压缩、关键帧采样或平滑保留；坐标基准留到下一章。
 
-> 给定所有运动信息和所有传感器观测，机器人轨迹和地图最可能是什么？
-
-如果采用最大后验：
-
-$$
-X^*,M^* = \arg\max_{X,M} p(X,M|Z,U)
-$$
-
-这就是：
-
-$$
-MAP
-$$
-
-Maximum A Posteriori。 后面你会看到一个非常重要的变化。
-
-概率问题：
-
-$$
-\arg\max p(X|Z)
-$$
-
-通过负对数等操作，会变成：
-
-$$
-\arg\min \sum_i \|r_i(X)\|_{\Sigma_i}^2
-$$
-
-也就是：
-
->  **最小化所有测量 Residual。**
-
-然后：
-
-```
-SLAM
-↓
-Maximum Likelihood / MAP
-↓
-Nonlinear Least Squares
-↓
-Factor Graph
-↓
-Optimization
-```
-
-整个现代 SLAM 后端就出来了。 Chapter 42–45 我们会把这里彻底拆开。
-
-### 12. 一个小型 SLAM 问题
-
-假设机器人有三个 Pose：
-
-$$
-x_0,x_1,x_2
-$$
-
-环境中两个 Landmark：
-
-$$
-m_A,m_B
-$$
-
-观测关系：
-
-```
-x0 sees A
-
-x1 sees A
-x1 sees B
-
-x2 sees B
-```
-
-画出来：
-
-```
-       A           B
-      / \         / \
-     /   \       /   \
-   x0 --- x1 --- x2
-```
-
-这里其实已经隐藏着整个 SLAM 的结构。 每条线就是一个约束。
-
-例如：
-
-$$
-x_0 \leftrightarrow x_1
-$$
-
-可能来自里程计。
-
-而：
-
-$$
-x_0 \leftrightarrow A
-$$
-
-来自相机。
-
-于是整个问题就是：
-
-> 找一组 $$x_0,x_1,x_2,A,B$$，让所有约束尽可能同时成立。
-
-换句话说：
-
-找到一个对所有观测最自洽的世界解释 这句话，我觉得比“同时定位与建图”更能解释 SLAM 的本质。
-
-### 13. 为什么不能一帧一帧独立算？
-
-假设：
-
-```
-Frame 1
-Frame 2
-Frame 3
-```
-
-如果每一帧独立估计：
-
-$$
-x_1
-$$
-
-$$
-x_2
-$$
-
-$$
-x_3
-$$
-
-那么你实际上丢掉了一个极其重要的信息：
-
->  **它们是同一个机器人连续产生的。**
-
-例如：
-
-$$
-x_1\rightarrow x_2
-$$
-
-和：
-
-$$
-x_2\rightarrow x_3
-$$
-
-存在运动连续性。
-
-同一个 Landmark：
-
-$$
-m_A
-$$
-
-还可能同时被：
-
-$$
-x_1,x_2,x_3
-$$
-
-看到。
-
-因此 SLAM 真正利用的是：
-
-跨时间的信息关联
-
-这也是为什么：
-
-> Data Association
-
-会成为 SLAM 一个巨大的问题。
-
-## 前后端与系统分工
-
-### 14. Data Association 是什么？
-
-假设 Frame 1 看到：
-
-```
-● A
-```
-
-Frame 10 又看到：
-
-```
-● ?
-```
-
-问题是：
-
-> 这是同一个 A，还是另一个点 B？
-
-如果认为是同一个：
-
-$$
-z_1,z_{10} \rightarrow m_A
-$$
-
-就产生跨时间约束。
-
-如果认错：
-
-B  →  A 整个优化系统可能被一个错误约束拉坏。 所以 SLAM 有两个不同层面的问题。
-
-#### Continuous Estimation
-
-例如：
-
-$$
-x=1.52m
-$$
-
-还是：
-
-$$
-x=1.57m
-$$
-
-这是连续变量优化。
-
-#### Discrete Association
-
-这个 feature：
-
-```
-是 A？
-还是 B？
-还是新 Landmark？
-```
-
-这是离散问题。 现代 SLAM 大量工程难度，其实来自后者。
-
-以后讲：
-
-- Feature Matching
-- Tracking
-- Loop Closure
-- Place Recognition
-
-都会重新遇到它。
-
-### 15. Front-end 和 Back-end 为什么出现了？
-
-现在其实已经可以自然推导出来。
-
-机器人拿到原始数据：
-
-```
-Image
-LiDAR
-IMU
-Wheel Encoder
-```
-
-首先需要回答：
-
-> 我从传感器里提取出了什么约束？
-
-这是：
-
-Front-end
-
-例如：
-
-```
-Feature Detection
-Feature Matching
-Optical Flow
-ICP
-PnP
-Data Association
-```
-
-它们最终产生：
-
-```
-x1 ↔ x2
-x2 ↔ x3
-x1 ↔ Landmark A
-x3 ↔ Landmark B
-```
-
-然后出现第二个问题：
-
-> 有了这些约束以后，什么状态最合理？
-
-这是：
-
-Back-end
-
-例如：
-
-```
-Bundle Adjustment
-Factor Graph Optimization
-Pose Graph Optimization
-```
-
-所以不要机械记：
-
-> SLAM = Front-end + Back-end。
-
-真正的逻辑是：
-
-```
-Sensor data
-
-↓
-
-Front-end
-“数据里有什么约束？”
-
-↓
-
-Constraints
-
-↓
-
-Back-end
-“什么 State 最符合这些约束？”
-
-↓
-
-Trajectory + Map
-```
-
-这才是因果关系。
-
-### 16. 为什么还需要 Local Mapping？
-
-如果机器人运行 3 小时：
-
-```
-Frame 1
-Frame 2
-...
-Frame 300000
-```
-
-难道每收到一帧，都重新优化：
-
-$$
-x_1\dots x_{300000}
-$$
-
-以及几十万个 Landmark？ 显然不现实。
-
-所以 SLAM 系统自然会发展出：
-
-```
-Current Frame
-↓
-Tracking
-
-Recent Frames
-↓
-Local Map
-
-Important Frames
-↓
-Keyframes
-
-Long-term Constraints
-↓
-Global Optimization
-```
-
-这也是后面 Chapter 41：
-
-> Keyframes & Local Mapping
-
-的核心来源。 并不是因为 ORB-SLAM 作者觉得 Keyframe 很酷。
-
-而是计算复杂度逼着 SLAM 必须：
-
-选择性保留信息
-
-### 17. 一套完整 SLAM Pipeline 现在已经可以自己推出来了
-
-暂时完全不考虑任何具体算法名称。
-
-机器人首先获得：
-
-$$
-Sensor
-$$
-
-↓
-
-处理数据：
-
-Preprocessing
-
-↓
-
-寻找对应关系：
-
-Data Association
-
-↓
-
-估计短期运动：
-
-Odometry
-
-↓
-
-保存关键状态：
-
-Keyframes
-
-↓
-
-构建局部地图：
-
-Local Mapping
-
-↓
-
-统一优化状态：
-
-Backend Optimization
-
-↓
-
-检测以前去过的地方：
-
-Loop Closure
-
-↓
-
-修正长期累计误差：
-
-Global Optimization
-
-最终：
-
-$$
-Trajectory + Map
-$$
-
-也就是：
-
-```
-Sensors
-   ↓
-Preprocessing
-   ↓
-Front-end
-   ↓
-Odometry / Tracking
-   ↓
-Keyframes + Local Map
-   ↓
-Backend Optimization
-   ↓
-Loop Closure
-   ↓
-Global Optimization
-   ↓
-Trajectory + Map
-```
-
-Part IV 后面几乎就是沿着这条链逐个展开。
-
-### 18. 一个容易混淆的地方：SLAM 不是“地图算法”
-
-名字里虽然有 Mapping，但我希望你现在建立一个更正确的认知：
-
->  **SLAM 的中心不是 Map，而是 Consistency。**
-
-机器人希望：
-
-```
-Motion
-Visual Observation
-LiDAR Observation
-IMU
-Loop Closure
-Map
-```
-
-彼此尽可能一致。
-
-因此最终是：
-
-$$
-\arg\min_X \sum_i r_i(X)^T \Sigma_i^{-1} r_i(X)
-$$
-
-所有信息都通过 residual 对 State 提要求。
-
-所以 SLAM 更接近：
-
->  **一个大型的、多传感器、多时刻的状态一致性优化问题。**
-
-而不是：
-
-> “机器人边走边画地图。”
-
-后者虽然直观，但理解深度差很多。
-
-## 与状态估计主线的连接
-
-### 19. 和 Part II 的知识重新连一次
-
-你之前已经学过：
-
-#### State
-
-SLAM：
-
-$$
-X=\{poses,map\}
-$$
-
-#### Observation
-
-Camera / LiDAR / IMU：
-
-$$
-z
-$$
-
-#### Measurement Model
-
-$$
-\hat z=h(X)
-$$
-
-#### Residual
-
-$$
-r=z-h(X)
-$$
-
-#### Uncertainty
-
-$$
-\Sigma
-$$
-
-#### Information strength
-
-$$
-\Sigma^{-1}
-$$
-
-#### Observability
-
-某个状态到底能不能由现有观测确定。
-
-#### Multi-hypothesis / Data Association
-
-这个观测到底属于哪个 Landmark。
-
-所以你会发现：
-
-> 我们其实早就在学 SLAM。
-
-只是 Part II / III 把这些概念一个个拆开，现在 Part IV 第一次把它们装进一个完整机器人系统里。
-
-### 20. 本章最重要的五句话
-
-如果 Chapter 37 最后只记住五句话，我希望是这五句：
-
- **第一句**
-
-$$
-\boxed{ SLAM = Trajectory + Map 的联合估计 }
-$$
-
- **第二句**
-
-Localization 和 Mapping 互相依赖：
-
-Pose  ↔  Map  **第三句**
-
-SLAM 的基本计算模式仍然是：
-
-Prediction  →  Observation  →  Residual  →  Correction  **第四句**
-
-现代 SLAM 后端本质上是在寻找：
-
-最符合所有约束的一组状态  **第五句**
-
-完整系统可以理解成：
-
-Sensor  →  Constraint Generation  →  State Optimization 这句话尤其重要。 以后无论看到 ORB-SLAM、VINS、LIO-SAM、FAST-LIO、DROID-SLAM，先别被算法名称吓住。
-
-第一反应应该是：
-
->  **它的 State 是什么？**
-
->  **它有哪些 Measurement / Constraint？**
-
->  **这些 Constraint 怎么产生？**
-
->  **最后 State 怎么优化？**
-
-只要能回答这四个问题，一个陌生 SLAM 系统基本就已经拆掉一半了。
-
-> 修订说明：保存全部历史 Pose 并非所有 SLAM 的必要条件。Filtering 可将历史压缩进当前联合 Belief；关键帧与 Smoothing 保留部分历史以便重新线性化。回环能提供长期约束，但不是判定一个系统是否为 SLAM 的唯一标准。
-
-## 本章思考题
-
-先独立回答，再展开参考答案。
-
-### Q1：如果机器人拥有完全精确的 Pose，还需要做 SLAM 吗？
-
-**参考答案**
-
-严格来说不需要。
-
-因为 Mapping 可以直接变成：
-
-$$
-p_w=T_{wc}p_c
-$$
-
-这是纯 Mapping。
-
-SLAM 困难正是因为：
-
-$$
-Pose
-$$
-
-本身也是未知量。
-
-
-### Q2：为什么 Odometry 再准确，也不等于 SLAM？
-
-**参考答案**
-
-因为 Odometry 主要依赖：
-
-$$
-x_t\rightarrow x_{t+1}
-$$
-
-这种局部约束。
-
-误差会累计：
-
-$$
-\epsilon_1+\epsilon_2+\dots+\epsilon_N
-$$
-
-而 SLAM 可以通过：
-
-Loop Closure 等长时间跨度约束重新修正过去状态。
-
-
-### Q3：SLAM 为什么经常保存 Keyframe，而不是只保存当前 Pose？
-
-**参考答案**
-
-因为未来的新观测可能反过来修正过去。
-
-如果：
-
-$$
-x_{100}
-$$
-
-重新观察到：
-
-$$
-x_{20}
-$$
-
-附近的场景，就可能需要优化：
-
-$$
-x_{20}\dots x_{100}
-$$
-
-所以历史状态不能全部扔掉。
-
-但全部保留计算量又太高，于是产生：
-
-Keyframe 这种信息压缩。
-
-
-### Q4：为什么错误的 Loop Closure 特别危险？
-
-**参考答案**
-
-因为它不是普通的局部误差。 一个错误 feature match 可能只影响附近几个状态。
-
-但错误 Loop Closure 会建立类似：
-
-$$
-x_{20}\leftrightarrow x_{2000}
-$$
-
-这种跨越大量时间的强约束。 Backend 为了满足这个错误约束，可能把整个轨迹扭曲。
-
-所以 Loop Closure 的核心难题之一其实是：
-
-Data Association Reliability
-
-
-### Q5：一句话区分 Front-end 与 Back-end？
+## 学习中的问题
 
 <details>
+<summary>Q1：为什么不能先定位、再把地图当作输出？</summary>
 
-<summary>参考答案</summary>
-
-我推荐你这样理解：
-
-Front-end：从 Sensor Data 中构造约束 Back-end：利用约束估计 State 比“前端负责感知、后端负责优化”更准确。
+定位公式把地图当成已知的 $$h(x)$$。地图若也未知，同一次 $$z$$ 里的误差可以解释成位姿，也可以解释成地标。分开做等于丢掉这种耦合，后面的观测也无法回头修正早期地图。
 
 </details>
 
-## 相关章节与来源
+<details>
+<summary>Q2：三个位姿、两个地标的例子里，谁在传递信息？</summary>
 
-- 上一章：[扫描匹配与 ICP](../spatial/scan-matching-icp.md)
-- 下一篇：[Landmark SLAM 与 EKF-SLAM](ekf-slam.md)
-- 来源：本次新增 Part IV Chapter 37 课堂草稿；保留核心推理、例子与自测，删除聊天开场和重复课程预告。
+共享地标。$$m_A$$ 同时出现在 $$x_0$$ 和 $$x_1$$ 的观测里，两条残差不能各自随便小；$$m_B$$ 再把 $$x_2$$ 接进来。没有共享观测的两段轨迹，只靠各自的里程计，彼此没有几何联系。
+
+</details>
+
+<details>
+<summary>Q3：是不是每个 SLAM 系统都要保存全部历史位姿？</summary>
+
+不是。Filtering 把历史压进当前信念；关键帧和平滑保留需要重线性化或回环修正的那一部分。SLAM 的标志是轨迹与地图联合估计，不是状态向量的长度。
+
+</details>
+
+## 相关笔记
+
+- 下一章：[Landmark SLAM 与 EKF-SLAM](ekf-slam.md)
+- [Part IV 目录](README.md)

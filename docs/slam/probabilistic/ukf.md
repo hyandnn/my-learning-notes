@@ -111,4 +111,4 @@ Sigma Points 是为了匹配 Gaussian 矩而确定性选择的少量点，传播
 
 ## 下一章
 
-[Week 2 Chapter 23：Non-Gaussian Filters 与方法选择](non-gaussian-filters.md)
+[非 Gaussian 滤波与方法选择](non-gaussian-filters.md)

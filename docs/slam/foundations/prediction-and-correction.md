@@ -1,6 +1,6 @@
 ---
-title: 预测与校正的循环
-description: 从问题出发建立递归状态估计的基本结构。
+title: 预测、校正与融合权重
+description: 从状态估计循环出发，按不确定性分配预测与观测的融合权重。
 icon: book-open
 course: Robot Perception & SLAM
 part: Part I Robot Foundations
@@ -12,248 +12,172 @@ tags:
   - slam
   - kalman-filter
   - prediction
-  - observation
-  - information-gain
+  - correction
+  - kalman-gain
 ---
 
+# 预测、校正与融合权重
 
-# 预测与校正的循环
-
-> 阅读定位：本部分以直觉和问题拆解为主。涉及具体滤波公式时，应同时确认模型、噪声和独立性假设；严格推导将随 Part II 整理补充。
+> 阅读定位：本部分以直觉和问题拆解为主。矩阵形式的 Kalman 推导在 Part II 展开。
 
 ## 本章目标
 
-本章暂时禁止使用 Kalman Filter、Particle Filter、EKF、Bayes Filter 和 SLAM 这些现成名词，假设自己是第一个机器人科学家：
-
-> 如何设计一个能够持续知道自己位置的机器人？
-
-目标不是背算法，而是从问题本身推导出状态估计循环。
-
----
+- 从问题本身推出 Prediction → Observation → Update 循环
+- 区分 State 与 Observation，理解观测提供证据、模型提供解释
+- 建立 Kalman Gain 的融合直觉：残差如何按不确定性修正状态
 
 ## 本章位置
 
-Chapter 6 讲 Model。本章从 Model 出发，推导状态估计最底层的循环：
+Chapter 6 讲 Model。本章把模型放进持续估计循环，并回答“更信预测还是更信观测”：
 
 ```mermaid
 flowchart TD
-    S0["State k-1"]
-    M["Motion Model"]
-    P["Predicted State k"]
-    Z["Observation k"]
-    E["Compare / Evaluate"]
-    B["Updated Belief k"]
-    N["Next Prediction"]
-
-    S0 --> M --> P --> E
-    Z --> E
-    E --> B --> N
+    S0["State k-1"] --> M["Motion Model"]
+    M --> P["Predicted State"]
+    P --> R["残差"]
+    Z["Observation"] --> R
+    U["预测协方差、观测模型、噪声"] --> K["Kalman Gain"]
+    R --> C["状态校正"]
+    K --> C
+    C --> B["Updated Belief"]
 ```
-
-这里还没有 Kalman，但 Kalman、Particle、SLAM 的雏形已经出现。
-
----
 
 ## 核心问题
 
-### 机器人真正要做的是定位吗？
+### 如何持续知道自己的位置？预测与观测不一致时如何加权？
 
-定位不是最终目的。机器人真正要做的是持续做出正确决策。
-
-例如扫地机器人：
-
-```mermaid
-flowchart TD
-    L["机器人当前位置"]
-    D["下一步往哪走？"]
-    A["是否避障？"]
-    H["是否回充？"]
-    C["控制电机"]
-
-    L --> D --> A --> H --> C
-```
-
-定位只是为了支持 Planning、避障、回充和控制。
-
----
+定位服务于决策（避障、回充、规划），不是最终目的。估计循环必须先有预测，再用观测检查；当两者冲突时，不能固定五五开，而要按当前不确定性分配权重。
 
 ## 正文
 
-### 1. 第一步：设计 State
+### 1. State 设计服务于预测
 
-如果 State 只有：
-
-```text
-x, y, theta
-```
-
-如果要描述未知的惯性运动，仅有位置与朝向可能不够；但若速度由外部输入给出，或采用随机游走模型，仍可以预测。
-
-对于需要同时估计速度的模型，State 可以扩充为：
-
-```text
-x, y, theta, vx, vy, omega
-```
-
-State 不是拍脑袋选的，而是：
+若只需位姿且速度由输入或随机游走给出，State 可以是 `x, y, θ`；若要同时估计运动，可扩充 `vx, vy, ω`。
 
 > 预测未来需要什么，就加入什么。
 
-### 2. 第二步：区分 State 和 Observation
-
-机器人不能直接知道 State，只能得到 Observation：
+### 2. Observation 是证据，不是 State
 
 | 传感器 | Observation |
 | --- | --- |
-| Encoder | Wheel Rotation |
-| Camera | Image / Feature / Semantic |
-| IMU | Acceleration / Angular Velocity |
-| LiDAR | Range / Point Cloud |
+| Encoder | 轮转 |
+| Camera | 图像 / Feature / 语义 |
+| IMU | 加速度 / 角速度 |
+| LiDAR | 距离 / 点云 |
 
-Observation 只是关于 State 的证据，不是 State 本身。
+Observation 只提供关于 State 的证据。
 
-### 3. 第三步：Prediction 为什么在前
+### 3. Prediction First
 
-机器人不是先看到世界再预测，而是先根据已有 Belief 和 Model 对世界形成预期，再用 Observation 检查预期。
+机器人先根据已有 Belief 与 Model 形成预期，再用 Observation 检验。根源不是“必须有 Motion Model 这个名词”，而是世界具有规律（Regularity）；物理模型与学习模型都是在逼近这些规律。
 
-生活中也类似：晚上回家开灯前，你已经预测沙发应该在左边；开灯后的 Observation 只是增强或修正这个 Belief。
+### 4. 观测价值取决于任务与已有估计
 
-> 人类也是 Prediction First。
+白墙图像可以很清晰，却对 Localization 几乎没有区分能力。强模型也能从噪声观测中恢复可用信息。更准确的说法是：
 
-### 4. Prediction 的根源是什么
+> Observation 提供 Evidence，Model 提供 Explanation。
 
-Prediction 表面上来自 Motion Model，但更深层来自：
+若预测已是 `(5,5)±1cm`，而观测是 `(5,5)±10m`，该观测的补充价值很小；反过来则信息增益大。这里的“信息增益”是直觉，不是 Kalman Gain 的定义。
 
-> 世界本身具有规律（Regularity）。
+### 5. 为什么平均数不够：融合权重
 
-Physics Model 和 Learned Model 都是在逼近世界规律：
+假设同一物理量的直接观测，误差独立、零均值且方差可信：
 
-```mermaid
-flowchart TB
-    R["Reality"]
-    REG["世界具有规律<br/>Regularity"]
-    PM["Physics Model"]
-    LM["Learned Model"]
-    MM["Motion Model"]
-    P["Prediction"]
+| Prediction | Observation | 合理直觉 |
+| --- | --- | --- |
+| `10m ±100m` | `12m ±1cm` | 几乎信观测 |
+| `10m ±1cm` | `12m ±100m` | 几乎信预测 |
+| `10m ±1m` | `12m ±1m` | 融到中间 |
 
-    R --> REG
-    REG --> PM
-    REG --> LM
-    PM --> MM
-    LM --> MM
-    MM --> P
-```
+> 可信度越高，话语权越大。
 
-如果相邻时刻完全独立，过去状态就无法提供额外预测信息；但已知的概率分布仍能用于概率预测。随机性本身不意味着不能建模。
+### 6. Kalman Gain 在回答什么
 
-### 5. Observation 和 Model 谁更重要
+直觉上，Kalman Gain 回答：
 
-高质量 Observation 不等于信息多。白墙图像可能很清楚，但对 Localization 几乎没有区分能力。
+> 当前观测残差，应怎样转化为对状态估计的修正？
 
-强 Model 也可以从噪声 Observation 中恢复信息，例如 IMU 噪声大，但惯导能利用速度连续、位置连续、重力恒定等物理约束工作。
+一维直接观测下可看成观测权重；一般情况下，它是把观测空间残差映射到状态空间的矩阵，由预测协方差、观测模型与观测噪声共同决定。它不等于信息论中的信息增益，也不由本次观测值大小直接决定。
 
-更准确的结论是：
+递推形式会随协方差更新增益，但不会自动识别打滑、逆光；噪声模型需合理设置或另加自适应。达到稳态时也可使用固定增益。
 
-> Observation 提供证据（Evidence），Model 提供解释（Explanation）。
+### 7. Q、R 与预测协方差
 
-机器人真正关注的是 Observation 和 Model 是否互补，是否带来 Information Gain。
+| 量 | 直觉 |
+| --- | --- |
+| `Q` | 过程噪声协方差 |
+| `R` | 观测噪声协方差 |
+| `P⁻` | 当前预测估计的误差协方差 |
 
----
+打滑该进 `Q` 还是影响观测，取决于 Encoder 用作预测输入还是观测。系统性偏差未必能靠增大噪声解决。符合模型的证据可按不确定性融合；误关联、离群值与相关性需单独处理。
+
+可用三句话记住循环：
+
+| 组件 | 回答的问题 |
+| --- | --- |
+| Prediction | 按模型，现在应是什么样？ |
+| Observation | 现实告诉我，现在是什么样？ |
+| Kalman Gain | 残差应怎样修正状态？ |
 
 ## 关键直觉
 
-### 1. 观测价值取决于当前任务与已有估计
+1. Kalman Filter 不是简单降噪，而是在“相信自己（预测）”与“相信世界（观测）”之间做动态平衡。
+2. 融合不是二选一；方差更大的源也可能含补充信息，但离群与相关证据不能当独立新信息硬融。
+3. `Q`/`R` 表达的是对世界与传感器的理解，不只是调参旋钮。
 
-如果 Prediction 已经非常确定：
+## 易混点
 
-```text
-(5, 5) ± 1cm
-```
-
-而 Camera 给出：
-
-```text
-(5, 5) ± 10m
-```
-
-这个 Observation 可能没有多少价值。
-
-反过来，如果 Prediction 很不确定，Observation 能显著缩小不确定性，它就有很高 Information Gain。
-
-### 2. 不要二选一，要按信息贡献融合
-
-Prediction 和 Observation 不一定谁完全替代谁。即使 Observation 比 Prediction 差一点，也可能包含新信息。
-
-符合模型的证据可以按不确定性融合；误关联、离群值与相关性则需要单独处理。这里的信息增益是理解观测价值的直觉，不是 Kalman Gain 的定义。
-
-### 3. Kalman Gain 的问题已经出现
-
-本章最后的问题是：
-
-> 机器人如何判断这一刻应该更相信 Model，还是更相信 Observation？
-
-这不是一个简单工程参数，而是 Kalman Gain 存在的原因。
-
----
+| 易混 | 澄清 |
+| --- | --- |
+| 不确定性小 = 信息多 | 白墙可低噪声却无区分力 |
+| Kalman Gain = 信息增益 | Gain 是残差到状态修正的映射 |
+| 永远选方差更小的一方 | 另一源仍可能提供正交信息 |
 
 ## 学习中的问题
 
-
 <details>
+<summary>Q1：Prediction 来自 Motion Model、Physics 还是 Learning？</summary>
 
-<summary>Q1：Prediction 来自 Motion Model、Physics，还是 Learning？</summary>
-
-它们都不是最根本来源。Prediction 的根本来源是世界具有规律。Physics 和 Learning 都只是试图逼近这些规律。
-
+根本来源是世界规律。Physics 与 Learning 都是逼近规律的手段。
 </details>
 
 <details>
+<summary>Q2：为什么不是总选不确定性更小的那个？</summary>
 
-<summary>Q2：好的 Observation 能替代差的 Model 吗？</summary>
-
-不能简单替代。Observation 决定机器人能看到什么，Model 决定机器人如何理解看到的东西。二者需要相互解释、相互纠错。
-
+在独立、模型匹配的假设下，另一源即使方差更大也可能含新信息。若观测不符合模型，应先处理离群、相关性或误关联。
 </details>
 
 <details>
+<summary>Q3：Gain 小是否说明观测很差？</summary>
 
-<summary>Q3：为什么“不确定性小”不等于“信息多”？</summary>
+不一定。也可能是预测已经很确定，因而观测权重变小。多维情形还要看观测方向与观测矩阵，不能把矩阵元素直接当成传感器质量分数。
+</details>
 
-白墙图像可能噪声很小，但不能区分位置；它不一定提供 Localization 所需的信息。机器人真正关心的是新 Observation 能减少多少不确定性。
+<details>
+<summary>Q4：若预测来自已看过同一图像的网络，还能直接 Kalman 融合吗？</summary>
 
----
-
+融合问题仍在，但两路误差可能相关，不能当作独立证据重复融合；是否可用某次 Kalman 更新取决于模型、分布与相关性。
 </details>
 
 ## 本章小结
 
-1. 定位服务于决策，不是机器人最终目的。
-2. State Design 来自预测未来的需要。
-3. Observation 是 State 的证据，不是 State 本身。
-4. Prediction 的根源是世界规律，而不只是 Motion Model。
-5. Observation 和 Model 分别提供 Evidence 与 Explanation。
-6. 观测的补充价值引出融合问题；Kalman Gain 具体描述如何由残差修正状态。
-
----
+1. 定位服务于决策；State 设计来自预测需要。
+2. Observation 是证据，Model 是解释；循环是预测后校正。
+3. 观测价值取决于能否降低当前任务相关的不确定性。
+4. Kalman Gain 按预测协方差、观测模型与噪声把残差映射为状态修正。
+5. `Q`/`R` 是对世界的建模；离群与相关性需要额外处理。
 
 ## 课后任务
 
-1. 解释为什么白墙图像“质量高”但对 Localization 信息少。
-2. 用自己的项目举例：Observation 和 Model 如何互相纠错？
-3. 思考：Prediction 和 Observation 不一致时，机器人应该如何决定融合权重？
-
----
-
-## 下一章
-
-[Week 1 Chapter 8：如果世界上没有 Kalman Filter，我们能不能自己推导出来？](kalman-gain-intuition.md)
-
-下一章建立 Kalman Filter 的融合直觉，并说明它的适用边界。
+把移动目标跟踪写成状态估计问题：State、Observation、Prediction Model、Correction 来源，以及如何评估两侧不确定性。
 
 ## 相关笔记
 
-- [Week 1 Chapter 6：为什么机器人学本质上是一门建模的学科？](modeling.md)
-- 可后续沉淀概念：Information Gain、Prediction、Observation、Physics Model、Learned Model
+- [从状态到模型](modeling.md)
+- [Part I 回顾与自测](summary.md)
+- [Kalman Filter 的一维推导](../probabilistic/kalman-filter.md)
+- 可沉淀概念：Prediction / Correction、Kalman Gain、Q/R、Information Gain（直觉）
 
-> 修订说明（2026-10-04）：补充位置状态的建模条件，区分随机性与不可预测性、信息增益与 Kalman Gain。
+## 修订说明
+
+合并原 Chapter 7（预测与校正）与 Chapter 8（Kalman Gain 直觉）；保留对 Gain≠信息增益、`Q`/`R`/`P⁻` 区分，以及独立性与离群边界的修订结论。

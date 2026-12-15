@@ -169,4 +169,4 @@ Gating 只判断它与当前统计模型是否相容。重复纹理、相似地�
 
 ## 下一章
 
-[Week 2 Chapter 11.5：从 Data 到 Constraint](data-to-constraint.md)
+[从 Data 到 Constraint](constraints.md)

@@ -119,4 +119,4 @@ flowchart TD
 
 ## 下一章
 
-[Week 2 Chapter 20：Jacobian 与 Linearization](jacobian.md)
+[Jacobian 与线性化](jacobian.md)

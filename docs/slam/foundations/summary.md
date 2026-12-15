@@ -234,7 +234,7 @@ Week 2 建议从 Chapter 9 开始：
 
 - [Week 1 Chapter 1：机器人到底是什么？](robot-systems.md)
 - [Week 1 Chapter 5.5：为什么机器人能够利用时间？](state-and-time.md)
-- [Week 1 Chapter 8：如果世界上没有 Kalman Filter，我们能不能自己推导出来？](kalman-gain-intuition.md)
+- [预测、校正与融合权重](prediction-and-correction.md)
 
 
 ## 后续阅读

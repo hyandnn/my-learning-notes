@@ -1,141 +1,124 @@
 ---
-title: 约束为什么是估计的语言？
-description: 约束为什么是估计的语言？的核心问题、推导与自测。
+title: 从 Data 到 Constraint
+description: 把原始数据提成测量，再用模型写成对状态的软约束。
 icon: book-open
 course: Robot Perception & SLAM
 part: Part II Probabilistic State Estimation
 week: 2
-chapter: 12
+chapter: 11
 chapter_type: lecture
 status: organized
-tags: [slam, constraint, residual, likelihood, optimization]
+tags: [slam, constraint, data, observation, residual]
 ---
 
-
-# 约束为什么是估计的语言？
+# 从 Data 到 Constraint
 
 ## 本章目标
 
+- 澄清 Data、Feature、Observation 与 Constraint 的层次
 - 理解 Constraint 如何连接 Observation 与 State
-- 区分硬约束、软约束和概率约束
-- 建立 Filtering 与 Optimization 的统一视角
+- 建立 Filtering 与 Optimization 的统一视角，并标明错误约束的风险
 
 ## 本章位置
 
 ```mermaid
 flowchart TD
-    A["Observation"] --> B["Observation Model"]
-    B --> C["Constraint / Residual"]
-    C --> D["Likelihood or Cost"]
-    D --> E["Belief Update / Optimization"]
+    A["Raw Data"] --> B["Feature / Measurement"]
+    B --> C["Association + Observation Model"]
+    C --> D["Constraint / Residual"]
+    D --> E["Likelihood or Cost"]
+    E --> F["Belief Update / Optimization"]
 ```
+
+前一章处理观测是否可信；本章说明可信观测如何变成估计语言。
 
 ## 核心问题
 
-### 为什么 Observation 不能直接修改 State？
+### Observation 为何不能直接改 State？“提纯”的边界在哪？
 
-Observation 通常位于传感器空间，而 State 位于状态空间。Constraint 通过模型表达“哪些 State 能解释当前 Observation，以及解释得有多好”。
+Observation 通常在传感器空间，State 在状态空间。需要模型把测量写成“哪些 State 能解释观测、解释得多好”。处理链会压缩 Data，但不是找出唯一 Truth，而是按任务构造可用 Constraint。
 
 ## 正文
 
-### 1. 从观测模型到约束
+### 1. 四个层次
 
-一般观测模型为：
+| 层次 | 回答的问题 | 示例 |
+| --- | --- | --- |
+| Data | 传感器记录了什么？ | 像素、点云、IMU |
+| Feature | 哪些可重复结构值得描述？ | 角点、平面、线段 |
+| Observation | 当前测到了什么量？ | 像素坐标、距离、角度 |
+| Constraint | 该测量如何限制 State？ | 重投影误差、点面距离 |
+
+Feature 与 Observation 在不同系统中可能重叠；关键是接口清晰。
+
+### 2. 由模型产生约束
+
+视觉重投影中，图像 Feature 本身不是位姿约束。结合 Landmark、相机模型与关联后：
 
 $$
-\mathbf{z} = h(\mathbf{x}) + \mathbf{v}
+\mathbf{z}_i = h(\mathbf{x}, \mathbf{m}_i) + \mathbf{v}_i
 $$
 
-对应 Residual：
-
 $$
-\mathbf{r}(\mathbf{x})
-=
-\mathbf{z} - h(\mathbf{x})
+\mathbf{r}_i(\mathbf{x}) = \mathbf{z}_i - h(\mathbf{x}, \mathbf{m}_i)
 $$
 
-求解的目标不是强行让所有 Residual 为零，而是在噪声模型下找到最能解释观测的 State。
+目标不是强迫所有 Residual 为零，而是在噪声模型下找最能解释观测的 State。
 
-### 2. 硬约束与软约束
+### 3. 硬约束、软约束与加权
 
-- **硬约束**：必须严格满足，例如某些机械连接或归一化条件。
+- **硬约束**：必须严格满足（如某些归一化）。
 - **软约束**：允许偏差，并用权重或概率描述可信度。
 
-机器人传感器测量通常应作为软约束，因为 Noise、Outlier 和模型误差不可避免。
-
-### 3. 从 Noise 到加权误差
-
-若：
+传感器测量通常是软约束。若 $$\mathbf{v}\sim\mathcal{N}(\mathbf{0},\mathbf{R})$$，负对数似然（忽略常数）为：
 
 $$
-\mathbf{v}\sim\mathcal{N}(\mathbf{0},\mathbf{R})
+\frac{1}{2}\mathbf{r}(\mathbf{x})^\top\mathbf{R}^{-1}\mathbf{r}(\mathbf{x})
 $$
 
-则观测的负对数似然忽略常数后为：
+$$\mathbf{R}^{-1}$$ 是 Information Matrix：噪声越小，权重通常越大。该式依赖零均值 Gaussian；非 Gaussian / Outlier 需其他似然或 Robust Loss。
 
-$$
-\frac{1}{2}
-\mathbf{r}(\mathbf{x})^\top
-\mathbf{R}^{-1}
-\mathbf{r}(\mathbf{x})
-$$
+### 4. 几何意义与前后端
 
-$$\mathbf{R}^{-1}$$ 表示 Information Matrix：噪声越小，约束权重通常越大。
-
-> **假设**
-> 上式依赖零均值 Gaussian Noise。非 Gaussian 或含 Outlier 的情形通常需要其他似然模型或 Robust Loss。
-
-### 4. Constraint 的几何意义
-
-一个 Observation 未必能确定完整 State。距离测量可能把二维位置限制在圆上，方位测量可能限制在射线上；多个独立约束相交后才逐渐缩小可行区域。
+单个约束未必确定完整 State（距离→圆，方位→射线）；多个独立约束相交才缩小可行域。约束价值不只在数量，还在方向是否互补。
 
 ```mermaid
-flowchart TD
-    A["Constraint 1"] --> D["Feasible State Set"]
-    B["Constraint 2"] --> D
-    C["Prior / Motion Constraint"] --> D
-    D --> E["Updated Belief"]
+flowchart TB
+    subgraph F["Front End"]
+        A["Sensor Data"] --> B["Feature / Measurement"]
+        B --> C["Data Association"]
+    end
+    subgraph B2["Back End"]
+        D["Constraint Construction"] --> E["State Estimation"]
+    end
+    C --> D
 ```
 
-### 5. Filtering 与 Optimization
+Filtering 按时序吸收约束；Optimization 常联合一组约束。划分是工程抽象：Direct Method 可直接从像素构造残差。
 
-Filtering 按时间递归吸收 Constraint；Optimization 通常联合考虑一组 Constraint。两者表示和计算方式不同，但都在寻找能同时解释模型与 Observation 的 State。
+### 5. 约束也可能错误
 
-```mermaid
-flowchart TD
-    A["Motion Constraint"] --> C["State Estimate"]
-    B["Observation Constraint"] --> C
-    D["Prior Constraint"] --> C
-```
+错误关联、动态物体、错误模型会产生错误约束。强而错误的约束比弱噪声更危险，需要 Gating、Robust Estimation 与一致性检查。
 
-### 6. Constraint 也可能错误
-
-错误数据关联、动态物体和错误模型都会产生错误约束。强而错误的 Constraint 比弱噪声更危险，因此需要 Gating、Robust Estimation 和一致性检查。
+“提纯”会删除无关自由度、压缩高维 Data，也可能丢失后续任务需要的信息；对定位最好的表示不一定适合语义或避障。
 
 ## 关键直觉
 
-> **导师提示**
 > Observation 是传感器说了什么；Constraint 是这句话对 State 排除了什么。
-
-- Constraint 的信息强度取决于噪声和几何结构。
-- 多个约束的价值不仅在数量，还在方向是否互补。
-- 估计问题可以理解为寻找最能同时满足一组软约束的 State。
 
 ## 易混点
 
-- Residual 为零不保证模型正确，系统可能过拟合或存在退化。
-- 权重大不等于 Observation 一定正确，只代表模型声称它更可靠。
-- Constraint 数量多不等于系统可观测，重复约束可能沿同一方向提供信息。
+- Feature ≠ Information；重复 Feature 可能无区分力。
+- Residual 为零不保证模型正确。
+- 权重大只表示模型声称更可靠，不等于观测一定正确。
+- 约束数量多不等于可观测；同方向重复约束可能仍退化。
 
 ## 本章小结
 
 $$
 \boxed{
-\text{Observation}
-+
-\text{Model}
-\rightarrow
-\text{Constraint on State}
+\text{Data}\rightarrow\text{Measurement}\rightarrow
+\text{Observation}+\text{Model}\rightarrow\text{Constraint}
 }
 $$
 
@@ -143,28 +126,23 @@ $$
 
 ### 思考题 1
 
-为什么机器人传感器测量通常不应作为硬约束？
+为什么传感器测量通常不应作为硬约束？
 
 <details>
-
 <summary>参考答案</summary>
-
-因为测量含噪声、模型近似和潜在异常值。硬约束会迫使状态完全满足错误测量，而软约束允许根据不确定性进行权衡。
-
+测量含噪声、模型近似与异常值。硬约束会迫使状态完全满足可能错误的测量；软约束允许按不确定性权衡。
 </details>
 
 ### 思考题 2
 
-两个数量很多但方向相同的约束，为什么可能仍不够？
+为什么同一张图像可为不同任务生成不同 Observation？
 
 <details>
-
 <summary>参考答案</summary>
-
-它们主要重复强化同一 State Direction，对正交方向没有提供可区分信息，因此系统仍可能退化或不可观测。
-
+任务选择不同 State 与约束：定位关心对应关系，避障关心深度与占据，语义关心类别与实例。
 </details>
 
-## 下一章
+## 相关笔记
 
-[Week 2 Chapter 13：从最佳估计到概率分布](probability-distributions.md)
+- [观测可信度与残差](observation-validation.md)
+- [从最佳估计到 Gaussian Belief](gaussian.md)
