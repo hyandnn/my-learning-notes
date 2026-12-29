@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="406" viewBox="0 0 660 406" role="img" aria-labelledby="title desc">
+  <title id="title">同一堵墙，沿射线四十厘米，垂直墙面二十厘米</title>
+  <desc id="desc">从下方查询点向上作墙面法线，再向右上方作一条与它成六十度角的射线。到墙的垂直距离是沿射线距离的一半。</desc>
+  <rect width="660" height="406" rx="16" fill="#fffcf4"/>
+  <g font-family="sans-serif" fill="#175b59" text-anchor="middle">
+    <rect x="42" y="68" width="576" height="47" rx="3" fill="#e6e7da"/>
+    <path d="M42 115H618" stroke="#175b59" stroke-width="5"/>
+    <text x="330" y="99" font-size="23" font-weight="bold">墙面</text>
+    <path d="M151 345V115" fill="none" stroke="#175b59" stroke-width="5"/>
+    <path d="M151 137H173V115" fill="none" stroke="#175b59" stroke-width="2.8"/>
+    <path d="M151 345L549.3717 115" stroke="#b65d40" stroke-width="5"/>
+    <path d="M151 287A58 58 0 0 1 201.2295 316" fill="none" stroke="#68564b" stroke-width="2.5"/>
+    <text x="196" y="279" fill="#68564b" font-size="25">60°</text>
+    <circle cx="151" cy="345" r="8"/><circle cx="151" cy="115" r="7"/>
+    <circle cx="549.3717" cy="115" r="8" fill="#b65d40"/>
+    <text x="151" y="383" font-size="25" font-weight="bold">查询点</text>
+    <text x="151" y="47" font-size="23">最近点</text>
+    <text x="549.3717" y="47" font-size="23" fill="#9c462e">射线命中点</text>
+    <path d="M151 57V105M549.3717 57V105" stroke="#968f82" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="81" y="213" font-size="22">垂直墙面</text>
+    <text x="81" y="248" font-size="26" font-weight="bold">20 厘米</text>
+    <text x="392" y="256" transform="rotate(-30 392 256)" font-size="25" font-weight="bold" fill="#9c462e">沿射线 40 厘米</text>
+  </g>
+</svg>

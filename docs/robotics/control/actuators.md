@@ -66,3 +66,7 @@ $$
 - WPILib，[Encoders · Decoding Type](https://docs.wpilib.org/en/stable/docs/software/hardware-apis/sensors/encoders-software.html)，正交解码与每脉冲距离的定义。
 
 [返回运动控制目录](README.md) · [下一课 · 轮速反馈与离散 PID](feedback.md)
+
+---
+
+**换个故事再读**　[N03 · 换个减速器，既有力又能跑得快吗？](../../journey/motion/dynamics/gears.md)

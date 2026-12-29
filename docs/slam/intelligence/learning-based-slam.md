@@ -116,3 +116,7 @@ IGEV 等网络输出 disparity，几何后处理可以利用 $$Z=fB/d$$、梯度
 
 - 上一章：[Dynamic SLAM](dynamic-slam.md)
 - 下一章：[Neural Implicit 与 NeRF](neural-implicit-nerf.md)
+
+---
+
+**换个故事再读**　[S08 · 网络给了一个深度，能直接塞进 SLAM 吗？](../../journey/learning/training/depth.md)

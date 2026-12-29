@@ -79,3 +79,7 @@ $$
 - ros2_control Jazzy，[Wheeled Mobile Robot Kinematics · Differential Drive Robot](https://control.ros.org/jazzy/doc/ros2_controllers/doc/mobile_robot_kinematics.html)，差速正、逆运动学。
 
 [返回运动控制目录](README.md) · [下一课 · 从 LQR 到 LQG](optimal.md)
+
+---
+
+**换个故事再读**　[O05 · 每次都追最近的路点，为什么拐不过弯？](../../journey/motion/feedback/tracking.md)

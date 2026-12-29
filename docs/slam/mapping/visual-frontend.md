@@ -265,3 +265,7 @@ $$x_2^\top E x_1 = 0$$ 里，$$E = [t]_\times R$$。把 $$t$$ 换成 $$s t$$（$
 - 上一章：[可观测性与 Gauge Freedom](gauge-freedom.md)
 - 下一章：[非线性最小二乘、BA 与 Factor Graph](factor-graphs.md)
 - [Part IV 目录](README.md)
+
+---
+
+**换个故事再读**　[J02 · 三张照片里，怎么知道是同一盏灯？](../../journey/mapping/slam/frontend.md)

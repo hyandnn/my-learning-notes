@@ -116,3 +116,7 @@ World Model 的核心是「状态—行动—未来」之间的可预测关系�
 
 - 上一章：[Neural 与 Gaussian Splatting SLAM](neural-gaussian-slam.md)
 - 下一章：[Spatial World Model](spatial-world-model.md)
+
+---
+
+**换个故事再读**　[U01 · 会背地图，能预见推门以后发生什么吗？](../../journey/learning/embodied/future.md)

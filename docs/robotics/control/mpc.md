@@ -49,3 +49,7 @@ $$
 [MIT · Trajectory Optimization](https://underactuated.mit.edu/trajopt.html)
 
 [返回运动控制目录](README.md) · [下一课 · 鲁棒控制与自适应控制](uncertainty.md)
+
+---
+
+**换个故事再读**　[O07 · 已经算好未来十步，为什么只执行第一步？](../../journey/motion/feedback/mpc.md)

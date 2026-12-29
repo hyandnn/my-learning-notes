@@ -55,3 +55,7 @@ Ross、Gordon 与 Bagnell 的 [DAgger 原论文，AISTATS 2011](https://proceedi
 扩展到[学习式机器人智能与 VLA](../../slam/intelligence/learning-based-robot-intelligence.md)，或直接做[闭环评价](evaluation.md)。
 
 [返回机器人学习目录](README.md) · [下一课 · 从 MDP 到 Q-Learning、PPO 与 SAC](rl.md)
+
+---
+
+**换个故事再读**　[T01 · 左绕右绕都行，怎么学出一个直行？](../../journey/learning/policy/imitation.md) · [T04 · 门还没开，今天值得再等一会儿吗？](../../journey/learning/policy/mdp.md)

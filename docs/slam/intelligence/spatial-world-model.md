@@ -106,3 +106,7 @@ $$p(d_t=0\mid e_t=1,v_t=0)\approx1.$$
 
 - 上一章：[World Model](world-model.md)
 - 下一章：[Embodied AI](embodied-ai.md)
+
+---
+
+**换个故事再读**　[U02 · 绕到柜子背后，没见过的一面该画出来吗？](../../journey/learning/embodied/unseen.md)

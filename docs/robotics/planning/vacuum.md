@@ -43,3 +43,7 @@ status: organized
 复盘时同时看覆盖率、重复格次、空驶距离、换行次数与回充次数。对照[导航评价](../autonomy/evaluation.md)中的 SPL，思考为什么单点导航的最短路得分不足以评价整屋清扫。
 
 [返回导航目录](README.md) · [下一课 · 任务切换与失败恢复](tasks.md)
+
+---
+
+**换个故事再读**　[Q06 · 回充以后，哪些地方算已经扫过？](../../journey/action/navigation/resume.md)

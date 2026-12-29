@@ -41,3 +41,7 @@ status: organized
 核对 [Koenig 与 Likhachev 的 D* Lite](https://publications.ri.cmu.edu/d-lite) 与 [Fox 等的动态窗口法](https://publications.ri.cmu.edu/the-dynamic-window-approach-to-collision-avoidance)。接下来把目标从到达卧室门口改为扫完整间卧室。
 
 [返回导航目录](README.md) · [下一课 · 全屋覆盖与弓字形清扫](coverage.md)
+
+---
+
+**换个故事再读**　[Q02 · 箱子挡住路，还值得等二十秒吗？](../../journey/action/navigation/wait.md) · [Q03 · 地图只改了一格，整条路都得重算吗？](../../journey/action/navigation/replan.md)

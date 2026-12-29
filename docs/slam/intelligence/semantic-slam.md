@@ -113,3 +113,7 @@ Semantic SLAM 的关键不是在点云上涂颜色，而是将语义作为可更
 
 - 上一章：[稠密建图](dense-mapping.md)
 - 下一章：[Dynamic SLAM](dynamic-slam.md)
+
+---
+
+**换个故事再读**　[L05 · 地图上写了杯子，明天还能找到同一只吗？](../../journey/mapping/maps/semantic.md)

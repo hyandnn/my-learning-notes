@@ -29,9 +29,9 @@ layout:
 
 ## 一杯水的旅程
 
-送水车终于停下。两只轮子都走了两米，车头离胶带却还有一个手掌那么远。谁算错了？
+车到了，机械臂却够不着杯子。让车再往前挪一点，手反而够得更吃力了。接下来，你会让车往哪边开？
 
-[从第一道停车题读起](journey/start/system/drift.md)　·　[八卷导览](journey/README.md)　·　[随手挑一篇](journey/short.md)
+<a href="journey/README.md" class="button primary">八卷导览</a> <a href="journey/short.md" class="button secondary">随手读一篇</a>
 
 <table data-card-size="large" data-view="cards">
   <thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead>
@@ -39,7 +39,8 @@ layout:
     <tr><td><strong>一条指令的旅行</strong></td><td>轮子走了两米，车怎么还差二十厘米？</td><td><a href="journey/start/system/drift.md">一条指令的旅行</a></td></tr>
     <tr><td><strong>相机里的远近</strong></td><td>换一只眼看，杯子怎么跳了？</td><td><a href="journey/perception/camera/stereo.md">相机里的远近</a></td></tr>
     <tr><td><strong>相信一次观测的理由</strong></td><td>看见冰箱，就一定在厨房吗？</td><td><a href="journey/location/probability/fridge.md">相信一次观测的理由</a></td></tr>
-    <tr><td><strong>预测与校正</strong></td><td>两次位置读数，为什么隔得越近速度越难算？</td><td><a href="journey/location/filters/observability.md">预测与校正</a></td></tr>
+    <tr><td><strong>关节和末端</strong></td><td>杯子推近了，机械臂怎么反而够不着了？</td><td><a href="journey/motion/kinematics/reach.md">关节和末端</a></td></tr>
+    <tr><td><strong>从示范和试错学动作</strong></td><td>左绕右绕都行，怎么学出一个直行？</td><td><a href="journey/learning/policy/imitation.md">从示范和试错学动作</a></td></tr>
   </tbody>
 </table>
 

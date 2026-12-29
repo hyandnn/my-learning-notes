@@ -62,3 +62,7 @@ $$
 想验证第一段是否真的走完，可以先做[两米停车实验](../delivery.md)。
 
 [返回导航目录](README.md) · [下一课 · 动态障碍与增量重规划](replanning.md)
+
+---
+
+**换个故事再读**　[P06 · 两米直线，为什么开不了五秒整？](../../journey/action/planning/trajectory.md) · [Q01 · 看见纸箱时还有一米，真的刹得住吗？](../../journey/action/navigation/brake.md)

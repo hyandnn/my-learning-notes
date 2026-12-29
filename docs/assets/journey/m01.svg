@@ -1,0 +1,30 @@
+<svg width="380" height="270" aria-labelledby="t desc" role="img" viewBox="0 0 380 270" xmlns="http://www.w3.org/2000/svg">
+<title id="t">肩和指尖之间的两节机械臂</title>
+<desc id="desc">青色和橙色分别表示三十厘米与二十厘米的连杆。红点是目标。细虚线是另一种可行的手臂姿势。</desc>
+<defs>
+<pattern id="grid" patternUnits="userSpaceOnUse" width="25" height="25" x="40" y="125"><path d="M25 0H0V25" fill="none" stroke="#ece6d8"/></pattern>
+</defs>
+<rect width="380" height="270" fill="#fffcf4"/><rect width="380" height="270" fill="url(#grid)"/>
+<circle cx="40" cy="125" r="50" fill="#f9eee3" stroke="#b65d40" stroke-opacity=".5" stroke-dasharray="3 4"/>
+<path d="M256.51 0A250 250 0 0 1 243.65 270" stroke="#20786f" stroke-opacity=".6" stroke-dasharray="3 4" fill="none"/>
+<path d="M40 125H344" stroke="#777464" stroke-opacity=".45" stroke-width="1.5"/>
+<g id="ghost" fill="none" stroke="#548982" stroke-width="2.5" stroke-dasharray="6 5"><path id="other" d="M40 125 156.667 219.28 190 125"/><circle id="otherJoint" cx="156.667" cy="219.28" r="6"/></g>
+<g stroke-linecap="round">
+<line id="upper" x1="40" y1="125" x2="156.667" y2="30.72" stroke="#175b59" stroke-width="14"/>
+<line id="fore" x1="156.667" y1="30.72" x2="190" y2="125" stroke="#d07b35" stroke-width="8"/>
+<line id="diff" x1="190" y1="125" x2="190" y2="125" stroke="#b44234" stroke-width="3" stroke-dasharray="2 6"/>
+</g>
+<g fill="#faf6e9" stroke="#263d39" stroke-width="2">
+<circle cx="40" cy="125" r="11"/><circle cx="40" cy="125" r="4" fill="#263d39"/>
+<circle id="joint" cx="156.667" cy="30.72" r="8"/>
+<circle id="tip" cx="190" cy="125" r="7"/>
+</g>
+<g id="target" transform="translate(190,125)"><circle r="13" fill="none" stroke="#af3827" stroke-dasharray="3 3"/><circle r="4.6" fill="#b33726" stroke="white" stroke-width="1.5"/></g>
+<g style="font: 13px sans-serif" fill="#41524b">
+<text x="40" y="153" text-anchor="middle">肩</text>
+<text x="90" y="261" text-anchor="middle">10 cm</text>
+<path d="M90 237V243M290 237V243M90 240H290" stroke="#928365" stroke-width="1" fill="none"/>
+<text x="290" y="261" text-anchor="middle">50 cm</text>
+<text x="190" y="261" text-anchor="middle" fill="#26635d">可达距离</text>
+</g>
+</svg>

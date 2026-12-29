@@ -72,3 +72,7 @@ $$
 - MIT 18.03，[Difference Equations and Z-Transforms，第 4–5 页](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/2f55994351a6524953ac067bea36e80f_MIT18_03S10_Reading_Lec29.pdf)，差分方程解与稳定性。
 
 [返回运动控制目录](README.md) · [下一课 · 差速底盘的路径跟踪与限速](tracking.md)
+
+---
+
+**换个故事再读**　[O02 · 车慢了就多给点力，为什么会来回闯？](../../journey/motion/feedback/pid.md) · [O03 · 地毯上慢了一拍，回到地板为什么还在加速？](../../journey/motion/feedback/windup.md)

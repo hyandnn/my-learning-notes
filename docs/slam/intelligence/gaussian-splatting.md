@@ -111,3 +111,7 @@ $$\hat C(u)=\sum_i\mathbf c_i a_i(u)\prod_{j<i}(1-a_j(u))+C_{bg}\prod_i(1-a_i(u)
 
 - 上一章：[Neural Implicit 与 NeRF](neural-implicit-nerf.md)
 - 下一章：[Neural 与 Gaussian Splatting SLAM](neural-gaussian-slam.md)
+
+---
+
+**换个故事再读**　[L08 · 把房间画成一团团椭球，转头时为什么还像真的？](../../journey/mapping/maps/splats.md)

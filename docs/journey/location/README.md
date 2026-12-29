@@ -60,4 +60,4 @@ icon: book
 
 </details>
 
-[全书地图](../README.md)
+接着读 [卷四 · 把世界画下来](../mapping/README.md)　·　[全书地图](../README.md)

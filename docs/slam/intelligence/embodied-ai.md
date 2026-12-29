@@ -116,3 +116,7 @@ Affordance 描述对象或环境相对于智能体和任务所提供的行动可
 
 - 上一章：[Spatial World Model](spatial-world-model.md)
 - 下一章：[Learning-Based Robot Intelligence](learning-based-robot-intelligence.md)
+
+---
+
+**换个故事再读**　[U03 · 知道把手在哪，就知道门该怎么开吗？](../../journey/learning/embodied/affordance.md)

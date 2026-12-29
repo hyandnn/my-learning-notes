@@ -46,3 +46,5 @@ status: organized
 </details>
 
 如果编码器和相机对不上，回查[里程计的假设](../../slam/foundations/odometry-and-drift.md)和[时间同步](../../slam/spatial/transform-debugging.md)。换成接触任务，见[机器人操作](../applications/README.md)。
+
+**从故事切入**　[N01 · 同一杯水，拿远一点怎么更费劲？](../../journey/motion/dynamics/torque.md) · [O01 · 把油门固定住，车速为什么还在变？](../../journey/motion/feedback/load.md)

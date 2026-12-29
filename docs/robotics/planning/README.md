@@ -42,3 +42,5 @@ status: organized
 </details>
 
 规划给出路线后，接着看[运动控制](../control/README.md)如何让车沿线行驶。
+
+**从故事切入**　[P01 · 门宽五十六厘米，四十厘米的车能偏多少？](../../journey/action/planning/door.md) · [Q02 · 箱子挡住路，还值得等二十秒吗？](../../journey/action/navigation/wait.md)

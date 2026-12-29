@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 562" width="640" height="562" role="img" aria-labelledby="title desc">
+  <title id="title">同一只杯子，两套坐标</title>
+  <desc id="desc">俯视桌面，桌面 T 的 x 轴向右，y 轴向上。车身 B 的原点在桌面坐标（40，20）厘米处，x 轴向上，y 轴向左。沿车头前进 30 厘米、再向左 10 厘米就是杯子，桌面坐标为（30，50）厘米。</desc>
+  <rect width="640" height="562" rx="20" fill="#fffcf4"/>
+  <g font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="23" fill="#175b59">
+    <text x="32" y="44" font-size="27" font-weight="700">同一只杯子，两套坐标</text>
+    <text x="608" y="43" text-anchor="end" font-size="21">每格 10 厘米</text>
+    <path d="M160 69V500 M234 69V500 M308 69V500 M382 69V500 M456 69V500 M530 69V500 M86 426H572 M86 352H572 M86 278H572 M86 204H572 M86 130H572" fill="none" stroke="#e9e2d5" stroke-width="1.5"/>
+    <path d="M86 130H308V500 M86 352H382V500" fill="none" stroke="#699390" stroke-width="2" stroke-dasharray="7 6"/>
+    <path d="M86 78V500H573" stroke="#175b59" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M86 64l-8 19h16z M588 500l-19 -8v16z"/>
+    <text x="35" y="87" font-weight="700">y<tspan dy="6" font-size="20">T</tspan></text>
+    <text x="571" y="536" font-weight="700">x<tspan dy="6" font-size="20">T</tspan></text>
+    <path d="M80 130H92 M80 352H92 M308 494V506 M382 494V506" stroke="#175b59" stroke-width="3"/>
+    <g text-anchor="end">
+      <text x="66" y="138">50</text>
+      <text x="66" y="360">20</text>
+      <text x="69" y="533">0</text>
+    </g>
+    <text x="308" y="536" text-anchor="middle">30</text>
+    <text x="382" y="536" text-anchor="middle">40</text>
+    <text x="107" y="481" font-weight="700">桌面 T</text>
+    <g fill="#f9e7d3" stroke="#b65d40" stroke-width="2.6">
+      <rect x="350" y="315" width="64" height="78" rx="19"/>
+      <rect x="342" y="337" width="10" height="30" rx="4"/>
+      <rect x="412" y="337" width="10" height="30" rx="4"/>
+      <path d="M360 381H404"/>
+    </g>
+    <path d="M382 92V352H234" stroke="#b65d40" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M382 75l-8 20h16z M219 352l20 -8v16z" fill="#b65d40"/>
+    <circle cx="382" cy="352" r="7" fill="#b65d40" stroke="#fffcf4" stroke-width="2"/>
+    <path d="M382 130H334" stroke="#b65d40" stroke-width="4" stroke-linecap="round"/>
+    <path d="M325 130l18 -7v14z" fill="#b65d40"/>
+    <path d="M370 130v12h12" fill="none" stroke="#b65d40" stroke-width="2"/>
+    <g fill="#9d472d">
+      <text x="405" y="92" font-weight="700">x<tspan dy="6" font-size="20">B</tspan><tspan dy="-6">　前方</tspan></text>
+      <text x="107" y="333" font-weight="700">y<tspan dy="6" font-size="20">B</tspan><tspan dy="-6">　左侧</tspan></text>
+      <text x="402" y="245">向前 30</text>
+      <text x="337" y="97" text-anchor="middle" font-size="21">左移 10</text>
+      <text x="443" y="340" font-weight="700">车身 B</text>
+      <text x="435" y="381">（40，20）</text>
+    </g>
+    <path d="M293 123c-25 -8 -25 22 0 14" fill="none" stroke="#175b59" stroke-width="4"/>
+    <circle cx="308" cy="130" r="17" stroke="#175b59" stroke-width="3" fill="#fffcf4"/>
+    <circle cx="308" cy="130" r="6" fill="#175b59"/>
+    <path d="M299 146L275 170H249" fill="none" stroke="#175b59" stroke-width="2" />
+    <rect x="110" y="156" width="166" height="118" rx="10" fill="#e9f0e9"/>
+    <text x="128" y="188" font-weight="700">杯子</text>
+    <text x="128" y="222">T（30，50）</text>
+    <text x="128" y="256" fill="#9d472d">B（30，10）</text>
+  </g>
+</svg>

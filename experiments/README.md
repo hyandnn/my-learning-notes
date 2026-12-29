@@ -35,3 +35,7 @@ python3 -m unittest discover -s experiments -p 'test_*.py'
 [7 项单元测试](test_delivery.py)检查速度积分、打滑误差、停车读数、误报观测、重试上限和成功边界。可以把打滑组的比例改为 0.5，先预测失败时还差多少，再运行脚本核对。
 
 这是一个确定性教学模型。它隔离了[轮程与车身位移的差异](../docs/slam/foundations/odometry-and-drift.md)，没有模拟相机、地图、定位噪声或完整 SLAM，也没有做实车验证。
+
+## 杯子推近了，机械臂怎么反而够不着了？
+
+将 [reach.html](reach.html) 下载到本地，用支持 JavaScript 的浏览器打开。无需网络或额外依赖。这个[两连杆实验](../docs/journey/motion/kinematics/reach.md)把目标沿肩关节前方移动。检查 5 厘米时够不着、10 厘米时恰好折起、30 厘米时有两种姿势、50 厘米时恰好伸直。忽略限位、厚度和障碍，仅解平面位置。

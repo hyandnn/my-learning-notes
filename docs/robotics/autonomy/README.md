@@ -39,3 +39,5 @@ status: organized
 </details>
 
 试着为[两米停车实验](../delivery.md)选一个独立于里程计的评分依据。
+
+**从故事切入**　[S01 · 看过一百次刹车，能猜到下一次停在哪吗？](../../journey/learning/training/fit.md) · [T01 · 左绕右绕都行，怎么学出一个直行？](../../journey/learning/policy/imitation.md) · [U03 · 知道把手在哪，就知道门该怎么开吗？](../../journey/learning/embodied/affordance.md)
