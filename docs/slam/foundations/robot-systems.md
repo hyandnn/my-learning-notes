@@ -388,4 +388,5 @@ Localization 回答“我在哪里”，例如估计机器人当前的 `(x, y, t
 ## 相关笔记
 
 - [SLAM 自学](../README.md)
+- 延伸练习：沿[跨领域练习](../../robotics/README.md)追踪一次从获取信息到送达盒子的闭环。
 - 可后续沉淀概念：Coordinate Frame、Occupancy Grid、Perception、Localization、Mapping

@@ -103,11 +103,13 @@ Part I 建立 State、Belief、Model 与融合直觉；Part II 量化 Informatio
 
 SLAM 入门五部分已完成。若继续深入，可按兴趣分开：
 
-| 方向 | 可延伸主题 |
-| --- | --- |
-| 几何 SLAM 工程 | 标定、鲁棒前端、大规模地图、产品化系统 |
-| 空间感知与地图 | Occupancy / ESDF、语义地图、动态环境维护 |
-| 具身智能 / 机器人学习 | World Model、VLA、仿真到现实、任务评价 |
+| 方向 | 可延伸主题 | 接入机器人课程 |
+| --- | --- | --- |
+| 几何 SLAM 工程 | 标定、鲁棒前端、大规模地图、产品化系统 | [路径跟踪](../robotics/control/tracking.md) |
+| 空间感知与地图 | Occupancy / ESDF、语义地图、动态环境维护 | [通行判断与导航](../robotics/planning/README.md) |
+| 具身智能 / 机器人学习 | World Model、VLA、仿真到现实、任务评价 | [机器人学习](../robotics/autonomy/README.md) |
+
+[跨领域练习](../robotics/README.md)把这些问题串到具体任务中。上表为选读建议，原课时和实际学习轨迹保持不变。
 
 ## 每阶段固定产出
 

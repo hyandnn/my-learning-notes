@@ -19,4 +19,21 @@ SLAM 将定位与建图放进同一个估计问题。为了理解它，这条学
 
 第一次阅读，从[机器人系统的信息流](foundations/robot-systems.md)开始；已有相关基础，可以先做[阶段自测](foundations/summary.md)。
 
-进度与后续独立方向见[学习路线与进度](../roadmap.md)。
+## 读完 SLAM 第一部分，你应当能回答
+
+* 感知、定位、建图、规划和控制分别解决什么问题？
+* 为什么观测不等于真实状态，为什么估计需要表达不确定性？
+* 状态、Belief、模型与预测校正之间怎样衔接？
+* 贝叶斯更新和 Kalman Gain 分别在解决什么问题？
+
+## 把估计结果用起来
+
+读完一个主题即可转到[跨领域练习](../robotics/README.md)，不必等五部分全部读完。
+
+| 已经会做 | 接下来试一试 |
+| --- | --- |
+| 用里程计预测车的位置 | 在[两米送物实验](../robotics/delivery.md)中区分轮速正常与车身到达 |
+| 建立占据地图与距离场 | 用[车身轮廓](../robotics/planning/collision.md)检查窄门 |
+| 区分世界模型与策略 | 设计[任务失败恢复](../robotics/planning/tasks.md)与[验收指标](../robotics/autonomy/evaluation.md) |
+
+完整进度与选读顺序见[学习路线与进度](../roadmap.md)。
