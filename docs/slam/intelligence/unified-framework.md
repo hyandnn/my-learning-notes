@@ -177,3 +177,7 @@ Stereo / IMU / Wheel / RGB
 
 - 上一章：[Learning-Based Robot Intelligence](learning-based-robot-intelligence.md)
 - 下一章：[Part V 回顾与自测](summary.md)
+
+---
+
+**换个故事再读**　[X08 · 把整台机器人缩到一张纸上，你会留下什么？](../../journey/field/validation/review.md)

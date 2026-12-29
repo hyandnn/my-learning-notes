@@ -17,6 +17,7 @@
 - [卷五 · 让身体听话](docs/journey/motion/README.md)　碰得到杯子，为什么提不起来
 - [卷六 · 从这里到那里](docs/journey/action/README.md)　穿过窄门，把杯子稳稳放下
 - [卷七 · 让经验改变动作](docs/journey/learning/README.md)　示范都没撞，学出来却撞了
+- [卷八 · 换一副身体，回到真实世界](docs/journey/field/README.md)　同一杯水，换一台机器来送
 
 ## 主线从 SLAM 开始
 

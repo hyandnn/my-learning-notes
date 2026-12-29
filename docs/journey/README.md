@@ -9,8 +9,6 @@ icon: map
 
 [从第一篇开始](start/system/instruction.md)　·　[每部分只读一篇](short.md)　·　[定位与建图 · SLAM](../slam/README.md)
 
-全书分八卷，当前可以读到卷七。下面有链接的部分已收录正文。
-
 <table data-card-size="large" data-view="cards">
   <thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead>
   <tbody>
@@ -21,33 +19,46 @@ icon: map
     <tr><td><strong>卷五 · 让身体听话</strong></td><td>碰得到杯子，为什么提不起来</td><td><a href="motion/README.md">卷五 · 让身体听话</a></td></tr>
     <tr><td><strong>卷六 · 从这里到那里</strong></td><td>穿过窄门，把杯子稳稳放下</td><td><a href="action/README.md">卷六 · 从这里到那里</a></td></tr>
     <tr><td><strong>卷七 · 让经验改变动作</strong></td><td>示范都没撞，学出来却撞了</td><td><a href="learning/README.md">卷七 · 让经验改变动作</a></td></tr>
+    <tr><td><strong>卷八 · 换一副身体，回到真实世界</strong></td><td>同一杯水，换一台机器来送</td><td><a href="field/README.md">卷八 · 换一副身体，回到真实世界</a></td></tr>
   </tbody>
 </table>
 
-## 后续各卷
-
-- 卷八 · 换一副身体，回到真实世界　轮子换成腿、手或旋翼，看看哪些推理能带走。最后回到日志、实验和整机成败。
-
 ## 从自己的兴趣出发
 
-**跟着已学的 SLAM，走向感知**
+**从 SLAM 回看感知**
 
-从一像素的视差，到一个分对了却投错位置的杯沿，最后回到已有的稠密地图。遇到坐标问题再翻 B05。
+从一像素的视差，到一个分对了却投错位置的杯沿，最后回到已有的稠密地图。遇到坐标问题再翻 [坐标变换调试](start/frames/debug.md)。
 
-[D03](perception/camera/stereo.md) → [D04](perception/camera/correspondence.md) → [E03](perception/recognition/mask.md) → [E06](perception/recognition/depth.md) → [F01](perception/fusion/timing.md) → [L04](mapping/maps/dense.md)
+[双目视差](perception/camera/stereo.md) → [匹配歧义](perception/camera/correspondence.md) → [分割](perception/recognition/mask.md) → [错位点云](perception/recognition/depth.md) → [时间差](perception/fusion/timing.md) → [稠密地图](mapping/maps/dense.md)
 
-**接着样章，想办法真的拿起杯子**
+**从够到杯盖，到把杯子放稳**
 
 保留同一张桌子。加一块隔板，换成满杯，再把桌面抬高五毫米。每次只换一个条件。
 
-[M01](motion/kinematics/reach.md) → [M02](motion/kinematics/forward.md) → [M03](motion/kinematics/inverse.md) → [P03](action/planning/collision.md) → [N01](motion/dynamics/torque.md) → [R02](action/grasp/slip.md) → [R03](action/grasp/candidates.md) → [R05](action/grasp/compliance.md) → [R06](action/grasp/release.md)
+[工作空间](motion/kinematics/reach.md) → [正运动学](motion/kinematics/forward.md) → [逆解](motion/kinematics/inverse.md) → [避碰](action/planning/collision.md) → [力矩](motion/dynamics/torque.md) → [摩擦](action/grasp/slip.md) → [选抓法](action/grasp/candidates.md) → [接触](action/grasp/compliance.md) → [放稳](action/grasp/release.md)
+
+**从课堂追问读到两米实验**
+
+问完轮子、厨房和地图，再估计一扇门值不值得等，最后回到两米停车实验。
+
+[轮程](start/system/drift.md) → [贝叶斯](location/probability/fridge.md) → [可观测性](location/filters/observability.md) → [基准](mapping/slam/gauge.md) → [门宽](action/planning/door.md) → [等待](action/navigation/wait.md) → [停车实验](field/validation/stop.md)
 
 **想补学习基础，先从自己能算的地方进**
 
 亲手改一个参数，区分训练表现和任务表现。模仿与试错可以分别开读，PPO、SAC 留到感兴趣时。
 
-[S01](learning/training/fit.md) → [S02](learning/training/gradient.md) → [S03](learning/training/split.md) → [S04](learning/training/batch.md) → [T01](learning/policy/imitation.md) → [T04](learning/policy/mdp.md) → [T05](learning/policy/value.md)
+[拟合](learning/training/fit.md) → [反传](learning/training/gradient.md) → [泛化](learning/training/split.md) → [批大小](learning/training/batch.md) → [模仿](learning/policy/imitation.md) → [回报](learning/policy/mdp.md) → [Q 学习](learning/policy/value.md)
+
+**从仿真一路追到实机**
+
+从宽阶段碰撞筛选到接触响应，再问仿真成功的证据能否支持一次实机结论。
+
+[碰撞筛选](field/validation/broadphase.md) → [连续碰撞](field/validation/contact.md) → [延迟](field/software/latency.md) → [闭环](field/validation/closed-loop.md) → [迁移](field/validation/transfer.md) → [对照](field/validation/test.md)
+
+## 想从旧课找过来？
+
+[定位与建图 · SLAM](../slam/README.md) · [导航](../robotics/planning/README.md) · [运动控制](../robotics/control/README.md) · [机器人操作](../robotics/applications/README.md) · [机器人学习](../robotics/autonomy/README.md)。旧课末尾的“换个故事再读”能跳到对应故事，故事下方也能返回原来的算例和推导。
 
 **随手读**可以从故事开始。**接着读**在章末给出前情。**深一层**留给想核对推导和适用条件的时候。原来的课堂疑问和讲次仍在[课程计划与学习轨迹](../slam/study-plan.md)里，故事里新编的算例均为教学情境，实测与仿真另行标明。
 
-[术语表](../reference/glossary.md) · [跨领域练习](../robotics/README.md) · [关于这份笔记](../about.md)
+[术语表](../reference/glossary.md) · [跨领域练习](../robotics/README.md) · [随用随查的数学工具](maths.md) · [关于这份笔记](../about.md)

@@ -48,3 +48,7 @@ status: organized
 [Tobin 等 · Domain Randomization](https://arxiv.org/abs/1703.06907) · [灵巧手迁移案例](https://arxiv.org/abs/1808.00177)
 
 [返回机器人学习目录](README.md) · [下一课 · 世界模型与视觉语言动作策略](embodied.md)
+
+---
+
+**换个故事再读**　[X04 · 仿真里抓得很稳，到了真机杯子怎么总滑？](../../journey/field/validation/transfer.md)

@@ -49,7 +49,7 @@ layout:
 
 **接着读**　[U04 · 听懂了“拿红杯子”，下一步是谁的关节在动？](vla.md)
 
-**随手读**　[回到故事清单](../../short.md)
+**随手读下一站**　[V04 · 无人机想往前飞，为什么得先低头？](../../field/bodies/flight.md)
 
 **对应笔记**　[SLAM 60 · Embodied AI](../../../slam/intelligence/embodied-ai.md)
 
