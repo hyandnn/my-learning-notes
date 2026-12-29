@@ -196,3 +196,7 @@ SLAM 估计轨迹与环境表示的联合状态。运动约束相邻位姿，观
 
 - 下一章：[Landmark SLAM 与 EKF-SLAM](ekf-slam.md)
 - [Part IV 目录](README.md)
+
+---
+
+**换个故事再读**　[J01 · 位置要靠地图，地图又要靠位置，第一步怎么办？](../../journey/mapping/slam/first-map.md)

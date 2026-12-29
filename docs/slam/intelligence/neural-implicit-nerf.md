@@ -109,3 +109,7 @@ NeRF 可以生成当前位姿的预测图像 $$\hat I(\theta,T)$$，从而定义
 
 - 上一章：[Learning-Based SLAM](learning-based-slam.md)
 - 下一章：[3D Gaussian Splatting](gaussian-splatting.md)
+
+---
+
+**换个故事再读**　[L07 · 照片能合成得很像，为什么还量不准桌沿？](../../journey/mapping/maps/nerf.md)

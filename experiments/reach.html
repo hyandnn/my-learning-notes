@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>杯子推近了，机械臂怎么反而够不着了？ · 机器人学习笔记</title>
+<style>
+:root{color-scheme:light;--paper:#fbf8f1;--ink:#282720;--teal:#155955;--copper:#9c461d;--rule:#ded7c6;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17.5px/1.94 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;text-rendering:optimizeLegibility}main{max-width:710px;margin:auto;padding:42px 28px 70px;overflow-wrap:anywhere}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#726651;letter-spacing:.04em;font-weight:600;font-size:13px}
+header{border-bottom:1px solid var(--rule);padding-bottom:14px}header b{color:var(--teal)}
+h1,h2{font-family:var(--serif);text-wrap:pretty;line-height:1.42;letter-spacing:.015em}h1{font-size:clamp(28px,5vw,41px);margin:34px 0 29px;color:#153e3d}h2{font-size:clamp(22px,4vw,27px);margin:44px 0 19px}h2:before{content:'';display:block;width:27px;border-top:3px solid #b85f2d;margin-bottom:13px}
+h3{font-size:16px;margin-top:40px}p{margin:0 0 17px}strong{color:var(--teal)}main>p:nth-of-type(5){border-left:3px solid var(--copper);padding:4px 14px;font-family:var(--serif);margin:22px 0 26px}a{color:var(--copper);text-underline-offset:4px}ul{padding-left:1.24em}li{margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:.92em;font-variant-numeric:tabular-nums;text-align:left;margin:14px 0 20px}
+td,th{padding:8px 5px;border-bottom:1px solid var(--rule)}th{color:var(--teal);background:#e9ede4}th:nth-child(n+2),td:nth-child(n+2){text-align:right}
+details{background:#f2eee2;padding:0 17px;border-radius:8px;margin:15px 0 24px}details p{padding-bottom:14px;margin:0}summary{padding:13px 0;color:var(--copper);font-weight:650;cursor:pointer}math{font-size:clamp(14px,3.7vw,20px);text-align:center}p:has(math){overflow-x:auto;background:#fffdf7;border-block:1px solid var(--rule);padding:10px 3px}
+footer{margin-top:31px;padding-top:18px;border-top:1px solid var(--rule)}h3~p,h3~ul{font-size:14px;color:#5a554b}
+#lab{margin:30px 0;background:#fffcf4;border:1px solid #d8d2bf;border-radius:13px;padding:18px 22px 15px;font-size:15px;line-height:1.6;box-shadow:0 7px 22px #6c441209}
+.fighead,.sliderrow,.legend,.switch{display:flex;align-items:center;justify-content:space-between;gap:8px}.fighead b{font:700 19px var(--serif);color:var(--teal)}.fighead span{font-size:12px;color:#6a645b}
+svg{display:block;width:100%;max-width:475px;margin:14px auto 5px}
+.legend{font-size:13px;color:#4f463c;justify-content:center;gap:14px}
+.legend span:before{display:inline-block;content:"";width:13px;height:5px;background:#175b59;border-radius:3px;vertical-align:middle;margin-right:5px}
+.legend span:nth-child(2):before{background:#d07b35}.legend span:nth-child(3):before{background:#b33726;border-radius:50%;width:8px;height:8px}
+.sliderrow{border-top:1px solid var(--rule);margin-top:15px;padding-top:12px;font-weight:600}
+output{color:var(--teal);font-variant-numeric:tabular-nums;font-size:20px}
+input{width:100%;margin:0;accent-color:var(--teal);height:38px;cursor:pointer}button{font:inherit;cursor:pointer;padding:9px 3px;background:#fbf8f1;color:var(--teal);border:1px solid #bdcfc8;border-radius:7px;min-height:41px}button[aria-pressed="true"]{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #da895d}
+.btns{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;font-size:13px}.switch{margin-top:10px}.switch button{flex:1;font-weight:600;background:#e6efe8}.switch button[aria-pressed="true"]{background:var(--copper);border-color:var(--copper)}figcaption{margin-top:14px;min-height:3.5em;color:#344a45}
+@media(max-width:550px){main{padding:23px 19px 45px}body{font-size:16.5px;line-height:1.9}#lab{margin-inline:-7px;padding:14px 10px}h1{margin-top:25px}h2{margin-top:35px}.legend{font-size:12px;gap:10px}.btns{font-size:12px;gap:4px}.switch{font-size:14px}.btns button{padding:5px 0}td,th{font-size:14px}figcaption{font-size:14px}header,footer{font-size:12px}}
+@media(max-width:365px){.btns{grid-template-columns:repeat(3,1fr)}.legend{gap:5px;font-size:11px}math{font-size:12px}}
+@media print{body{font-size:11pt;background:white}main{padding:0}h2,h3{break-after:avoid}figure,details,table{break-inside:avoid}.btns,.switch,input{display:none}details>p{display:block}}
+</style>
+<main>
+<header><b>机器人学习笔记</b><span>操作篇　·　M01</span></header>
+<h1>两把尺子，两个肘</h1>
+<p>长尺 30 厘米，短尺 20 厘米。移动红点，分别试试 5、10、15、30、50 和 55 厘米。在哪些地方只剩一种摆法？</p>
+<figure id="lab">
+<div class="fighead"><b>在纸上摆一摆</b><span>俯视图 · 等比例</span></div>
+<svg aria-labelledby="t desc" role="img" viewBox="0 0 380 270" xmlns="http://www.w3.org/2000/svg">
+<title id="t">肩和指尖之间的两节机械臂</title>
+<desc id="desc">青色和橙色分别表示三十厘米与二十厘米的连杆。红点是目标。细虚线是另一种可行的手臂姿势。</desc>
+<defs>
+<pattern id="grid" patternUnits="userSpaceOnUse" width="25" height="25" x="40" y="125"><path d="M25 0H0V25" fill="none" stroke="#ece6d8"/></pattern>
+</defs>
+<rect width="380" height="270" fill="#fffcf4"/><rect width="380" height="270" fill="url(#grid)"/>
+<circle cx="40" cy="125" r="50" fill="#f9eee3" stroke="#b65d40" stroke-opacity=".5" stroke-dasharray="3 4"/>
+<path d="M256.51 0A250 250 0 0 1 243.65 270" stroke="#20786f" stroke-opacity=".6" stroke-dasharray="3 4" fill="none"/>
+<path d="M40 125H344" stroke="#777464" stroke-opacity=".45" stroke-width="1.5"/>
+<g id="ghost" fill="none" stroke="#548982" stroke-width="2.5" stroke-dasharray="6 5"><path id="other" d="M40 125 156.667 219.28 190 125"/><circle id="otherJoint" cx="156.667" cy="219.28" r="6"/></g>
+<g stroke-linecap="round">
+<line id="upper" x1="40" y1="125" x2="156.667" y2="30.72" stroke="#175b59" stroke-width="14"/>
+<line id="fore" x1="156.667" y1="30.72" x2="190" y2="125" stroke="#d07b35" stroke-width="8"/>
+<line id="diff" x1="190" y1="125" x2="190" y2="125" stroke="#b44234" stroke-width="3" stroke-dasharray="2 6"/>
+</g>
+<g fill="#faf6e9" stroke="#263d39" stroke-width="2">
+<circle cx="40" cy="125" r="11"/><circle cx="40" cy="125" r="4" fill="#263d39"/>
+<circle id="joint" cx="156.667" cy="30.72" r="8"/>
+<circle id="tip" cx="190" cy="125" r="7"/>
+</g>
+<g id="target" transform="translate(190,125)"><circle r="13" fill="none" stroke="#af3827" stroke-dasharray="3 3"/><circle r="4.6" fill="#b33726" stroke="white" stroke-width="1.5"/></g>
+<g style="font: 13px sans-serif" fill="#41524b">
+<text x="40" y="153" text-anchor="middle">肩</text>
+<text x="90" y="261" text-anchor="middle">10 cm</text>
+<path d="M90 237V243M290 237V243M90 240H290" stroke="#928365" stroke-width="1" fill="none"/>
+<text x="290" y="261" text-anchor="middle">50 cm</text>
+<text x="190" y="261" text-anchor="middle" fill="#26635d">可达距离</text>
+</g>
+</svg>
+<div class="legend"><span>长尺 30 cm</span><span>短尺 20 cm</span><span>杯盖红点</span></div>
+<div class="sliderrow"><label for="d">肩到红点的距离</label><output id="distance" for="d">30 cm</output></div>
+<input type="range" min="1" max="60" step="1" value="30" id="d" aria-label="肩到红点的距离，单位为厘米">
+<div class="btns"><button data-d="5">5 cm</button><button data-d="10">10 cm</button><button data-d="15">15 cm</button><button data-d="30" aria-pressed="true">30 cm</button><button data-d="50">50 cm</button><button data-d="55">55 cm</button></div>
+<div class="switch"><button id="flip">换另一种摆法</button><button id="avg" aria-pressed="false">把关节角取平均</button></div>
+<figcaption id="status" aria-live="polite">有两种摆法，虚线是另一种。两种姿势的指尖都碰到了红点。</figcaption>
+</figure>
+<script>
+(()=>{
+const $=s=>document.getElementById(s),pick=[...document.querySelectorAll('[data-d]')];
+let sign=1,avg=false;
+function set(id,attrs){for(const [k,v] of Object.entries(attrs))$(id).setAttribute(k,v)}
+function render(){
+  const d=Number($('d').value),r=Math.min(50,Math.max(d,10)),both=d>10&&d<50;
+  if(!both)avg=false;
+  const x=(r*r+500)/(2*r), y=Math.sqrt(Math.max(0,900-x*x));
+  const tx=40+5*d,ex=40+5*(avg?30:x),ey=125-(avg?0:sign*5*y),wx=40+5*(avg?50:r);
+  set('upper',{x2:ex,y2:ey});set('fore',{x1:ex,y1:ey,x2:wx,y2:125});set('joint',{cx:ex,cy:ey});set('tip',{cx:wx});set('target',{transform:'translate('+tx+',125)'});
+  set('diff',{x1:tx,x2:wx,opacity:tx===wx?0:1});
+  set('ghost',{opacity:both?1:0});set('other',{d:'M40 125 L'+(40+5*x)+' '+(125+sign*5*y)+' L'+tx+' 125'+(avg?' M40 125 L'+(40+5*x)+' '+(125-sign*5*y)+' L'+tx+' 125':'')});
+  set('otherJoint',{cx:40+5*x,cy:125+sign*5*y});
+  $('distance').textContent=d+' cm';set('d',{'aria-valuetext':d+' 厘米'});
+  $('flip').disabled=!both||avg;$('avg').disabled=!both;set('avg',{'aria-pressed':String(avg)});$('avg').textContent=avg?'回到原来的姿势':'把关节角取平均';
+  pick.forEach(b=>b.setAttribute('aria-pressed',String(d===Number(b.dataset.d))));
+  $('status').textContent=d<10?'太近了。短尺完全折回，指尖仍比红点远 '+(10-d)+' 厘米。试试把距离调到 15 厘米。':d>50?'太远了。手臂完全伸直，指尖离红点还差 '+(d-50)+' 厘米。':d===10?'短尺完全折在长尺上，指尖刚好碰到红点。只有这一种摆法。':d===50?'长短两把尺子排成一条直线，刚好够到。再远一点就够不到了。':avg?'两组对称的关节角相互抵消，手臂伸直。两条虚线都能碰到红点，平均后的指尖却越过它 '+(50-d)+' 厘米。':'有两种摆法。实线的肘在图中'+(sign>0?'上方':'下方')+'，虚线是另一种。两个姿势的指尖都碰到了红点。';
+}
+$('d').oninput=render;pick.forEach(b=>b.onclick=()=>{$('d').value=b.dataset.d;avg=false;render()});$('flip').onclick=()=>{sign=-sign;render()};$('avg').onclick=()=>{avg=!avg;render()};render()
+})();
+</script>
+<p>指尖能覆盖的半径从 10 厘米延伸至 50 厘米。试着在 30 厘米处将两组对称的关节角取平均，看看伸直的指尖会落到哪里。</p>
+<p>模型只考虑平面位置，假设关节可以自由转动、两杆可以重叠。真实手臂还需要检查限位、碰撞和工具姿态。</p></main></html>

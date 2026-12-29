@@ -82,3 +82,7 @@ B 的总估价变成 8 m。经 A 到达的 G 会以 7 m 先出队，错过 5 m �
 接着给 S → B 这段 2 m 的直路安排速度与停车时机。
 
 [返回导航目录](README.md) · [下一课 · 轨迹生成、局部避障与重规划](trajectory.md)
+
+---
+
+**换个故事再读**　[P02 · 格子走得更少，路就一定更短吗？](../../journey/action/planning/search.md) · [P04 · 六个关节排成格子，要搜到哪一年？](../../journey/action/planning/sampling.md)

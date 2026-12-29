@@ -38,3 +38,5 @@ status: organized
 </details>
 
 点云看不清物体背面时，先把相机移到哪里？[机器人学习](../autonomy/README.md)从这个动作讲起。
+
+**从故事切入**　[M01 · 杯子推近了，机械臂怎么反而够不着了？](../../journey/motion/kinematics/reach.md) · [R02 · 两根手指夹住了杯子，怎么还往下滑？](../../journey/action/grasp/slip.md)

@@ -126,3 +126,7 @@ Occupancy 是概率估计，TSDF 是局部表面融合，ESDF 是面向距离查
 - 上一章：[地图表示](map-representation.md)
 - 下一章：[稠密建图与三维重建](dense-mapping.md)
 - 应用练习：[用距离场检查窄门净空](../../robotics/planning/collision.md)，判断车心还能偏离中线多少。
+
+---
+
+**换个故事再读**　[L02 · 激光打在椅背上，椅背后面算空吗？](../../journey/mapping/maps/occupancy.md) · [L03 · 知道墙在哪，怎么还答不出离墙多远？](../../journey/mapping/maps/distance.md)

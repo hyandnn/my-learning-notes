@@ -118,3 +118,7 @@ $$\mathbf q_i,\mathbf n_i$$ 是预测地图上的关联表面点和法向。地�
 
 - 上一章：[概率占据与距离场](occupancy-and-distance-field.md)
 - 下一章：[Semantic SLAM](semantic-slam.md)
+
+---
+
+**换个故事再读**　[L04 · 多拍了十帧，杯沿怎么变成两层？](../../journey/mapping/maps/dense.md)

@@ -120,3 +120,7 @@ VLA 需要评估语言理解、未见目标/环境泛化、动作误差、任务
 - 上一章：[Embodied AI](embodied-ai.md)
 - 下一章：[统一框架](unified-framework.md)
 - 应用练习：[从示范和奖励学习动作](../../robotics/autonomy/learning.md)，手算一个平均动作失效的反例，再做[闭环评价](../../robotics/autonomy/evaluation.md)。
+
+---
+
+**换个故事再读**　[U04 · 听懂了“拿红杯子”，下一步是谁的关节在动？](../../journey/learning/embodied/vla.md)

@@ -43,3 +43,7 @@ status: organized
 [DreamerV3](https://arxiv.org/abs/2301.04104) · [OpenVLA](https://arxiv.org/abs/2406.09246)
 
 [返回机器人学习目录](README.md) · [下一课 · 仿真、对照与任务验收](evaluation.md)
+
+---
+
+**换个故事再读**　[U05 · 模型主张直接抓，谁有理由喊停？](../../journey/learning/embodied/veto.md)

@@ -37,4 +37,4 @@ icon: location-crosshairs
 
 [原课号与合并记录](study-plan.md) · [其他学习路线](../roadmap.md) · [跨领域练习](../robotics/README.md)
 
-**从故事切入**　[G01 · 看见冰箱，就一定在厨房吗？](../journey/location/probability/fridge.md) · [H04 · 两次位置读数，为什么隔得越近速度越难算？](../journey/location/filters/observability.md)
+**从故事切入**　[G01 · 看见冰箱，就一定在厨房吗？](../journey/location/probability/fridge.md) · [H04 · 两次位置读数，为什么隔得越近速度越难算？](../journey/location/filters/observability.md) · [J01 · 位置要靠地图，地图又要靠位置，第一步怎么办？](../journey/mapping/slam/first-map.md) · [K04 · 绕一圈回到门口，谁来证明真的是这扇门？](../journey/mapping/backend/loop.md)

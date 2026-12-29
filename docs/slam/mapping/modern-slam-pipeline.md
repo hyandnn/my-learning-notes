@@ -130,3 +130,7 @@ SLAM 交给导航的是位姿、速度和一份不确定性或失败标志。规
 - [Part IV 回顾与自测](summary.md)
 - [Part IV 目录](README.md)
 - [Part V · 现代机器人智能](../intelligence/README.md)
+
+---
+
+**换个故事再读**　[K06 · 前端还在跑，后端已经慢了三秒怎么办？](../../journey/mapping/backend/pipeline.md)

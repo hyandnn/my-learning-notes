@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="464" viewBox="0 0 640 464" role="img" aria-labelledby="title desc">
+  <title id="title">动作误差最小的时候，相机恰好没动</title>
+  <desc id="desc">两种成功示范的动作分别为正负零点二弧度。均方误差等于动作的平方加零点零四，在左右示范处是零点零八，在零处最小，恰好仍被挡住。</desc>
+  <rect width="640" height="464" rx="18" fill="#fffcf4"/>
+  <g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" fill="#175b59">
+    <text x="28" y="43" font-size="27" font-weight="700">动作学得最像，就能看见杯子吗？</text>
+    <text x="28" y="83" font-size="21">两次示范的均方误差（弧度²）</text>
+    <g fill="none" stroke="#9ab6ad" stroke-width="1.8" stroke-dasharray="6 6">
+      <path d="M94 150H580 M94 260H580 M118 150V370 M338 260V370 M558 150V370"/>
+    </g>
+    <path d="M94 113V370H594" fill="none" stroke="#175b59" stroke-width="2.4"/>
+    <g font-size="22" text-anchor="end">
+      <text x="78" y="158">0.08</text><text x="78" y="268">0.04</text><text x="78" y="378">0</text>
+    </g>
+    <path d="M118 150Q338 370 558 150" fill="none" stroke="#175b59" stroke-width="4.5" stroke-linecap="round"/>
+    <g stroke="#fffcf4" stroke-width="3">
+      <circle cx="118" cy="150" r="10"/><circle cx="558" cy="150" r="10"/>
+      <circle cx="338" cy="260" r="11" fill="#b65d40"/>
+    </g>
+    <g font-size="22" text-anchor="middle">
+      <text x="160" y="124">右摆能看见</text>
+      <text x="515" y="124">左摆能看见</text>
+      <rect x="266" y="277" width="144" height="38" fill="#fffcf4"/>
+      <text x="338" y="306" font-size="25" font-weight="700" fill="#a34830">原地被挡住</text>
+      <text x="118" y="401">−0.2</text><text x="338" y="401">0</text><text x="558" y="401">+0.2</text>
+      <text x="338" y="442" font-size="22">短臂角度增量（弧度）</text>
+    </g>
+  </g>
+</svg>

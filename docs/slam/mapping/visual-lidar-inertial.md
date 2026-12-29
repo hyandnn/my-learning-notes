@@ -210,3 +210,7 @@ VIO/LIO 的关键帧状态包含位姿、速度和两个 bias。预积分把帧�
 - 下一章：[现代 SLAM 流程](modern-slam-pipeline.md)
 - [可观测性与 Gauge Freedom](gauge-freedom.md)
 - [非线性最小二乘、BA 与 Factor Graph](factor-graphs.md)
+
+---
+
+**换个故事再读**　[J05 · 关了灯，惯导能替相机撑多久？](../../journey/mapping/slam/inertial.md)

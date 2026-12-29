@@ -13,6 +13,10 @@
 - [卷一 · 小车醒了](docs/journey/start/README.md)　轮子转了两米，车还差一截
 - [卷二 · 从像素到物体](docs/journey/perception/README.md)　看清了杯子，怎么还会抓空
 - [卷三 · 我在哪里](docs/journey/location/README.md)　一条走廊，两个可能的自己
+- [卷四 · 把世界画下来](docs/journey/mapping/README.md)　没有地图，第一面墙画在哪儿
+- [卷五 · 让身体听话](docs/journey/motion/README.md)　碰得到杯子，为什么提不起来
+- [卷六 · 从这里到那里](docs/journey/action/README.md)　穿过窄门，把杯子稳稳放下
+- [卷七 · 让经验改变动作](docs/journey/learning/README.md)　示范都没撞，学出来却撞了
 
 ## 主线从 SLAM 开始
 

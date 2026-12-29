@@ -49,7 +49,7 @@ layout:
 
 **接着读**　[I02 · 轮子、陀螺和墙距，谁负责往前推？](models.md)
 
-**随手读**　[回到故事清单](../../short.md)
+**随手读下一站**　[J01 · 位置要靠地图，地图又要靠位置，第一步怎么办？](../../mapping/slam/first-map.md)
 
 **对应笔记**　[SLAM 34–35 · 已知地图定位与数据关联](../../../slam/spatial/localization.md)
 

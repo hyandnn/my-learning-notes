@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="538" viewBox="0 0 660 538" role="img" aria-labelledby="title desc">
+  <title id="title">二次贝塞尔曲线穿过直角内侧的圆形禁区</title>
+  <desc id="desc">单位厘米。原路从 A 负二百、零到 B 零、零，再到 C 零、二百。连接两段中点的虚线与二次贝塞尔曲线在参数二分之一处相切。该点坐标负五十、五十，恰好是半径三十的禁区圆心。原路距离禁区边缘二十厘米。</desc>
+  <rect width="660" height="538" rx="16" fill="#fffcf4"/>
+  <g font-family="sans-serif" font-size="23" fill="#175b59">
+    <path d="M34 35H79" stroke="#175b59" stroke-width="5"/>
+    <text x="90" y="43">原路线</text>
+    <path d="M224 35H269" stroke="#b65d40" stroke-width="5"/>
+    <text x="280" y="43" fill="#9c462e">平滑后</text>
+    <path d="M407 35H452" stroke="#8b8070" stroke-width="3" stroke-dasharray="8 5"/>
+    <text x="463" y="43" fill="#68564b">中点连线</text>
+    <path d="M124 88V448M214 88V448M304 88V448M394 88V448M124 88H484M124 178H484M124 268H484M124 358H484" fill="none" stroke="#e1e2d5" stroke-width="1.7"/>
+    <circle cx="394" cy="358" r="54" fill="#f3d1b8" stroke="#b65d40" stroke-width="2.5"/>
+    <path d="M124 448H484V88" stroke="#175b59" stroke-width="5" fill="none" stroke-linejoin="round"/>
+    <path d="M304 448L484 268" stroke="#8b8070" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+    <path d="M124 448Q484 448 484 88" fill="none" stroke="#b65d40" stroke-width="5.5"/>
+    <circle cx="124" cy="448" r="7"/><circle cx="484" cy="448" r="7"/><circle cx="484" cy="88" r="7"/>
+    <g stroke="#175b59" fill="#fffcf4" stroke-width="3">
+      <circle cx="304" cy="448" r="7"/><circle cx="484" cy="268" r="7"/>
+    </g>
+    <path d="M225 219L317 281L388 352" fill="none" stroke="#9c462e" stroke-width="2.5"/>
+    <circle cx="394" cy="358" r="8" fill="#b65d40" stroke="#fffcf4" stroke-width="2"/>
+    <g fill="#9c462e">
+      <rect x="89" y="143" width="233" height="81" rx="9" fill="#fffcf4"/>
+      <text x="204" y="179" text-anchor="middle" font-weight="bold" font-size="24">禁区中心</text>
+      <text x="204" y="212" text-anchor="middle" font-size="24">（−50，50）</text>
+    </g>
+    <path d="M394 412V448M385 412H403M385 448H403" stroke="#68564b" stroke-width="2.3"/>
+    <text x="408" y="437" font-size="21" fill="#68564b">20</text>
+    <text x="28" y="488">A（−200，0）</text>
+    <text x="425" y="488">B（0，0）</text>
+    <text x="504" y="95">C</text>
+    <text x="493" y="129">（0，200）</text>
+    <text x="330" y="522" text-anchor="middle" font-size="22" fill="#68564b">每格 50 厘米　·　禁区半径 30 厘米</text>
+  </g>
+</svg>

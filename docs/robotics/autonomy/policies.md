@@ -43,3 +43,7 @@ status: organized
 [ACT 原论文](https://arxiv.org/abs/2304.13705) · [Diffusion Policy](https://arxiv.org/abs/2303.04137) · [离线强化学习中的技能复用](https://arxiv.org/abs/2010.14500)
 
 [返回机器人学习目录](README.md) · [下一课 · 从仿真迁移到真实任务](transfer.md)
+
+---
+
+**换个故事再读**　[T02 · 一次猜十步，真的能少犹豫吗？](../../journey/learning/policy/chunks.md) · [T03 · 怎样让模型选左或右，又不在半路变卦？](../../journey/learning/policy/diffusion.md) · [T09 · 旧录像里从没出现过的动作，凭什么分最高？](../../journey/learning/policy/offline.md)

@@ -109,3 +109,7 @@ unknown / 不可靠证据       → 不盲目清除历史
 
 - 上一章：[Semantic SLAM](semantic-slam.md)
 - 下一章：[Learning-Based SLAM](learning-based-slam.md)
+
+---
+
+**换个故事再读**　[L06 · 椅子被人搬走，旧地图该什么时候忘记？](../../journey/mapping/maps/change.md)

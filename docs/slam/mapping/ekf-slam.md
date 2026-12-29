@@ -213,3 +213,7 @@ EKF 维护当前联合高斯，历史被压进 $$P$$，线性化不回头。图�
 - 上一章：[SLAM 问题定义](slam-formulation.md)
 - 下一章：[可观测性与 Gauge Freedom](gauge-freedom.md)
 - [非线性最小二乘、BA 与 Factor Graph](factor-graphs.md)
+
+---
+
+**换个故事再读**　[J03 · 改了车的位置，地图里的灯为什么也跟着动？](../../journey/mapping/slam/landmarks.md)

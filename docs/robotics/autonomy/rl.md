@@ -50,3 +50,7 @@ $$
 [Spinning Up · PPO](https://spinningup.openai.com/en/latest/algorithms/ppo.html) · [Spinning Up · SAC](https://spinningup.openai.com/en/latest/algorithms/sac.html)
 
 [返回机器人学习目录](README.md) · [下一课 · 离线学习、ACT 与扩散策略](policies.md)
+
+---
+
+**换个故事再读**　[T05 · 最后才知道送错了，前面哪一步该扣分？](../../journey/learning/policy/value.md) · [T07 · 好不容易学会走路，一次更新怎么又摔了？](../../journey/learning/policy/ppo.md) · [T08 · 为什么给随机尝试也算一点好处？](../../journey/learning/policy/sac.md)

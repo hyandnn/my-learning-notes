@@ -253,3 +253,7 @@ BA 的变量含点和位姿，规模大约是每个位姿 6 维再加每个点 3
 - 上一章：[非线性最小二乘、BA 与 Factor Graph](factor-graphs.md)
 - 下一章：[视觉／激光惯性状态估计](visual-lidar-inertial.md)
 - [Visual SLAM 前端与关键帧](visual-frontend.md)
+
+---
+
+**换个故事再读**　[K04 · 绕一圈回到门口，谁来证明真的是这扇门？](../../journey/mapping/backend/loop.md) · [K05 · 走廊接上了，为什么整栋楼都弯了？](../../journey/mapping/backend/graph.md)

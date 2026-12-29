@@ -53,3 +53,7 @@ $$
 Lynch 与 Park 在 [Modern Robotics §10.2.1 · C-Space Obstacles](https://modernrobotics.northwestern.edu/nu-gm-book-resource/10-2-c-space-obstacles/) 用双关节机械臂说明怎样把碰撞转为构型约束。门宽和误差预算为本文算例。
 
 [返回导航目录](README.md) · [下一课 · 从 A* 搜索到 RRT 采样](search.md)
+
+---
+
+**换个故事再读**　[P01 · 门宽五十六厘米，四十厘米的车能偏多少？](../../journey/action/planning/door.md)

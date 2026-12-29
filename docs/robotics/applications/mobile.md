@@ -45,3 +45,7 @@ status: organized
 [Modern Robotics §13.5](https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-5-mobile-manipulation/)
 
 [返回机器人操作目录](README.md) · [试着让相机自己选视角](../autonomy/learning.md)
+
+---
+
+**换个故事再读**　[R01 · 停车再靠近一点，抓杯子一定更容易吗？](../../journey/action/grasp/parking.md)

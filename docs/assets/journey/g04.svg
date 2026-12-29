@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="426" viewBox="0 0 660 426" role="img" aria-labelledby="title desc">
+  <title id="title">横纵方差相同，协方差一变，椭圆也跟着翻转</title>
+  <desc id="desc">每格一厘米。左图四个点位于负二负一、负一负二、一二和二一，协方差为正二平方厘米。右图将所有纵坐标反号后，协方差变为负二平方厘米。两图椭圆长短轴比例均为三比一。</desc>
+  <rect width="660" height="426" rx="16" fill="#fffcf4"/>
+  <g font-family="sans-serif" text-anchor="middle" fill="#175b59">
+    <text x="170" y="41" font-size="25" font-weight="bold">原来的四个点</text>
+    <text x="490" y="41" font-size="25" font-weight="bold">纵坐标反号</text>
+    <g fill="none" stroke="#d9dbce" stroke-width="1.6">
+      <path d="M74 107V299M122 107V299M218 107V299M266 107V299M74 107H266M74 155H266M74 251H266M74 299H266"/>
+      <path d="M394 107V299M442 107V299M538 107V299M586 107V299M394 107H586M394 155H586M394 251H586M394 299H586"/>
+    </g>
+    <g stroke="#175b59" stroke-width="3.5" fill="#175b59" fill-opacity=".09">
+      <ellipse cx="170" cy="203" rx="144" ry="48" transform="rotate(-45 170 203)"/>
+      <ellipse cx="490" cy="203" rx="144" ry="48" transform="rotate(45 490 203)"/>
+    </g>
+    <g fill="none" stroke="#79918a" stroke-width="2.2">
+      <path d="M44 203H296M170 329V77M364 203H616M490 329V77"/>
+    </g>
+    <g fill="#79918a">
+      <path d="M298 203l-12 -6v12zM170 75l-6 12h12zM618 203l-12 -6v12zM490 75l-6 12h12z"/>
+    </g>
+    <g font-size="21">
+      <text x="309" y="210">x</text><text x="187" y="82">y</text>
+      <text x="629" y="210">x</text><text x="507" y="82">y</text>
+    </g>
+    <g fill="#b65d40" stroke="#fffcf4" stroke-width="2">
+      <circle cx="74" cy="251" r="8"/><circle cx="122" cy="299" r="8"/>
+      <circle cx="218" cy="107" r="8"/><circle cx="266" cy="155" r="8"/>
+      <circle cx="394" cy="155" r="8"/><circle cx="442" cy="107" r="8"/>
+      <circle cx="538" cy="299" r="8"/><circle cx="586" cy="251" r="8"/>
+    </g>
+    <g font-size="24">
+      <text x="170" y="361">协方差 +2 cm²</text><text x="490" y="361">协方差 −2 cm²</text>
+    </g>
+    <text x="330" y="404" font-size="22" fill="#68564b">每格 1 厘米　·　两个椭圆的长轴都是短轴的 3 倍</text>
+  </g>
+</svg>

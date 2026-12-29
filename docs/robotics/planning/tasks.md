@@ -58,3 +58,7 @@ Colledanchise 与 Ögren 的 [Behavior Trees in Robotics and AI](https://arxiv.o
 若换视角的动作很难手写，可继续看[从示范和奖励学习动作](../autonomy/learning.md)。
 
 [返回导航目录](README.md) · [看底盘怎样跟踪规划路径](../control/tracking.md)
+
+---
+
+**换个故事再读**　[Q07 · 抓空一次，为什么不该原样再抓十次？](../../journey/action/navigation/recovery.md)

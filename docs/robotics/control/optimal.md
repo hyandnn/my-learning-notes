@@ -54,3 +54,7 @@ $$
 [MIT · LQR](https://underactuated.mit.edu/lqr.html) · [MIT · Output Feedback](https://underactuated.mit.edu/output_feedback.html)
 
 [返回运动控制目录](README.md) · [下一课 · MPC 与非线性预测控制](mpc.md)
+
+---
+
+**换个故事再读**　[O06 · 偏一点和多用一点力，哪个代价更大？](../../journey/motion/feedback/lqr.md)

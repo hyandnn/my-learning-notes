@@ -45,3 +45,7 @@ status: organized
 [MIT · Bin Picking](https://manipulation.mit.edu/clutter.html) · [MIT · Motion Planning](https://manipulation.mit.edu/trajectories.html)
 
 [返回机器人操作目录](README.md) · [下一课 · 两指抓取与摩擦](grasp.md)
+
+---
+
+**换个故事再读**　[R03 · 选了最稳的抓法，手怎么伸不进去？](../../journey/action/grasp/candidates.md)

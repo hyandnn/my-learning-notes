@@ -395,3 +395,7 @@ Embodied AI        如何利用这些信息形成感知—行动闭环
 
 - 上一章：[现代 SLAM 流程](../mapping/modern-slam-pipeline.md)
 - 下一章：[概率占据与距离场](occupancy-and-distance-field.md)
+
+---
+
+**换个故事再读**　[L01 · 给朋友指路，为什么不必画出每块地砖？](../../journey/mapping/maps/query.md)

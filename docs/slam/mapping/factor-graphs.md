@@ -303,3 +303,7 @@ GPS 是只连接位置变量的一个高斯因子，往总和里加 $$r^\top \Si
 - 上一章：[Visual SLAM 前端与关键帧](visual-frontend.md)
 - 下一章：[Pose Graph 与回环校正](loop-closure.md)
 - [可观测性与 Gauge Freedom](gauge-freedom.md)
+
+---
+
+**换个故事再读**　[K01 · 三把尺子三个数，怎样选一个都说得通的位置？](../../journey/mapping/backend/least-squares.md) · [K02 · 照片没变，为什么可以同时挪相机和路灯？](../../journey/mapping/backend/ba.md) · [K03 · 为什么一条观测能牵动好几个未知量？](../../journey/mapping/backend/factors.md)

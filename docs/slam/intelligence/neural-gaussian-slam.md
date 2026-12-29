@@ -114,3 +114,7 @@ $$(J^TWJ)\delta\xi=-J^TWr_0.$$
 
 - 上一章：[3D Gaussian Splatting](gaussian-splatting.md)
 - 下一章：[World Model](world-model.md)
+
+---
+
+**换个故事再读**　[L09 · 一边拍一边改场景，跟踪错了会发生什么？](../../journey/mapping/maps/neural.md)

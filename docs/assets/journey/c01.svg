@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 550" width="640" height="550" role="img" aria-labelledby="title desc">
+  <title id="title">车向左拐九十度时的轮迹</title>
+  <desc id="desc">俯视小车，起点车头朝上，终点车头朝左。以同一个圆心画出三条四分之一圆弧，左轮半径 40 厘米，轴中点半径 60 厘米，右轮半径 80 厘米。两轮相距 40 厘米，右轮的行程是左轮的两倍。</desc>
+  <rect width="640" height="550" rx="20" fill="#fffcf4"/>
+  <g fill="#175b59" font-size="23" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">
+    <text x="30" y="45" font-size="27" font-weight="700">拐同一个弯，两轮走多远？</text>
+    <text x="608" y="44" text-anchor="end" font-size="21">单位　厘米</text>
+    <path d="M116 99V435H452" stroke="#baa98d" stroke-width="2.5" stroke-dasharray="8 6" fill="none"/>
+    <path d="M116 391H160V435" stroke="#baa98d" stroke-width="2.5" fill="none"/>
+    <text x="173" y="420">90°</text>
+    <circle cx="116" cy="435" r="6"/>
+    <text x="116" y="473" text-anchor="middle" font-weight="700">圆心</text>
+    <path d="M284 435A168 168 0 0 0 116 267" stroke="#175b59" stroke-width="5" fill="none"/>
+    <path d="M368 435A252 252 0 0 0 116 183" stroke="#688b87" stroke-width="4" stroke-dasharray="10 7" fill="none"/>
+    <path d="M452 435A336 336 0 0 0 116 99" stroke="#b65d40" stroke-width="5" fill="none"/>
+    <g stroke="#3b514c" stroke-width="5" stroke-linecap="round">
+      <path d="M284 435H452 M116 99V267"/>
+    </g>
+    <g stroke="#fffcf4" stroke-width="2">
+      <rect x="274" y="414" width="20" height="42" rx="5"/>
+      <rect x="95" y="257" width="42" height="20" rx="5"/>
+      <rect x="442" y="414" width="20" height="42" rx="5" fill="#b65d40"/>
+      <rect x="95" y="89" width="42" height="20" rx="5" fill="#b65d40"/>
+      <circle cx="368" cy="435" r="7" fill="#688b87"/>
+      <circle cx="116" cy="183" r="7" fill="#688b87"/>
+    </g>
+    <path d="M116 183H37 M368 435V352" stroke="#175b59" stroke-width="4" fill="none"/>
+    <path d="M24 183l19 -8v16z M368 340l-8 19h16z"/>
+    <text x="59" y="163" text-anchor="middle" font-weight="700">终点</text>
+    <text x="349" y="380" text-anchor="end" font-weight="700">起点</text>
+    <path d="M284 468V491 M452 468V491 M284 480H452" stroke="#665c4f" stroke-width="2" fill="none"/>
+    <path d="M284 480l12 -5v10z M452 480l-12 -5v10z" fill="#665c4f"/>
+    <text x="368" y="519" text-anchor="middle">轮距 40</text>
+    <g fill="none" stroke-width="2">
+      <path d="M284 144.02L330 92H433" stroke="#b65d40"/>
+      <path d="M242 216.76L273 183H433" stroke="#688b87"/>
+      <path d="M200 289.51L214 278H433" stroke="#175b59"/>
+    </g>
+    <circle cx="284" cy="144.02" r="5" fill="#b65d40"/>
+    <circle cx="242" cy="216.76" r="5" fill="#688b87"/>
+    <circle cx="200" cy="289.51" r="5"/>
+    <g fill="#9d472d">
+      <text x="449" y="95" font-weight="700">右轮　半径 80</text>
+      <text x="449" y="128">走了约 125.7</text>
+    </g>
+    <g fill="#486964">
+      <text x="449" y="186" font-weight="700">中点　半径 60</text>
+      <text x="449" y="219">走了约 94.2</text>
+    </g>
+    <text x="449" y="280" font-weight="700">左轮　半径 40</text>
+    <text x="449" y="313">走了约 62.8</text>
+  </g>
+</svg>
