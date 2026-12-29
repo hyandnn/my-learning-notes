@@ -13,7 +13,7 @@
 - 已完成：GitBook.com GitHub App 安装，仓库范围仅选择 `hyandnn/my-learning-notes`。
 - 已完成：站点级持续 Git Sync，正式同步 `main` 的 `docs/`，保留现有空间。
 - 已验证：GitHub 合并后的内容自动导入 GitBook，GitBook 变更请求合并后回写 `main`。
-- 待完成：公开页的桌面、手机、搜索与 Mermaid 视觉验收；早期验收的云浏览器未能打开公开域名。
+- 2026-12-30 已核对公开首页的桌面显示与旧书签跳转。手机、搜索和 Mermaid 全屏效果仍需分别验证。
 
 - 内容仓库：`hyandnn/my-learning-notes`。
 - 发布分支：`main`。
@@ -56,6 +56,12 @@ GitBook 回写会将图片保存到 `docs/.gitbook/assets/`。全部学习正文
 首页使用手绘双目小车与地图插画，主入口指向 SLAM，四张卡片用于选读。正文保持默认阅读宽度。GitBook 使用 Muted 主题，浅色为暖纸色，深色为炭灰色，链接使用铜橙色。保留系统明暗切换、章节翻页和搜索入口。
 
 基础站点优先使用免费可用的阅读功能。AI 问答、PDF 导出等功能取决于 GitBook 套餐，不作为第一版运行的前提。
+
+## 分组与旧书签（2026-12-30）
+
+[第 13 次合并](https://github.com/hyandnn/my-learning-notes/pull/13)保留了 99 个正文页面的 ID 和仓库路径。GitBook 将目录分组名称加入网址，96 页的发布路径因此改变。已在公开站点抽查原 `/slam`、`/slam/foundations/robot-systems`、`/planning` 和 `/robotics/delivery`，均自动跳转到对应页面。
+
+维护时优先使用相对 Markdown 链接。改动目录分组后，对照 GitBook 中的页面 ID 和发布路径，再用旧书签打开代表性页面。
 
 ## 验收记录（2026-10-04）
 
