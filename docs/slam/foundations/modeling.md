@@ -19,7 +19,7 @@ tags:
 
 # 从状态到模型
 
-> 阅读定位：本部分以直觉和问题拆解为主。涉及具体滤波公式时，应同时确认模型、噪声和独立性假设；严格推导将随 Part II 整理补充。
+> 想把这里的直觉算一遍，可以接着读[贝叶斯滤波](../probabilistic/bayes-filter.md)与[卡尔曼增益](../probabilistic/kalman-filter.md)。
 
 ## 本章目标
 
@@ -251,3 +251,7 @@ Prediction -> Observation -> Update -> Next Prediction
 
 - [Week 1 Chapter 5.5：为什么机器人能够利用时间？](state-and-time.md)
 - 可后续沉淀概念：Model、State Design、Motion Model、Observation Model、Uncertainty Model
+
+---
+
+**换个故事再读**　[A05 · 把一台真车画成一个点，究竟删掉了什么？](../../journey/start/system/model.md)

@@ -153,3 +153,7 @@ Planning、Mapping、Control 依据的是 Belief，不是 Reality。Belief 错�
 - [里程计与定位漂移](odometry-and-drift.md)
 - [贝叶斯更新的直觉](bayesian-thinking.md)
 - 可沉淀概念：Observation、Belief over Pose、Information Fusion、Hypothesis Management
+
+---
+
+**换个故事再读**　[A03 · 坐在熟悉的走廊里，车怎么认出了两个自己？](../../journey/start/system/hypotheses.md)

@@ -5,6 +5,14 @@ icon: map
 
 # 学习路线
 
+## 一杯水的旅程
+
+送水车终于停下。两只轮子都走了两米，车头离胶带却还有一个手掌那么远。谁算错了？
+
+[从第一道停车题读起](journey/start/system/drift.md)　·　[八卷导览](journey/README.md)　·　[随手挑一篇](journey/short.md)
+
+## 继续原来的课
+
 [SLAM](slam/README.md) 是这份笔记的主线。第一次读，从 Part I 到 IV 顺读。Part V 按需查阅，学导航时先取其中两篇就够了。旧课号与合并后的章节见[课程对照](slam/study-plan.md)。
 
 ## 学过 SLAM，下一步读什么？

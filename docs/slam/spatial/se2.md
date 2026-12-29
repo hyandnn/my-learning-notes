@@ -206,10 +206,22 @@ $$\phi\to0$$ 时 $$V(\phi)\to I$$，平移块退回 $$\rho$$。$$\phi$$ 不接�
 同一扰动换坐标系用伴随。对 $$\xi=[\rho_x,\rho_y,\phi]^\top$$ 与 $$T=\begin{bmatrix}R&t\\0&1\end{bmatrix}$$，课程采用
 
 $$
-\operatorname{Ad}_T=\begin{bmatrix}R&Jt\\0_{1\times2}&1\end{bmatrix}.
+\operatorname{Ad}_T=\begin{bmatrix}R&-Jt\\0_{1\times2}&1\end{bmatrix}.
 $$
 
-> 待核验：该分块与“平移在前、转角在后”配套；若文献把转角放在前面，或左右扰动定义不同，耦合块的符号会变。使用前对照 $$\operatorname{Ad}_T\xi$$ 是否把机体角速度变成参考系中的附加线速度。
+**用一根偏心的转轴核对符号。** 我们采用列向量和上文定义的正向九十度生成元 $$J$$。从机体右扰动换到参考系左扰动，按共轭定义展开，
+
+$$
+T\xi^\wedge T^{-1}
+=\begin{bmatrix}
+R(\phi J)R^\top & R\rho-R(\phi J)R^\top t\\
+0&0
+\end{bmatrix}.
+$$
+
+平面旋转与 $$J$$ 可交换，平移块即 $$R\rho-\phi Jt$$。取 $$R=I$$、$$t=(1,0)^\top$$，机体绕自身原点以单位角速度转动，参考系下的转动项会让这个原点向上移动。附加线速度必须是 $$(0,-1)^\top$$ 才能抵消，故右上角含负号。若改用逆方向换系，要重新代入逆变换。
+
+[对照 Solà 等的李群与伴随定义](https://arxiv.org/abs/1812.01537)
 
 若局部误差 $$\delta\xi_B\sim\mathcal N(0,P_B)$$ 经 $$\delta\xi_A=\operatorname{Ad}_T\delta\xi_B$$ 变换，则 $$P_A=\operatorname{Ad}_T P_B\operatorname{Ad}_T^\top$$。朝向误差会在远处变成位置误差：机体前方 $$2\,\mathrm{m}$$ 处，小角 $$\delta\theta$$ 大约带来 $$\delta y\approx 2\delta\theta$$ 的横向偏移。完整的六维传播留到三维不确定性一章，结构相同。
 
@@ -271,4 +283,8 @@ $$SO(2)$$ 是行列式为 $$1$$ 的平面旋转，一个自由度，可交换，
 
 - 上一章：[坐标系与坐标变换](coordinate-frames.md)
 - 下一章：[三维旋转、四元数与 SE(3)](se3.md)
-- 来源：合并原「二维旋转与 SO(2)」「二维位姿与 SE(2)」。逆平移展开按 $$-R^\top t$$ 改写，并注明伴随分块待对照扰动约定。
+- 来源：合并原「二维旋转与 SO(2)」「二维位姿与 SE(2)」。逆平移展开按 $$-R^\top t$$ 改写，伴随的符号按下文所用的共轭定义复算。
+
+---
+
+**换个故事再读**　[B02 · 先走一步再左转，和先左转再走一样吗？](../../journey/start/frames/order.md)

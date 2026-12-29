@@ -199,3 +199,7 @@ $$K=9/(9+1)=0.9$$。预测更不确定，更新吸收 90% 的 Innovation。
 - [Bayes Filter](bayes-filter.md)
 - [可观测性与信息强度](observability.md)
 - [预测、校正与融合权重](../foundations/prediction-and-correction.md)
+
+---
+
+**换个故事再读**　[H03 · 一份读数该占几成？](../../journey/location/filters/gain.md) · [H05 · 只量位置，滤波器怎么把速度也改了？](../../journey/location/filters/velocity.md)

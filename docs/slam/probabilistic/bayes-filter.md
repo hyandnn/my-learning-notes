@@ -117,3 +117,7 @@ Markov Assumption 使上一时刻 Belief 成为历史信息对当前状态的充
 ## 下一章
 
 [Kalman Filter](kalman-filter.md)
+
+---
+
+**换个故事再读**　[H02 · 昨天的位置，今天还能直接拿来用吗？](../../journey/location/filters/bayes.md)

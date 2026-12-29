@@ -1,5 +1,5 @@
 ---
-description: 一台小车绕屋一圈，明明回到了充电座，为什么地图上的两个位置还差半米？
+description: 轮子、相机、地图和一只杯子。跟一台送水车读懂机器人。
 icon: house
 layout:
   width: default
@@ -26,6 +26,22 @@ layout:
 # 机器人学习笔记
 
 ![双目小车走出房间，沿途观测地标并记录轨迹](.gitbook/assets/field-notes.webp)
+
+## 一杯水的旅程
+
+送水车终于停下。两只轮子都走了两米，车头离胶带却还有一个手掌那么远。谁算错了？
+
+[从第一道停车题读起](journey/start/system/drift.md)　·　[八卷导览](journey/README.md)　·　[随手挑一篇](journey/short.md)
+
+<table data-card-size="large" data-view="cards">
+  <thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead>
+  <tbody>
+    <tr><td><strong>一条指令的旅行</strong></td><td>轮子走了两米，车怎么还差二十厘米？</td><td><a href="journey/start/system/drift.md">一条指令的旅行</a></td></tr>
+    <tr><td><strong>相机里的远近</strong></td><td>换一只眼看，杯子怎么跳了？</td><td><a href="journey/perception/camera/stereo.md">相机里的远近</a></td></tr>
+    <tr><td><strong>相信一次观测的理由</strong></td><td>看见冰箱，就一定在厨房吗？</td><td><a href="journey/location/probability/fridge.md">相信一次观测的理由</a></td></tr>
+    <tr><td><strong>预测与校正</strong></td><td>两次位置读数，为什么隔得越近速度越难算？</td><td><a href="journey/location/filters/observability.md">预测与校正</a></td></tr>
+  </tbody>
+</table>
 
 ## 从定位与建图开始
 

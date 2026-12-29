@@ -126,3 +126,7 @@ Jacobian 某一列接近零意味着什么？
 ## 下一章
 
 [Extended Kalman Filter](ekf.md)
+
+---
+
+**换个故事再读**　[H06 · 拐一个小弯，误差会指向哪里？](../../journey/location/filters/jacobian.md)

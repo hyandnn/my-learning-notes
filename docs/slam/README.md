@@ -36,3 +36,5 @@ icon: location-crosshairs
 [两米送物实验](../robotics/delivery.md)只需要 Part I 的里程计直觉。先写下你会用什么证据判断车身是否到达，再对照实验里的轮速和停车位置。
 
 [原课号与合并记录](study-plan.md) · [其他学习路线](../roadmap.md) · [跨领域练习](../robotics/README.md)
+
+**从故事切入**　[G01 · 看见冰箱，就一定在厨房吗？](../journey/location/probability/fridge.md) · [H04 · 两次位置读数，为什么隔得越近速度越难算？](../journey/location/filters/observability.md)

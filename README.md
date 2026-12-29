@@ -4,6 +4,16 @@
 
 ![双目小车沿轨迹观测地标](docs/.gitbook/assets/field-notes.webp)
 
+## 一杯水的旅程
+
+送水车终于停下。两只轮子都走了两米，车头离胶带却还有一个手掌那么远。谁算错了？
+
+[从第一道停车题读起](docs/journey/start/system/drift.md)　·　[八卷导览](docs/journey/README.md)　·　[随手挑一篇](docs/journey/short.md)
+
+- [卷一 · 小车醒了](docs/journey/start/README.md)　轮子转了两米，车还差一截
+- [卷二 · 从像素到物体](docs/journey/perception/README.md)　看清了杯子，怎么还会抓空
+- [卷三 · 我在哪里](docs/journey/location/README.md)　一条走廊，两个可能的自己
+
 ## 主线从 SLAM 开始
 
 这份笔记记录我怎样从里程计和传感器读数，一步步学到定位、建图与回环校正。初读可以先猜猜[车轮转了两米，车到了吗？](docs/getting-started.md)

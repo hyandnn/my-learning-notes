@@ -118,3 +118,7 @@ MCL 用粒子表示机器人 Pose Belief，天然支持全局定位、多峰和 
 ## 下一章
 
 [Week 2 Summary：Probabilistic State Estimation](summary.md)
+
+---
+
+**换个故事再读**　[H09 · 两个房间都说得通，为什么要养一群粒子？](../../journey/location/filters/particles.md)

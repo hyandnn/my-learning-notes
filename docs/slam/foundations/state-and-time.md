@@ -19,7 +19,7 @@ tags:
 
 # 状态与时间连续性
 
-> 阅读定位：本部分以直觉和问题拆解为主。涉及具体滤波公式时，应同时确认模型、噪声和独立性假设；严格推导将随 Part II 整理补充。
+> 想把这里的直觉算一遍，可以接着读[贝叶斯滤波](../probabilistic/bayes-filter.md)与[卡尔曼增益](../probabilistic/kalman-filter.md)。
 
 ## 本章目标
 
@@ -243,3 +243,7 @@ Markov Chain 强调状态之间的转移链；机器人中更常用的是 Markov
 2026-10-04：修正“状态必须最小”“缺少速度就无法预测”的绝对化表述，并区分物理状态、估计协方差与历史观测缓存。时间连续性与 Markov 性不是同一条件。
 
 状态空间与随机建模可继续阅读 Simo Särkkä, *Bayesian Filtering and Smoothing*（2013），第 1 章：[出版社章节页](https://www.cambridge.org/core/books/abs/bayesian-filtering-and-smoothing/what-are-bayesian-filtering-and-smoothing/B388E5BF743DD4BBAF4AF1BB80D5393B)。本页例子用于说明建模选择，不是该书内容的摘录。
+
+---
+
+**换个故事再读**　[A04 · 我只告诉你车在哪里，够你接手开吗？](../../journey/start/system/state.md)

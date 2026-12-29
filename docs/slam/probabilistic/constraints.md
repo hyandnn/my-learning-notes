@@ -146,3 +146,7 @@ $$
 
 - [观测可信度与残差](observation-validation.md)
 - [从最佳估计到 Gaussian Belief](gaussian.md)
+
+---
+
+**换个故事再读**　[G05 · 墙离我一米，究竟约束了哪个方向？](../../journey/location/probability/constraint.md)

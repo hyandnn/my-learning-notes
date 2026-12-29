@@ -181,3 +181,7 @@ Observation 只提供关于 State 的证据。
 ## 修订说明
 
 合并原 Chapter 7（预测与校正）与 Chapter 8（Kalman Gain 直觉）；保留对 Gain≠信息增益、`Q`/`R`/`P⁻` 区分，以及独立性与离群边界的修订结论。
+
+---
+
+**换个故事再读**　[H01 · 车说走了十米，门牌说九米，该往哪边改？](../../journey/location/filters/predict.md)
