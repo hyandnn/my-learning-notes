@@ -45,6 +45,6 @@ status: organized
 
 ## 核对与复习
 
-[Tobin 等 · Domain Randomization](https://arxiv.org/abs/1703.06907) · [灵巧手迁移案例](https://arxiv.org/abs/1808.00177) · [课程目录](README.md)
+[Tobin 等 · Domain Randomization](https://arxiv.org/abs/1703.06907) · [灵巧手迁移案例](https://arxiv.org/abs/1808.00177)
 
 [返回机器人学习目录](README.md) · [下一课 · 世界模型与视觉语言动作策略](embodied.md)

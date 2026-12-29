@@ -5,7 +5,7 @@ icon: book-open
 course: Robot Perception & SLAM
 part: Part II Probabilistic State Estimation
 week: 2
-chapter: 11
+chapter: "11.5-12"
 chapter_type: lecture
 status: organized
 tags: [slam, constraint, data, observation, residual]

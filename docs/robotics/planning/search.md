@@ -79,6 +79,6 @@ B 的总估价变成 8 m。经 A 到达的 G 会以 7 m 先出队，错过 5 m �
 * Lynch 与 Park，[Modern Robotics §10.2.4 · Graph Search](https://modernrobotics.northwestern.edu/nu-gm-book-resource/10-2-4-graph-search/) 讲解候选队列和回溯，[§10.5 · Sampling Methods，第 2 部分](https://modernrobotics.northwestern.edu/nu-gm-book-resource/10-5-sampling-methods-for-motion-planning-part-2-of-2/) 演示 RRT 扩展。
 * Poole 与 Mackworth，[Artificial Intelligence: Foundations of Computational Agents，第 3 版 §3.7.2](https://artint.info/3e/html/ArtInt3e.Ch3.S7.html) 解释一致性如何保证剪枝后的最优性。
 
-下一章为 S → B 这段路[安排速度与停车时机](trajectory.md)。
+接着给 S → B 这段 2 m 的直路安排速度与停车时机。
 
 [返回导航目录](README.md) · [下一课 · 轨迹生成、局部避障与重规划](trajectory.md)

@@ -1,5 +1,5 @@
 ---
-description: 通过 SLAM 理解机器人如何定位和建图，通过送物与抓取学习规划、控制和任务验证。
+description: 一台小车绕屋一圈，明明回到了充电座，为什么地图上的两个位置还差半米？
 icon: house
 layout:
   width: default
@@ -14,29 +14,45 @@ layout:
   pagination:
     visible: false
   metadata:
-    visible: true
+    visible: false
   tags:
-    visible: true
+    visible: false
   actions:
-    visible: true
+    visible: false
   anchors:
     visible: false
 ---
 
 # 机器人学习笔记
 
-![Robotics Notes：感知、状态与几何](.gitbook/assets/robotics-cover.svg)
+![双目小车走出房间，沿途观测地标并记录轨迹](.gitbook/assets/field-notes.webp)
 
-## 五个学习方向
+## 从定位与建图开始
 
-<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>定位与建图 · SLAM</strong></td><td>从传感器读数估计位姿与地图。</td><td><a href="slam/README.md">定位与建图 · SLAM</a></td></tr><tr><td><strong>导航</strong></td><td>从最短路到扫地机器人的全屋覆盖。</td><td><a href="robotics/planning/README.md">导航</a></td></tr><tr><td><strong>机器人操作</strong></td><td>从抓取规划到指间操作与移动取放。</td><td><a href="robotics/applications/README.md">机器人操作</a></td></tr><tr><td><strong>运动控制</strong></td><td>从路径跟踪到最优控制与 MPC。</td><td><a href="robotics/control/README.md">运动控制</a></td></tr><tr><td><strong>机器人学习</strong></td><td>从示范、奖励和世界模型学习动作。</td><td><a href="robotics/autonomy/README.md">机器人学习</a></td></tr></tbody></table>
+我是 Merci。这份笔记从我学 SLAM 时追问的几个问题写起。车轮转了多少圈？相机看到了什么？发现自己回到原点后，整段轨迹该怎么改？
 
-已有定位经验，可以直接看[导航](robotics/planning/README.md)。先比较几种经典搜索算法，再看扫地机如何安排清扫、绕障和断点续扫。
+<a href="slam/README.md" class="button primary">读 SLAM 主线</a> <a href="roadmap.md" class="button secondary">学过 SLAM，接着看什么？</a>
 
-[阅读指南](getting-started.md) · [按目标选读](roadmap.md) · [跨领域练习](robotics/README.md) · [术语与公式](reference/README.md)
+第一次读，可以先做一道[两米停车题](getting-started.md)。回来复习，可以直接查[原课号对照](slam/study-plan.md)或试做[回环与建图自测](slam/mapping/summary.md)。
 
-## 关于这份笔记
+## 有了地图，还能做什么？
 
-这是持续修订的个人学习笔记。直觉解释会明确与公式推导区分；发现错误后会记录修订。使用公式时，请一并阅读其假设和适用条件。
+下面是四组选读材料，按手头的问题挑一组就好。
 
-[关于作者与笔记](about.md) · [更新记录](changelog.md) · [GitHub 源码](https://github.com/hyandnn/my-learning-notes) · [个人网站](https://hyandnn.github.io/)
+<table data-view="cards">
+  <thead>
+    <tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr>
+  </thead>
+  <tbody>
+    <tr><td><i class="fa-route"></i> <strong>导航</strong></td><td>门宽 56 厘米，车宽 40 厘米，车心偏一点还能过吗？</td><td><a href="robotics/planning/README.md">导航</a></td></tr>
+    <tr><td><i class="fa-sliders"></i> <strong>运动控制</strong></td><td>转弯时外侧轮先到转速上限，怎样减速才不跑偏？</td><td><a href="robotics/control/README.md">运动控制</a></td></tr>
+    <tr><td><i class="fa-hand"></i> <strong>机器人操作</strong></td><td>能看清架子上的杯子，夹爪就一定伸得进去吗？</td><td><a href="robotics/applications/README.md">机器人操作</a></td></tr>
+    <tr><td><i class="fa-brain"></i> <strong>机器人学习</strong></td><td>模仿示范越来越像，为什么实际送达率没提高？</td><td><a href="robotics/autonomy/README.md">机器人学习</a></td></tr>
+  </tbody>
+</table>
+
+## 动手与查阅
+
+[找出停车、漏扫和取放中的故障](robotics/README.md) · [复现两米停车实验](robotics/delivery.md) · [查术语与公式](reference/README.md)
+
+[关于笔记](about.md) · [更新记录](changelog.md) · [GitHub](https://github.com/hyandnn/my-learning-notes) · [个人网站](https://hyandnn.github.io/)

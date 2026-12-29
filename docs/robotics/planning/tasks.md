@@ -19,7 +19,7 @@ status: organized
 
 | 当前阶段 | 进入下一阶段的证据 | 条件不满足时 |
 | --- | --- | --- |
-| 去货架 | 当前目标已到达，底盘已停，定位有效 | 通道受阻时[重规划](../planning/trajectory.md) |
+| 去货架 | 当前目标已到达，底盘已停，定位有效 | 通道受阻时[重规划](replanning.md) |
 | 确认盒子 | 实例匹配、观测新鲜且有可行抓取姿态 | 换视角再观察 |
 | 抓取 | 指间有接触，试提时盒子相对手保持稳定 | 若已确认空抓，回到观察 |
 | 搬运与交付 | 到达交付点，支撑接管重量，松手后目标留在交付区 | 支撑不明时暂停交付，报告原因 |
@@ -57,4 +57,4 @@ Colledanchise 与 Ögren 的 [Behavior Trees in Robotics and AI](https://arxiv.o
 
 若换视角的动作很难手写，可继续看[从示范和奖励学习动作](../autonomy/learning.md)。
 
-[返回导航目录](README.md)
+[返回导航目录](README.md) · [看底盘怎样跟踪规划路径](../control/tracking.md)

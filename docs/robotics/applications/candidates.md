@@ -15,7 +15,9 @@ status: organized
 
 ## 从点对到姿态
 
-先把多帧观测变到同一基座系，保留可见表面和未观测区的区别。平行夹爪可从局部表面采样一对接触点。让指尖闭合轴沿两点连线，优先选法向近似相反、连线落入两端摩擦锥的点对。绕闭合轴旋转还能产生不同接近方向。把每个候选扩成预抓取、闭合、提起三个阶段。
+先把多帧观测变到同一基座系，保留可见表面和未观测区的区别。平行夹爪可从局部表面采样一对接触点。让指尖闭合轴沿两点连线，优先选法向近似相反、连线落入两端摩擦锥的点对。摩擦锥表示接触点在不发生滑动时允许的接触力方向范围。沿连线向内夹时，两端都要满足[静摩擦约束](grasp.md)。
+
+绕闭合轴旋转还能产生不同接近方向。把每个候选扩成预抓取、闭合、提起三个阶段。
 
 ## 先淘汰，再排序
 
@@ -40,6 +42,6 @@ status: organized
 
 ## 核对与复习
 
-[MIT · Bin Picking](https://manipulation.mit.edu/clutter.html) · [MIT · Motion Planning](https://manipulation.mit.edu/trajectories.html) · [课程目录](README.md)
+[MIT · Bin Picking](https://manipulation.mit.edu/clutter.html) · [MIT · Motion Planning](https://manipulation.mit.edu/trajectories.html)
 
 [返回机器人操作目录](README.md) · [下一课 · 两指抓取与摩擦](grasp.md)

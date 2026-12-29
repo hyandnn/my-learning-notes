@@ -5,7 +5,7 @@ icon: book-open
 course: Robot Perception & SLAM
 part: Part I Robot Foundations
 week: 1
-chapter: 7
+chapter: "7-8"
 chapter_type: lecture
 status: organized
 tags:

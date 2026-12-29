@@ -5,7 +5,7 @@ icon: book-open
 course: Robot Perception & SLAM
 part: Part II Probabilistic State Estimation
 week: 2
-chapter: 9
+chapter: "9-10"
 chapter_type: lecture
 status: organized
 tags: [slam, information, uncertainty, observation, belief]

@@ -4,7 +4,6 @@ description: 用三次可复现的一维仿真，区分轮程、位置估计和�
 icon: book-open
 course: Robotics
 part: 综合实验
-week: 7
 chapter: Lab1
 chapter_type: lab
 status: organized
@@ -29,7 +28,7 @@ $$
 
 ## 复现与手算
 
-在 Learning 根目录运行以下命令，只用 Python 标准库。没有代码也可以用下表逐步复算。
+在 [my-learning-notes](https://github.com/hyandnn/my-learning-notes) 仓库根目录运行以下命令。[仿真脚本](https://github.com/hyandnn/my-learning-notes/blob/main/experiments/delivery.py)只用 Python 标准库。用手机阅读时，可以直接按下表复算。
 
 ~~~bash
 python3 experiments/delivery.py

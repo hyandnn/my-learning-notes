@@ -40,6 +40,6 @@ status: organized
 
 ## 核对与复习
 
-[ACT 原论文](https://arxiv.org/abs/2304.13705) · [Diffusion Policy](https://arxiv.org/abs/2303.04137) · [离线强化学习中的技能复用](https://arxiv.org/abs/2010.14500) · [课程目录](README.md)
+[ACT 原论文](https://arxiv.org/abs/2304.13705) · [Diffusion Policy](https://arxiv.org/abs/2303.04137) · [离线强化学习中的技能复用](https://arxiv.org/abs/2010.14500)
 
 [返回机器人学习目录](README.md) · [下一课 · 从仿真迁移到真实任务](transfer.md)

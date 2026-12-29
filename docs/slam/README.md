@@ -1,39 +1,38 @@
 ---
-description: 从机器人基础、概率与空间几何，到建图、图优化和完整 SLAM 系统。
-icon: route
+description: 跟着一台绕屋一圈的机器人，从里程计漂移读到回环校正。
+icon: location-crosshairs
 ---
 
-# SLAM 学习路线
+# 定位与建图 · SLAM
 
-SLAM 将定位与建图放进同一个估计问题。为了理解它，这条学习路线先建立机器人系统的共同语言，再逐步引入不确定性、空间几何与完整 SLAM 系统。
+机器人从充电座出发，绕客厅一圈，又看到了充电座。可它画出的地图上，起点和终点隔着半米。**该改最后一次定位，还是要把刚走过的路也一起改掉？**
 
-| 阶段 | 核心问题 | 当前状态 |
-| --- | --- | --- |
-| [Part I · 机器人基础](foundations/README.md) | 机器人怎样根据传感器、模型和历史信息认识世界？ | 完成：7 篇章节与 1 篇总结 |
-| [Part II · 概率状态估计](probabilistic/README.md) | 怎样表示与传播不确定性，并计算预测与校正？ | 完成：11 篇章节与 1 篇总结 |
-| [Part III · 空间状态估计](spatial/README.md) | 怎样描述位置、姿态、坐标变换与空间观测？ | 完成：8 篇章节与 1 篇总结（几何/模型/定位已合并） |
-| [Part IV · 建图与 SLAM](mapping/README.md) | 怎样联合估计轨迹与地图，并组织优化、回环与多传感器系统？ | 完成：8 篇章节与 1 篇总结（前端/后端/回环已合并） |
-| [Part V · 现代机器人智能](intelligence/README.md) | 怎样扩展地图表示、语义动态、神经场景与具身行动闭环？ | 完成：14 篇章节与 1 篇总结 |
+第一次读，从[机器人系统的信息流](foundations/robot-systems.md)开始。复习时，选下面最难解释的一问，先做对应的自测。
 
-这条路线采用“先解释为什么，再推导怎么算”的顺序。章节编号随重构合并调整；以各 Part 目录与 `SUMMARY.md` 为准。整套 SLAM 入门路线到 Part V 收束。
+## 基础主线 · 从观测到地图
 
-第一次阅读，从[机器人系统的信息流](foundations/robot-systems.md)开始；已有相关基础，可以先做[阶段自测](foundations/summary.md)。
+**[Part I · 机器人基础](foundations/README.md)**　[自测](foundations/summary.md)
 
-## 读完 SLAM 第一部分，你应当能回答
+车轮转过的圈数没记错，车身怎么会少走一段？分清传感器读数、运动模型和待估计的状态。
 
-* 感知、定位、建图、规划和控制分别解决什么问题？
-* 为什么观测不等于真实状态，为什么估计需要表达不确定性？
-* 状态、Belief、模型与预测校正之间怎样衔接？
-* 贝叶斯更新和 Kalman Gain 分别在解决什么问题？
+**[Part II · 概率状态估计](probabilistic/README.md)**　[自测](probabilistic/summary.md)
 
-## 把估计结果用起来
+里程计和相机相差半米，该信谁？先看这次观测是否可信，再用不确定性计算校正量。
 
-读完一个主题即可转到[跨领域练习](../robotics/README.md)，不必等五部分全部读完。
+**[Part III · 空间状态估计](spatial/README.md)**　[自测](spatial/summary.md)
 
-| 已经会做 | 接下来试一试 |
-| --- | --- |
-| 用里程计预测车的位置 | 在[两米送物实验](../robotics/delivery.md)中区分轮速正常与车身到达 |
-| 建立占据地图与距离场 | 用[车身轮廓](../robotics/planning/collision.md)检查窄门 |
-| 区分世界模型与策略 | 设计[任务失败恢复](../robotics/planning/tasks.md)与[验收指标](../robotics/autonomy/evaluation.md) |
+相机看到的充电座，在地图上到底在哪里？把坐标变换、数据关联和已知地图定位连起来。
 
-完整进度与选读顺序见[学习路线与进度](../roadmap.md)。
+**[Part IV · 建图与 SLAM](mapping/README.md)**　[自测](mapping/summary.md)
+
+如果地图也有误差，重回起点时该怎样修正整段轨迹？从联合估计读到回环和图优化。
+
+## 选读 · 地图要拿来做什么
+
+[Part V · 现代机器人智能](intelligence/README.md)有四组专题。想接着做导航，可以先读[占据与距离场](intelligence/occupancy-and-distance-field.md)，再用[车身轮廓](../robotics/planning/collision.md)判断窄门能否通过。想研究决策，可以从[世界模型](intelligence/world-model.md)读到[任务恢复](../robotics/planning/tasks.md)和[闭环评价](../robotics/autonomy/evaluation.md)。
+
+## 动手复习
+
+[两米送物实验](../robotics/delivery.md)只需要 Part I 的里程计直觉。先写下你会用什么证据判断车身是否到达，再对照实验里的轮速和停车位置。
+
+[原课号与合并记录](study-plan.md) · [其他学习路线](../roadmap.md) · [跨领域练习](../robotics/README.md)

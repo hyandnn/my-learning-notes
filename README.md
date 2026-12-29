@@ -1,31 +1,39 @@
-# Robotics Learning Notes
+# 机器人学习笔记 · Robotics Notes
 
-## 五个学习方向
+[在线阅读](https://oreo-family.gitbook.io/merci-robotics-notes/) · [按问题选读](docs/roadmap.md) · [查原课号](docs/slam/study-plan.md) · [术语与公式](docs/reference/README.md)
 
-- [定位与建图 · SLAM](docs/slam/README.md)　从传感器读数估计位姿与地图。
-- [导航](docs/robotics/planning/README.md)　从最短路到扫地机器人的全屋覆盖。
-- [机器人操作](docs/robotics/applications/README.md)　从抓取规划到指间操作与移动取放。
-- [运动控制](docs/robotics/control/README.md)　从路径跟踪到最优控制与 MPC。
-- [机器人学习](docs/robotics/autonomy/README.md)　从示范、奖励和世界模型学习动作。
+![双目小车沿轨迹观测地标](docs/.gitbook/assets/field-notes.webp)
 
-[本地首页](docs/README.md) · [学习路线](docs/roadmap.md) · [术语与公式](docs/reference/README.md) · [本地实验](experiments/README.md) · [在线阅读已发布版本](https://roborock-1.gitbook.io/merci-robotics-notes/)
+## 主线从 SLAM 开始
 
-## 仓库结构
+这份笔记记录我怎样从里程计和传感器读数，一步步学到定位、建图与回环校正。初读可以先猜猜[车轮转了两米，车到了吗？](docs/getting-started.md)
 
-| 路径 | 用途 |
+1. [机器人基础](docs/slam/foundations/README.md) → [概率状态估计](docs/slam/probabilistic/README.md)
+2. [空间状态估计](docs/slam/spatial/README.md) → [建图与 SLAM](docs/slam/mapping/README.md)
+3. [Part V 选读](docs/slam/intelligence/README.md)涵盖地图表示、动态场景、神经重建和世界模型，按需进入。
+
+## 四个选读专题
+
+| 想解决的问题 | 去哪里读 |
 | --- | --- |
-| `docs/` | 网站内容的唯一正文来源，首页与导航也在这里维护 |
-| `drafts/` | 新增草稿与待整理内容 |
-| `experiments/` | 与章节对应的实验代码、Notebook 与结果 |
-| `.regulation/` | 公开内容与发布规则 |
-| `templates/` | 新章节模板 |
-| `scripts/` | 文档检查工具 |
+| 小车能否过门，扫地机怎样减少漏扫 | [导航](docs/robotics/planning/README.md) |
+| 路径如何变成两侧车轮的指令 | [运动控制](docs/robotics/control/README.md) |
+| 夹爪怎样接近杯子、抓稳再放下 | [机器人操作](docs/robotics/applications/README.md) |
+| 怎样比较示范学习和强化学习的效果 | [机器人学习](docs/robotics/autonomy/README.md) |
 
-GitBook 映射 `docs/`，目录由 `docs/SUMMARY.md` 控制。仓库独立维护，通过外部链接与私有知识库关联。
+专题是借助 AI 整理的扩展资料。收录情况和个人学习进度分开记录。
 
-## 编辑与维护
+## 实验与查阅
 
-日常流程：草稿 → 整理正文 → 分支 / PR → 文档检查与 GitBook 预览 → 合并 `main`。
+- [跨领域练习](docs/robotics/README.md)把停车、漏扫和交付失败放回整个系统中排查。
+- [两米停车实验](docs/robotics/delivery.md)可配合[本地脚本](experiments/README.md)复算。运行 `python3 experiments/delivery.py` 即可比较三种停车结果。
+- 每日机器人技术简报独立归档到 `briefings/YYYY/MM/YYYY-MM-DD.md`，不进入课程与 GitBook 目录。
+
+## 维护笔记
+
+`docs/` 是 GitBook 的正文来源，[目录](docs/SUMMARY.md)决定阅读顺序。原始材料放在 `drafts/`，已验证的实验与复现命令放在 `experiments/`。个人学习记录见 [SLAM 课程对照](docs/slam/study-plan.md)，网站变更见[更新记录](docs/changelog.md)。
+
+新增章节从[模板](templates/README.md)开始，通过分支与 PR 合并。提交前运行以下检查。
 
 ```bash
 python3 -m unittest discover -s scripts -p 'test_*.py'
@@ -33,6 +41,4 @@ python3 scripts/check_docs.py
 python3 -m unittest discover -s experiments -p 'test_*.py'
 ```
 
-具体步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)、[发布规则](.regulation/Publishing.md)和 [GitBook 接入说明](GITBOOK_SETUP.md)。
-
-原 SLAM Part I–IV 于 2026-12-15 重构，Part V 于 2026-12-16 整理入库。阶段回顾、自测、[状态思维](docs/reference/state-thinking.md)和课程计划保留在原路径。变更见[更新记录](docs/changelog.md)。
+[维护步骤](CONTRIBUTING.md) · [发布规则](.regulation/Publishing.md) · [GitBook 接入说明](GITBOOK_SETUP.md)

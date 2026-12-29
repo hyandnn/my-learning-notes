@@ -71,7 +71,7 @@ $$
 
 </details>
 
-回到[运动控制](README.md)做阶段练习，再看[导航](../planning/README.md)如何给出可跟踪的路线。
+如果路线本身没有给转弯留出余量，可以回到[导航](../planning/README.md)检查规划条件。
 
 ## 参考来源
 

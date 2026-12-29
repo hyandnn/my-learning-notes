@@ -1,7 +1,7 @@
 ---
 title: 运动控制
-description: 从路径跟踪深入到反馈增益、约束优化与模型失配。
-icon: book-open
+description: 从编码器读数一路算到转弯、限速和停车。
+icon: sliders
 course: Robotics
 part: 运动控制
 chapter: 概览
@@ -11,24 +11,28 @@ status: organized
 
 # 运动控制
 
-前两章供快速复习。已有控制基础可从第 3 章开始，用同一台移动底盘比较几何控制、最优反馈和在线约束优化。
+送物车沿[规划路线](../planning/trajectory.md)左转。右轮先碰到转速上限，只给右轮减速，车还会沿原来的弧线走吗？
 
-| 章节 | 阅读主题 | 本章解决的问题 |
-| --- | --- | --- |
-| 1 | [电机、减速器与编码器](actuators.md) | 轮速和力矩够吗？ |
-| 2 | [轮速反馈与离散 PID](feedback.md) | 延迟和饱和怎样影响稳定性？ |
-| 3 | [差速底盘的路径跟踪与限速](tracking.md) | Pure Pursuit 与 Stanley 如何纠偏？ |
-| 4 | [从 LQR 到 LQG](optimal.md) | 怎样权衡跟踪误差和动作代价？ |
-| 5 | [MPC 与非线性预测控制](mpc.md) | 如何把未来的停车约束带到当前？ |
-| 6 | [鲁棒控制与自适应控制](uncertainty.md) | 负载变化后如何检验控制律？ |
+## 两个反馈回路
 
-## 先看两个反馈回路
+[差速运动模型](../../slam/spatial/robot-motion-models.md)用轮速预测位姿。跟踪路径时要反过来，从目标转弯半径推算左右轮速。熟悉电机和 PID 可以直接读第 3 课。
 
-**外环看车身。** 用估计位姿把目标点变到车体坐标系，算出需要的转弯幅度，再分配左右轮的目标转速。
+- [第 1 课 · 电机、减速器与编码器](actuators.md)　从车速算到电机转速，再用编码器计数反查轮速。
+- [第 2 课 · 轮速反馈与离散 PID](feedback.md)　内环用轮速误差调节驱动，看看读数晚一拍为什么会振荡。
+- [第 3 课 · 路径跟踪与限速](tracking.md)　外环用估计位姿修正转弯幅度。手算差速车的 Pure Pursuit，再对照汽车的 Stanley 转向。
 
-**内环看车轮。** 每个轮子用编码器测转速，根据目标与实测的差调节驱动。车轮带动车身移动，新位姿又回到外环。
+<details>
+<summary>前三课共用的底盘参数和坐标约定</summary>
 
-前三章共用同一台假想差速车。轮半径 $$r=0.05\,\mathrm m$$，轮距 $$b=0.30\,\mathrm m$$。车体坐标原点在轮轴中点，向前为 $$x$$ 正向，向左为 $$y$$ 正向，左转角速度为正。轮子的正转方向都取使车前进的方向。例题参数供纸笔计算和仿真使用。
+轮半径 r 为 0.05 m，轮距 b 为 0.30 m。车体坐标原点在轮轴中点，x 轴指向车头，y 轴指向左侧，左转角速度为正。两轮均以使车前进的方向为正转方向。参数只用于纸笔计算和仿真。
+
+</details>
+
+## 什么时候需要换控制方法
+
+- [第 4 课 · 从 LQR 到 LQG](optimal.md)　衡量纠偏和动作的代价，再接入[卡尔曼滤波](../../slam/probabilistic/kalman-filter.md)估计的状态。
+- [第 5 课 · MPC 与非线性预测控制](mpc.md)　距停车线只剩 20 cm，能再巡航一个周期吗？
+- [第 6 课 · 鲁棒控制与自适应控制](uncertainty.md)　换了负载，怎样检查原来的反馈增益还能不能用？
 
 ## 阶段练习
 
@@ -41,6 +45,4 @@ status: organized
 
 </details>
 
-从[里程计与定位漂移](../../slam/foundations/odometry-and-drift.md)可回看测量假设。若读数错时，参照[变换调试](../../slam/spatial/transform-debugging.md)排查。
-
-[跨领域练习](../README.md) · [导航](../planning/README.md)
+如果编码器和相机对不上，回查[里程计的假设](../../slam/foundations/odometry-and-drift.md)和[时间同步](../../slam/spatial/transform-debugging.md)。换成接触任务，见[机器人操作](../applications/README.md)。

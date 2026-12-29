@@ -40,6 +40,6 @@ status: organized
 
 ## 核对与复习
 
-[DreamerV3](https://arxiv.org/abs/2301.04104) · [OpenVLA](https://arxiv.org/abs/2406.09246) · [课程目录](README.md)
+[DreamerV3](https://arxiv.org/abs/2301.04104) · [OpenVLA](https://arxiv.org/abs/2406.09246)
 
 [返回机器人学习目录](README.md) · [下一课 · 仿真、对照与任务验收](evaluation.md)

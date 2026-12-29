@@ -59,6 +59,6 @@ $$
 * Fox、Burgard 与 Thrun，[The Dynamic Window Approach to Collision Avoidance](https://publications.ri.cmu.edu/the-dynamic-window-approach-to-collision-avoidance)，1997，图 3 和式 14 讨论可达、可停速度。本文另加了匀速延迟。
 * [Nav2 Jazzy · Detailed Behavior Tree Walkthrough](https://docs.nav2.org/jazzy/getting_started/nav2_behavior_trees/detailed_behavior_tree_walkthrough/detailed_behavior_tree_walkthrough/) 展示如何协调全局重规划、路径跟踪和失败恢复。
 
-下一步看[动态障碍与增量重规划](replanning.md)。
+想验证第一段是否真的走完，可以先做[两米停车实验](../delivery.md)。
 
 [返回导航目录](README.md) · [下一课 · 动态障碍与增量重规划](replanning.md)

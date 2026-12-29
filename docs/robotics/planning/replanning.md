@@ -38,6 +38,6 @@ status: organized
 
 </details>
 
-核对 [Koenig 与 Likhachev 的 D* Lite](https://publications.ri.cmu.edu/d-lite) 与 [Fox 等的动态窗口法](https://publications.ri.cmu.edu/the-dynamic-window-approach-to-collision-avoidance)。接下来把到达卧室改成[扫完整间卧室](coverage.md)。
+核对 [Koenig 与 Likhachev 的 D* Lite](https://publications.ri.cmu.edu/d-lite) 与 [Fox 等的动态窗口法](https://publications.ri.cmu.edu/the-dynamic-window-approach-to-collision-avoidance)。接下来把目标从到达卧室门口改为扫完整间卧室。
 
 [返回导航目录](README.md) · [下一课 · 全屋覆盖与弓字形清扫](coverage.md)

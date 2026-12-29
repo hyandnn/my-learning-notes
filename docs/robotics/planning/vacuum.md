@@ -40,8 +40,6 @@ status: organized
 
 </details>
 
-复盘时同时看覆盖率、重复格次、空驶距离、换行次数与回充次数。对照[任务恢复](tasks.md)和[导航评价](../autonomy/evaluation.md)，思考为什么单点导航的最短路得分不足以评价整屋清扫。
-
-[返回导航](README.md)
+复盘时同时看覆盖率、重复格次、空驶距离、换行次数与回充次数。对照[导航评价](../autonomy/evaluation.md)中的 SPL，思考为什么单点导航的最短路得分不足以评价整屋清扫。
 
 [返回导航目录](README.md) · [下一课 · 任务切换与失败恢复](tasks.md)

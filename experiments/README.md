@@ -8,7 +8,7 @@
 
 ### 复现
 
-在 Learning 仓库根目录运行。只需 Python 3.7 及以上版本的标准库，已在 Python 3.14.5 验证。无需联网、下载数据或连接硬件。
+在 `my-learning-notes` 仓库根目录运行。只需 Python 3.7 及以上版本的标准库，已在 Python 3.14.5 验证。无需联网、下载数据或连接硬件。
 
 ~~~bash
 python3 experiments/delivery.py

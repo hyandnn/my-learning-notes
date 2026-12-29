@@ -52,6 +52,4 @@ $$
 
 Lynch 与 Park《Modern Robotics》[§12.2.1 摩擦](https://modernrobotics.northwestern.edu/nu-gm-book-resource/12-2-1-friction/)和 [§12.2.3 力闭合](https://modernrobotics.northwestern.edu/nu-gm-book-resource/12-2-3-force-closure/)分别讨论接触力上限和可抵抗的扰动。
 
-现在试着[把盒子轻放到桌面](compliance.md)。
-
 [返回机器人操作目录](README.md) · [下一课 · 柔顺放置与力控制](compliance.md)

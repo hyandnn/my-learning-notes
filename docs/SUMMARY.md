@@ -2,7 +2,9 @@
 
 * [机器人学习笔记](README.md)
 * [阅读指南](getting-started.md)
-* [学习路线与进度](roadmap.md)
+* [学习路线](roadmap.md)
+
+## 学习主线
 
 * [定位与建图 · SLAM](slam/README.md)
   * [Part I · 机器人基础](slam/foundations/README.md)
@@ -14,7 +16,6 @@
     * [从状态到模型](slam/foundations/modeling.md)
     * [预测、校正与融合权重](slam/foundations/prediction-and-correction.md)
     * [Part I 回顾与自测](slam/foundations/summary.md)
-
   * [Part II · 概率状态估计](slam/probabilistic/README.md)
     * [信息与不确定性](slam/probabilistic/information.md)
     * [观测可信度与残差](slam/probabilistic/observation-validation.md)
@@ -48,7 +49,6 @@
     * [视觉／激光惯性状态估计](slam/mapping/visual-lidar-inertial.md)
     * [现代 SLAM 流程与系统设计](slam/mapping/modern-slam-pipeline.md)
     * [Part IV 回顾与自测](slam/mapping/summary.md)
-
   * [Part V · 现代机器人智能](slam/intelligence/README.md)
     * [地图表示与任务导向地图](slam/intelligence/map-representation.md)
     * [概率占据与距离场](slam/intelligence/occupancy-and-distance-field.md)
@@ -67,6 +67,8 @@
     * [Part V 回顾与自测](slam/intelligence/summary.md)
   * [课程计划与学习轨迹](slam/study-plan.md)
 
+## 选读专题
+
 * [导航](robotics/planning/README.md)
   * [构型空间与碰撞检测](robotics/planning/collision.md)
   * [从 A* 搜索到 RRT 采样](robotics/planning/search.md)
@@ -76,13 +78,6 @@
   * [扫地机怎样补扫和回充](robotics/planning/vacuum.md)
   * [任务切换与失败恢复](robotics/planning/tasks.md)
 
-* [机器人操作](robotics/applications/README.md)
-  * [抓取规划与候选筛选](robotics/applications/candidates.md)
-  * [两指抓取与摩擦](robotics/applications/grasp.md)
-  * [柔顺放置与力控制](robotics/applications/compliance.md)
-  * [灵巧操作与指间重抓](robotics/applications/dexterity.md)
-  * [移动操作与底盘选位](robotics/applications/mobile.md)
-
 * [运动控制](robotics/control/README.md)
   * [电机、减速器与编码器](robotics/control/actuators.md)
   * [轮速反馈与离散 PID](robotics/control/feedback.md)
@@ -91,6 +86,13 @@
   * [MPC 与非线性预测控制](robotics/control/mpc.md)
   * [鲁棒控制与自适应控制](robotics/control/uncertainty.md)
 
+* [机器人操作](robotics/applications/README.md)
+  * [抓取规划与候选筛选](robotics/applications/candidates.md)
+  * [两指抓取与摩擦](robotics/applications/grasp.md)
+  * [柔顺放置与力控制](robotics/applications/compliance.md)
+  * [灵巧操作与指间重抓](robotics/applications/dexterity.md)
+  * [移动操作与底盘选位](robotics/applications/mobile.md)
+
 * [机器人学习](robotics/autonomy/README.md)
   * [从示范和奖励学习动作](robotics/autonomy/learning.md)
   * [从 MDP 到 Q-Learning、PPO 与 SAC](robotics/autonomy/rl.md)
@@ -98,6 +100,8 @@
   * [从仿真迁移到真实任务](robotics/autonomy/transfer.md)
   * [世界模型与视觉语言动作策略](robotics/autonomy/embodied.md)
   * [仿真、对照与任务验收](robotics/autonomy/evaluation.md)
+
+## 实验与查阅
 
 * [跨领域练习](robotics/README.md)
   * [送物车走完两米了吗](robotics/delivery.md)
