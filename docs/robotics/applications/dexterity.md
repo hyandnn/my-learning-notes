@@ -38,6 +38,6 @@ status: organized
 
 ## 核对与复习
 
-[OpenAI · Learning Dexterous In-Hand Manipulation](https://arxiv.org/abs/1808.00177) · [Modern Robotics · 摩擦](https://modernrobotics.northwestern.edu/nu-gm-book-resource/12-2-1-friction/) · [课程目录](README.md)
+[OpenAI · Learning Dexterous In-Hand Manipulation](https://arxiv.org/abs/1808.00177) · [Modern Robotics · 摩擦](https://modernrobotics.northwestern.edu/nu-gm-book-resource/12-2-1-friction/)
 
 [返回机器人操作目录](README.md) · [下一课 · 移动操作与底盘选位](mobile.md)

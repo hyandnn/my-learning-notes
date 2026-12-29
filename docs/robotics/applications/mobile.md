@@ -42,6 +42,6 @@ status: organized
 
 ## 核对与复习
 
-[Modern Robotics §13.5](https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-5-mobile-manipulation/) · [课程目录](README.md)
+[Modern Robotics §13.5](https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-5-mobile-manipulation/)
 
-[返回机器人操作目录](README.md)
+[返回机器人操作目录](README.md) · [试着让相机自己选视角](../autonomy/learning.md)

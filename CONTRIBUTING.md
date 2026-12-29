@@ -2,13 +2,20 @@
 
 正文只维护在 `docs/`，GitBook 自动读取 `main`。不要另建一份课程源目录或手工复制到 GitBook。
 
+## 新内容放在哪里
+
+- SLAM 的课堂记录保留原讲次。合并相邻课时，在 `chapter` 写明原讲次范围，并更新[对照表](docs/slam/study-plan.md)。
+- 拓展材料按导航、运动控制、机器人操作、机器人学习归类。先看相关专题是否已有相近内容，再决定补链接、补一节或另写一篇。把新文放在读者第一次需要它的位置，检查前后课的衔接。
+- 草稿、整理成文和实际学过是三件事。`status` 反映文稿状态。AI 整理的内容可进入选读区，个人学习轨迹只记录实际学习。实验写清是手算、仿真还是实测。
+- 每日简报单独保存到 `briefings/YYYY/MM/YYYY-MM-DD.md`，按已有定时设置直接归档。若某项进展适合长期学习，另写专题并引用原始来源。
+
 ## 学完新的一课
 
 1. 先拉取最新版本：`git pull --ff-only`，再创建分支，例如 `git switch -c notes/chapter-31`。
 2. 学习时记录核心问题、自己的解释、推导、例子、疑问和自测答案。未整理的对话或笔记放在 `drafts/`；公开仓库里的草稿也会被别人看到，内部资料留在私有知识库。
 3. 按照 [统一格式说明](templates/README.md)，复制 `templates/chapter.md`，整理成一篇能独立复习的章节。保留有用的问答与推理，删去寒暄和重复内容；不确定的结论标记待核验。
 4. 整理完成后移入对应目录，例如 `docs/slam/spatial/camera-observation.md`。文件名用稳定的英文主题名，章节编号保存在 frontmatter 中；图片放 `docs/assets/` 或 GitBook 的资源目录。
-5. 在 `docs/SUMMARY.md` 添加入口，更新所属模块的 `README.md` 和 `docs/roadmap.md`。SLAM 课程的实际学习轨迹记入 [课程计划](docs/slam/study-plan.md)。其他方向按[首页](docs/README.md)分组，复用 SLAM 章节时直接链接。重大新增或技术修订记入 `docs/changelog.md`。
+5. 在 `docs/SUMMARY.md` 添加入口，更新所属模块的 `README.md`。推荐路线发生变化时同步修改 `docs/roadmap.md`。SLAM 课程的实际学习轨迹记入 [课程计划](docs/slam/study-plan.md)。其他方向按[首页](docs/README.md)分组，复用 SLAM 章节时直接链接。重大新增或技术修订记入 `docs/changelog.md`。
 6. 运行 `python3 scripts/check_docs.py`。提交、推送分支并创建 PR；确认 `Docs check` 通过，再合入 `main`。通常用 squash 保留一条说明主题的提交。
 7. 等待 GitBook 自动更新；刷新新章节，确认目录、公式、图片和问答正确。无需每次手动 Git Sync。检查成功仅说明仓库结构有效，最终仍应看网站实际内容。
 8. 删除已经迁入正文的草稿，避免长期维护两份同样内容。实验代码放 `experiments/`，私有库只提炼概念卡与工程经验，并链接完整课程。

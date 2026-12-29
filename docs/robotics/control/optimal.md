@@ -51,6 +51,6 @@ $$
 
 ## 核对与复习
 
-[MIT · LQR](https://underactuated.mit.edu/lqr.html) · [MIT · Output Feedback](https://underactuated.mit.edu/output_feedback.html) · [课程目录](README.md)
+[MIT · LQR](https://underactuated.mit.edu/lqr.html) · [MIT · Output Feedback](https://underactuated.mit.edu/output_feedback.html)
 
 [返回运动控制目录](README.md) · [下一课 · MPC 与非线性预测控制](mpc.md)

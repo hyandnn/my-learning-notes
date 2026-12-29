@@ -86,7 +86,7 @@ flowchart TD
 
 ## 下一阶段
 
-Part III 将进入 Spatial State Estimation，把概率估计框架应用到 Pose、Coordinate Frame、Rotation、Rigid Transform 与空间传感器模型。
+进入 [Part III · 空间状态估计](../spatial/README.md)，从[坐标系与坐标变换](../spatial/coordinate-frames.md)开始，把概率估计框架应用到位姿、刚体变换与空间传感器模型。
 
 ## 相关笔记
 

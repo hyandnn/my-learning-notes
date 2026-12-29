@@ -66,8 +66,6 @@ $$
 
 </details>
 
-轮速内环有了目标就能开始纠偏。下一章从[路径跟踪](tracking.md)推算两个轮子的目标。
-
 ## 参考来源
 
 - ros2_control Jazzy，[control_toolbox · PID Equation 与 Anti-Windup Strategies](https://control.ros.org/jazzy/doc/control_toolbox/doc/index.html)，离散各项与条件积分。文中的试算次序是教学实现。

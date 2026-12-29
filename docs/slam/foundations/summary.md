@@ -18,7 +18,7 @@ tags:
 
 # Part I 回顾与自测
 
-> 阅读定位：本部分以直觉和问题拆解为主。涉及具体滤波公式时，应同时确认模型、噪声和独立性假设；严格推导将随 Part II 整理补充。
+> 阅读定位：本部分以直觉和问题拆解为主。涉及具体滤波公式时，应同时确认模型、噪声和独立性假设；严格推导见 [Part II 的 Kalman Filter](../probabilistic/kalman-filter.md)。
 
 ## 本周定位
 
@@ -199,17 +199,10 @@ Kalman、Particle Filter、Graph Optimization 都属于 State Estimation，但�
 
 ## 第二阶段课程调整
 
-原计划可能是：
+第一周结束时，原先考虑从贝叶斯、卡尔曼滤波、粒子滤波直接进入 SLAM。课堂讨论后，第二周改为集中学习概率状态估计。实际学习顺序见 [Part II 的课堂记录](../probabilistic/summary.md)。
 
-```text
-Bayes -> Kalman -> Particle -> SLAM
-```
-
-根据 Week 1 的实际推进，课程调整为：
-
-> Probabilistic State Estimation（概率状态估计）
-
-建议顺序：
+<details>
+<summary>保留第一周结束时拟定的第二周计划（旧课号）</summary>
 
 | Chapter | 主题 | 为什么放在这里 |
 | --- | --- | --- |
@@ -220,23 +213,15 @@ Bayes -> Kalman -> Particle -> SLAM
 | Chapter 13 | Bayes Filter | 把 Belief Update 写成递推框架 |
 | Chapter 14 | Kalman Filter | 在高斯和线性假设下得到具体滤波器 |
 
----
+</details>
 
 ## 下一周入口
 
-Week 2 建议从 Chapter 9 开始：
-
-> What is Information?（到底什么才叫信息？）
-
-这会成为理解主动感知、信息增益、回环检测、探索规划和 Embodied AI 的共同起点。
+从[信息与不确定性](../probabilistic/information.md)开始，先问“到底什么才叫信息？”这也是理解主动感知、信息增益、回环检测、探索规划和具身智能的共同起点。
 
 ## 相关笔记
 
 - [Week 1 Chapter 1：机器人到底是什么？](robot-systems.md)
 - [Week 1 Chapter 5.5：为什么机器人能够利用时间？](state-and-time.md)
 - [预测、校正与融合权重](prediction-and-correction.md)
-
-
-## 后续阅读
-
-下一阶段进入[概率状态估计与空间估计](../../roadmap.md)，该页说明当前进度与已有材料。
+- [Part II · 概率状态估计](../probabilistic/README.md)

@@ -5,7 +5,7 @@ icon: book-open
 course: Robot Perception & SLAM
 part: Part II Probabilistic State Estimation
 week: 2
-chapter: 12
+chapter: "13-14"
 chapter_type: lecture
 status: organized
 tags: [slam, belief, gaussian, covariance, probability-distribution]

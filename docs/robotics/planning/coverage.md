@@ -42,6 +42,6 @@ A* 把扫地机带到卧室门口就完成了一次导航。屋里还有十几�
 
 </details>
 
-原理见 [Choset 与 Pignon 的覆盖分解论文](https://publications.ri.cmu.edu/coverage-path-planning-the-boustrophedon-decomposition)。下一章讨论[中断后的补扫](vacuum.md)。
+原理见 [Choset 与 Pignon 的覆盖分解论文](https://publications.ri.cmu.edu/coverage-path-planning-the-boustrophedon-decomposition)。
 
 [返回导航目录](README.md) · [下一课 · 扫地机怎样补扫和回充](vacuum.md)

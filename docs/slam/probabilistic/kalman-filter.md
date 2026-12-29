@@ -5,7 +5,7 @@ icon: book-open
 course: Robot Perception & SLAM
 part: Part II Probabilistic State Estimation
 week: 2
-chapter: 14
+chapter: "16-17"
 chapter_type: derivation
 status: organized
 tags: [slam, kalman-filter, gaussian, kalman-gain, motion-model]

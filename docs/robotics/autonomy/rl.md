@@ -47,6 +47,6 @@ $$
 
 ## 核对与复习
 
-[Spinning Up · PPO](https://spinningup.openai.com/en/latest/algorithms/ppo.html) · [Spinning Up · SAC](https://spinningup.openai.com/en/latest/algorithms/sac.html) · [课程目录](README.md)
+[Spinning Up · PPO](https://spinningup.openai.com/en/latest/algorithms/ppo.html) · [Spinning Up · SAC](https://spinningup.openai.com/en/latest/algorithms/sac.html)
 
 [返回机器人学习目录](README.md) · [下一课 · 离线学习、ACT 与扩散策略](policies.md)

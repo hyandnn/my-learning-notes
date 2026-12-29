@@ -52,6 +52,4 @@ $$
 
 Tedrake 的 [MIT Robotic Manipulation 第 8 章](https://manipulation.mit.edu/force.html)讨论关节刚度、笛卡尔刚度与力控制。可对照 Lynch 与 Park 的 [Modern Robotics §11.5 力控制](https://modernrobotics.northwestern.edu/nu-gm-book-resource/11-5-force-control/)。
 
-接着看[指间重抓](dexterity.md)。
-
 [返回机器人操作目录](README.md) · [下一课 · 灵巧操作与指间重抓](dexterity.md)

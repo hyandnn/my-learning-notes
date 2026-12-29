@@ -59,8 +59,6 @@ $$
 
 </details>
 
-轮速已经可以测量。下一步让[反馈控制器](feedback.md)在负载变化时修正误差。
-
 ## 参考来源
 
 - Lynch、Park，[Modern Robotics §8.9 · Actuation, Gearing, and Friction](https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-9-actuation-gearing-and-friction/)，减速比与功率关系。

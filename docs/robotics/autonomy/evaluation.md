@@ -52,6 +52,4 @@ $$
 - Tobin 等，[Domain Randomization](https://arxiv.org/abs/1703.06907)，讨论模拟图像与真实图像的差异。
 - Agarwal 等，[Deep Reinforcement Learning at the Edge of the Statistical Precipice](https://arxiv.org/abs/2108.13264)，讨论有限次训练带来的不确定性。
 
-[阶段练习](README.md) · [综合实验 · 送物车走完两米了吗](../delivery.md)
-
-[返回机器人学习目录](README.md)
+[返回目录做阶段练习](README.md) · [综合实验 · 送物车走完两米了吗](../delivery.md)

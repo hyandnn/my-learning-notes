@@ -2,9 +2,9 @@
 
 ## 当前结构
 
-已有内容已全部迁入 `docs/`；早期 20 页导入与验收记录保留在下方作为历史记录。新增课程的操作步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+正文位于 `docs/`。每日技术简报只归档在仓库的 `briefings/`，不参与 GitBook 导航。下方保留了早期 20 页的导入与验收记录。新增课程的操作步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-- 在线阅读：https://roborock-1.gitbook.io/merci-robotics-notes/
+- 在线阅读：https://oreo-family.gitbook.io/merci-robotics-notes/
 - GitBook 管理：https://app.gitbook.com/o/sYxx5x49IVH1o6Swx7bu/sites/site_2vD56
 - 已完成：20 个页面的首次内容导入、外观配置和公开发布。
 - 已补充：PR / main 的自动文档检查、内容纠错模板与维护说明。
@@ -13,7 +13,7 @@
 - 已完成：GitBook.com GitHub App 安装，仓库范围仅选择 `hyandnn/my-learning-notes`。
 - 已完成：站点级持续 Git Sync，正式同步 `main` 的 `docs/`，保留现有空间。
 - 已验证：GitHub 合并后的内容自动导入 GitBook，GitBook 变更请求合并后回写 `main`。
-- 待完成：公开页的桌面、手机、搜索与 Mermaid 视觉验收；当前云浏览器无法打开公开域名。
+- 待完成：公开页的桌面、手机、搜索与 Mermaid 视觉验收；早期验收的云浏览器未能打开公开域名。
 
 - 内容仓库：`hyandnn/my-learning-notes`。
 - 发布分支：`main`。
@@ -53,7 +53,7 @@ GitBook 回写会将图片保存到 `docs/.gitbook/assets/`。全部学习正文
 
 ## 外观约定
 
-简洁主题，蓝绿色强调色，正文保持适合长文的宽度；首页使用课程卡片和抽象几何封面。启用章节翻页与系统主题切换，搜索入口保持显眼。
+首页使用手绘双目小车与地图插画，主入口指向 SLAM，四张卡片用于选读。正文保持默认阅读宽度。GitBook 使用 Muted 主题，浅色为暖纸色，深色为炭灰色，链接使用铜橙色。保留系统明暗切换、章节翻页和搜索入口。
 
 基础站点优先使用免费可用的阅读功能。AI 问答、PDF 导出等功能取决于 GitBook 套餐，不作为第一版运行的前提。
 

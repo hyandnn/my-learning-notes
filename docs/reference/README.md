@@ -16,4 +16,4 @@ icon: bookmark
 | 手能否夹起盒子 | [摩擦](../robotics/applications/grasp.md) |
 | 到达终点的证据是否可靠 | [送物车两米实验](../robotics/delivery.md) |
 
-连续阅读从[机器人系统基础](../slam/foundations/README.md)开始，按目标选择 [SLAM](../slam/README.md) 或[机器人](../robotics/README.md)路线。
+连续阅读从 [SLAM 主线](../slam/README.md)开始。想把公式放回实际问题，可以试试[跨领域练习](../robotics/README.md)，也可以[按任务选读](../roadmap.md)。

@@ -44,6 +44,6 @@ $$
 
 ## 核对与复习
 
-[MIT · Robust and Stochastic Control](https://underactuated.mit.edu/robust.html) · [可观测性与信息强度](../../slam/probabilistic/observability.md) · [课程目录](README.md)
+[MIT · Robust and Stochastic Control](https://underactuated.mit.edu/robust.html) · [可观测性与信息强度](../../slam/probabilistic/observability.md)
 
-[返回运动控制目录](README.md)
+[返回运动控制目录](README.md) · [用反馈调节接触力](../applications/compliance.md)
