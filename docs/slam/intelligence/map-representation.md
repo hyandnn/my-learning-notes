@@ -387,7 +387,7 @@ Embodied AI        如何利用这些信息形成感知—行动闭环
 
 ## 延伸阅读
 
-- Sebastian Thrun, Wolfram Burgard, Dieter Fox, *Probabilistic Robotics*, MIT Press, 2005. Chapter 9: Occupancy Grid Mapping. [书籍目录](https://mitpress.ublish.com/book/probabilistic-robotics)。用于复习概率占据建图的基础。
+- Sebastian Thrun, Wolfram Burgard, Dieter Fox, [*Probabilistic Robotics*](https://robots.stanford.edu/probabilistic-robotics/), MIT Press, 2005. Chapter 9: Occupancy Grid Mapping。用于复习概率占据建图的基础。
 - Armin Hornung et al., *OctoMap: An Efficient Probabilistic 3D Mapping Framework Based on Octrees*, Autonomous Robots, 2013. [官方文档](https://octomap.github.io/octomap/doc/) / [实现仓库](https://github.com/OctoMap/octomap)。关注三维空间的概率表达与树结构。
 - Helen Oleynikova et al., *Voxblox: Incremental 3D Euclidean Signed Distance Fields for On-Board MAV Planning*, IROS 2017. [论文摘要](https://arxiv.org/abs/1611.03631) / [官方文档](https://voxblox.readthedocs.io/en/latest/)。关注 TSDF 与 ESDF 的不同用途，为下一章作准备。
 

@@ -1,5 +1,5 @@
 ---
-description: 从机器人系统出发，理解状态估计、空间几何、建图与 SLAM 系统。
+description: 通过 SLAM 理解机器人如何定位和建图，通过送物与抓取学习规划、控制和任务验证。
 icon: house
 layout:
   width: default
@@ -27,24 +27,13 @@ layout:
 
 ![Robotics Notes：感知、状态与几何](.gitbook/assets/robotics-cover.svg)
 
-从传感器读数到可解释的估计，再到机器人对空间与运动的理解。
+## 五个学习方向
 
-这里记录我学习机器人感知与 SLAM 的过程：先说明问题为什么出现，再建立概念、模型和计算方法。正文保留有助于理解的推理、问答和练习，便于连续学习，也便于回头查阅。
+<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>定位与建图 · SLAM</strong></td><td>从传感器读数估计位姿与地图。</td><td><a href="slam/README.md">定位与建图 · SLAM</a></td></tr><tr><td><strong>导航</strong></td><td>从最短路到扫地机器人的全屋覆盖。</td><td><a href="robotics/planning/README.md">导航</a></td></tr><tr><td><strong>机器人操作</strong></td><td>从抓取规划到指间操作与移动取放。</td><td><a href="robotics/applications/README.md">机器人操作</a></td></tr><tr><td><strong>运动控制</strong></td><td>从路径跟踪到最优控制与 MPC。</td><td><a href="robotics/control/README.md">运动控制</a></td></tr><tr><td><strong>机器人学习</strong></td><td>从示范、奖励和世界模型学习动作。</td><td><a href="robotics/autonomy/README.md">机器人学习</a></td></tr></tbody></table>
 
-## 从这里开始
+已有定位经验，可以直接看[导航](robotics/planning/README.md)。先比较几种经典搜索算法，再看扫地机如何安排清扫、绕障和断点续扫。
 
-<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>阅读指南</strong></td><td>了解前置知识、阅读顺序和笔记的使用方式。</td><td><a href="getting-started.md">getting-started.md</a></td></tr><tr><td><strong>SLAM · 机器人基础</strong></td><td>从系统信息流走到状态、Belief 与预测校正循环。</td><td><a href="slam/foundations/">foundations</a></td></tr><tr><td><strong>术语与公式</strong></td><td>对照中英文概念，复算一个完整的贝叶斯更新例子。</td><td><a href="reference/">reference</a></td></tr></tbody></table>
-
-## 当前可以读什么
-
-**Part I–V 已全部整理进站**：Part I 7 章、Part II 11 章、Part III 8 章、Part IV 8 章、Part V 14 章（各含阶段总结）。SLAM 入门路线到 [Part V · 现代机器人智能](slam/intelligence/README.md) 收束；进度见[学习路线](roadmap.md)。
-
-## 读完第一部分，你应当能回答
-
-* 感知、定位、建图、规划和控制分别解决什么问题？
-* 为什么观测不等于真实状态，为什么估计需要表达不确定性？
-* 状态、Belief、模型与预测校正之间怎样衔接？
-* 贝叶斯更新和 Kalman Gain 分别在解决什么问题？
+[阅读指南](getting-started.md) · [按目标选读](roadmap.md) · [跨领域练习](robotics/README.md) · [术语与公式](reference/README.md)
 
 ## 关于这份笔记
 

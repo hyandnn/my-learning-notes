@@ -1,11 +1,13 @@
 ---
-description: 机器人感知与状态估计中常用概念的中英文对照和阅读入口。
+description: 机器人感知、状态估计、运动、控制与决策中常用概念的中英文对照。
 icon: spell-check
 ---
 
 # 术语表
 
 这里提供查阅入口。完整解释与推理保留在对应章节中。
+
+## 感知与状态估计
 
 | 术语 | 中文与含义 | 阅读入口 |
 | --- | --- | --- |
@@ -35,6 +37,19 @@ icon: spell-check
 | Pose Graph | 位姿图：以位姿为节点、以位姿约束为主要边的图 | [Pose Graph 与回环校正](../slam/mapping/loop-closure.md) |
 | Loop Closure | 回环：验证历史重访并加入跨时间几何约束 | [相关章节](../slam/mapping/loop-closure.md) |
 | IMU Preintegration | IMU 预积分：把关键状态之间高频惯性观测压成相对运动约束 | [相关章节](../slam/mapping/visual-lidar-inertial.md) |
+
+## 运动、控制与决策
+
+| 术语 | 中文与含义 | 阅读入口 |
+| --- | --- | --- |
+| Jacobian | 雅可比矩阵描述局部变化率，可关联关节速度与末端速度 | [线性化](../slam/probabilistic/jacobian.md) |
+| PID | 比例、积分、微分控制分别利用当前误差、误差积累和变化率 | [轮速反馈](../robotics/control/feedback.md) |
+| Path / Trajectory | 路径描述经过哪里，轨迹还指定时间 | [速度规划](../robotics/planning/trajectory.md) |
+| Clearance | 净空衡量机器人外缘距障碍还有多远 | [碰撞检测](../robotics/planning/collision.md) |
+| Force closure | 力闭合描述理想接触能抵抗任意外力与力矩的能力 | [两指抓取](../robotics/applications/grasp.md) |
+| MPC | 模型预测控制在有限时域内求解约束优化，每次只执行首步 | [预测控制](../robotics/control/mpc.md) |
+| Policy | 策略根据可用信息选择动作 | [从示范和奖励学习](../robotics/autonomy/learning.md) |
+| SPL | 用路径效率加权的成功率 | [任务验收](../robotics/autonomy/evaluation.md) |
 
 ## 两组容易混淆的关系
 

@@ -91,3 +91,4 @@ World Model 在动作条件下预测未来（[Chapter 58](world-model.md)）；�
 - 统一框架正文：[Chapter 62](unified-framework.md)
 - 课程计划：[课程计划与学习轨迹](../study-plan.md)
 - 总目录：[SLAM 学习路线](../README.md)
+- 继续练习第 10 题：[两米送物实验](../../robotics/delivery.md)逐步区分测量、模型和执行误差。

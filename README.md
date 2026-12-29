@@ -1,19 +1,14 @@
 # Robotics Learning Notes
 
-机器人感知与 SLAM 的个人学习笔记。先理解问题，再建立模型、推导和实验。
+## 五个学习方向
 
-## 阅读入口
+- [定位与建图 · SLAM](docs/slam/README.md)　从传感器读数估计位姿与地图。
+- [导航](docs/robotics/planning/README.md)　从最短路到扫地机器人的全屋覆盖。
+- [机器人操作](docs/robotics/applications/README.md)　从抓取规划到指间操作与移动取放。
+- [运动控制](docs/robotics/control/README.md)　从路径跟踪到最优控制与 MPC。
+- [机器人学习](docs/robotics/autonomy/README.md)　从示范、奖励和世界模型学习动作。
 
-[在线阅读 · Robotics Notes](https://roborock-1.gitbook.io/merci-robotics-notes/)
-
-- [网站首页源文件](docs/README.md)
-- [Part I · 机器人基础](docs/slam/foundations/README.md)
-- [Part II · 概率状态估计](docs/slam/probabilistic/README.md)
-- [Part III · 空间状态估计](docs/slam/spatial/README.md)
-- [Part IV · 建图与 SLAM](docs/slam/mapping/README.md)
-- [Part V · 现代机器人智能](docs/slam/intelligence/README.md)
-- [术语表](docs/reference/glossary.md)与[贝叶斯更新例题](docs/reference/bayes-worked-example.md)
-- [学习路线与进度](docs/roadmap.md)
+[本地首页](docs/README.md) · [学习路线](docs/roadmap.md) · [术语与公式](docs/reference/README.md) · [本地实验](experiments/README.md) · [在线阅读已发布版本](https://roborock-1.gitbook.io/merci-robotics-notes/)
 
 ## 仓库结构
 
@@ -33,9 +28,11 @@ GitBook 映射 `docs/`，目录由 `docs/SUMMARY.md` 控制。仓库独立维护
 日常流程：草稿 → 整理正文 → 分支 / PR → 文档检查与 GitBook 预览 → 合并 `main`。
 
 ```bash
+python3 -m unittest discover -s scripts -p 'test_*.py'
 python3 scripts/check_docs.py
+python3 -m unittest discover -s experiments -p 'test_*.py'
 ```
 
 具体步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)、[发布规则](.regulation/Publishing.md)和 [GitBook 接入说明](GITBOOK_SETUP.md)。
 
-已有学习内容在 `docs/`：Part I–V（Part I–IV 于 2026-12-15 重构；Part V 于 2026-12-16 整理入库）、阶段回顾与自测、状态思维和课程计划。SLAM 入门路线已收束。
+原 SLAM Part I–IV 于 2026-12-15 重构，Part V 于 2026-12-16 整理入库。阶段回顾、自测、[状态思维](docs/reference/state-thinking.md)和课程计划保留在原路径。变更见[更新记录](docs/changelog.md)。

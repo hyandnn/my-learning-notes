@@ -7,13 +7,17 @@ icon: compass
 
 这里是 Merci 的机器人自学记录。公开它，是为了督促自己持续学习，也方便有相同问题的人查阅。内容会随学习进度扩展，长期围绕机器人工程的完整技术栈展开。
 
-目前已完成 Part I–V：机器人基础、概率状态估计、空间几何、建图与 SLAM，以及现代机器人智能。你可以沿着现有学习顺序阅读，也可以直接查找正在遇到的问题。网站定位与长期目标见[关于这份笔记](about.md)。
+从[首页](README.md)选择五个独立方向。已有机器人系统基础，可以跳过入门部分，直接看[经典搜索与清扫导航](robotics/planning/README.md)。
 
 ## 选择你的入口
 
 | 你现在的情况 | 建议入口 |
 | --- | --- |
 | 对机器人各模块的关系还不熟悉 | [机器人系统的信息流](slam/foundations/robot-systems.md) |
+| 想看懂机械臂或夹爪 | [抓取与摩擦](robotics/applications/grasp.md) |
+| 想让小车走起来 | [运动控制](robotics/control/README.md) → [导航](robotics/planning/README.md) |
+| 已有 SLAM 基础，想把定位结果用起来 | [全屋覆盖](robotics/planning/coverage.md) → [两米实验](robotics/delivery.md) |
+| 想学任务决策、模仿学习或强化学习 | [机器人学习](robotics/autonomy/README.md) |
 | 已做感知或图像处理，想理解定位与估计 | [观测、真实世界与 Belief](slam/foundations/observation-and-belief.md) |
 | 对概率术语不熟悉 | [贝叶斯更新的直觉](slam/foundations/bayesian-thinking.md)，再读[例题](reference/bayes-worked-example.md) |
 | 想回顾机器人基础与估计主线 | [Part I 回顾与自测](slam/foundations/summary.md) |
@@ -26,7 +30,9 @@ icon: compass
 
 ## 需要哪些基础
 
-Part I 主要建立直觉，理解坐标、速度、传感器和基础概率即可开始。贝叶斯例题会逐步定义符号，计算只需要乘除法。
+导航的图搜索只用加法与比较，轨迹部分用到速度积分。机器人操作默认熟悉静力学。运动控制可按需复习。
+
+**SLAM**　Part I 主要建立直觉，理解坐标、速度、传感器和基础概率即可开始。贝叶斯例题会逐步定义符号，计算只需要乘除法。
 
 Part II 的概率滤波、Part III 的空间几何与 Part IV 的优化会用到向量、矩阵、协方差、条件概率和导数。Part V 更多依赖表示选择与系统设计直觉，数学强度因章而异。需要时再补对应前置知识，并在[学习路线](roadmap.md)中查看进度。
 
@@ -49,7 +55,6 @@ Part II 的概率滤波、Part III 的空间几何与 Part IV 的优化会用到
 - **State**（状态）是模型中描述系统的变量；**Belief** 是我们对这些变量的概率描述。
 - **Observation**（观测）是证据，其可信程度取决于传感器与观测模型。
 - 直觉类章节里的“相信”“世界模型”等说法是教学表达，使用时应还原到具体数学对象。
-- Week 与 Chapter 保留原学习记录中的编号；网站按主题组织，不要求按自然周完成。
-- 笔记反映学习过程中的理解；整理发布和格式检查不等于所有结论都已全面核验。需要用于实践时，结合原始资料与实验验证。
+- SLAM 保留原始课时编号。其余方向的编号只表示各自内部的推荐顺序。
 
-从[Part I 概览](slam/foundations/README.md)开始阅读。
+[按目标选读](roadmap.md)

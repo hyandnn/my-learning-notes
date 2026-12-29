@@ -5,6 +5,12 @@ icon: clock-rotate-left
 
 # 更新记录
 
+## 2026-12-27
+
+- 首页改为 SLAM、导航、机器人操作、运动控制、机器人学习五个并列方向。新增抓取选位、最优与预测控制、强化学习、生成式策略和迁移评价课程。导航从经典搜索扩展到动态重规划、全屋覆盖、补扫和回充。
+- 新增[两米送物实验](robotics/delivery.md)，用三组一维仿真比较轮程、位置估计与实际停车误差。
+- 整理首页、目录、阅读指南、按目标选读的路线和术语索引。保留 SLAM 原路径、课程编号和原始草稿，补充双向链接。将《Probabilistic Robotics》失去响应的书目入口改为作者所在高校的教材页。
+
 ## 2026-12-16
 
 - 整理并入库 Part V · 现代机器人智能（Chapter 49–62）：地图表示、占据与距离场、稠密重建、Semantic / Dynamic / Learning-Based SLAM、NeRF、3DGS、Neural SLAM、World Model、Spatial World Model、Embodied AI、学习式机器人智能与统一框架。

@@ -43,4 +43,4 @@ icon: book-open
 
 先用 Representation / Estimation / Query 看地图，再用 State / Observation / Model / Update 看语义、动态与神经表示，最后把预测和行动接回闭环。公式连同假设一起读；论文以代表性工作为主，不追求穷举最新结果。
 
-整套 SLAM 入门路线到此收束。后续若继续深入，可分别选择几何 SLAM 工程、空间感知、或具身智能 / 机器人学习等独立方向。
+整套 SLAM 入门路线到此收束。继续深入可选[动态重规划](../../robotics/planning/replanning.md)、[用地图规划运动](../../robotics/planning/README.md)或[机器人学习](../../robotics/autonomy/README.md)。
