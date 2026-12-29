@@ -18,4 +18,4 @@ icon: bookmark
 
 连续阅读从 [SLAM 主线](../slam/README.md)开始。想把公式放回实际问题，可以试试[跨领域练习](../robotics/README.md)，也可以[按任务选读](../roadmap.md)。
 
-**从故事切入**　[B01 · 杯子在左边，是谁的左边？](../journey/start/frames/frames.md) · [H04 · 两次位置读数，为什么隔得越近速度越难算？](../journey/location/filters/observability.md)
+**从故事切入**　[B01 · 杯子在左边，是谁的左边？](../journey/start/frames/frames.md) · [H04 · 两次位置读数，为什么隔得越近速度越难算？](../journey/location/filters/observability.md) · [数学工具](../journey/maths.md)

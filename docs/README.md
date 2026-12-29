@@ -29,7 +29,7 @@ layout:
 
 ## 一杯水的旅程
 
-车到了，机械臂却够不着杯子。让车再往前挪一点，手反而够得更吃力了。接下来，你会让车往哪边开？
+车到了，机械臂却够不着杯子。让车再往前挪一点，手反而够得更吃力了。接下来，[你会让车往哪边开？](journey/motion/kinematics/reach.md)
 
 <a href="journey/README.md" class="button primary">八卷导览</a> <a href="journey/short.md" class="button secondary">随手读一篇</a>
 
@@ -41,6 +41,7 @@ layout:
     <tr><td><strong>相信一次观测的理由</strong></td><td>看见冰箱，就一定在厨房吗？</td><td><a href="journey/location/probability/fridge.md">相信一次观测的理由</a></td></tr>
     <tr><td><strong>关节和末端</strong></td><td>杯子推近了，机械臂怎么反而够不着了？</td><td><a href="journey/motion/kinematics/reach.md">关节和末端</a></td></tr>
     <tr><td><strong>从示范和试错学动作</strong></td><td>左绕右绕都行，怎么学出一个直行？</td><td><a href="journey/learning/policy/imitation.md">从示范和试错学动作</a></td></tr>
+    <tr><td><strong>仿真、验证与整机复盘</strong></td><td>小球怎么穿过了桌面？</td><td><a href="journey/field/validation/contact.md">仿真、验证与整机复盘</a></td></tr>
   </tbody>
 </table>
 

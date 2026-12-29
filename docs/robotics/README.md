@@ -50,3 +50,5 @@ icon: flask
 [具身智能](../slam/intelligence/embodied-ai.md)把动作后的新观测作为决策依据。把这一点写进[任务切换条件](planning/tasks.md)，再用[独立的验收指标](autonomy/evaluation.md)核对最终结果。
 
 </details>
+
+**从故事切入**　[X03 · 录像上成功了，装回车上为什么反而失败？](../journey/field/validation/closed-loop.md) · [X06 · 跑了两米，究竟是谁到了终点？](../journey/field/validation/stop.md)

@@ -63,3 +63,7 @@ python3 -m unittest discover -s experiments -p 'test_*.py'
 [Modern Robotics §13.4 · Odometry](https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-4-odometry/)说明车轮运动与车身估计的关系。打滑比例与验收阈值为本地教学设定。
 
 [回到跨领域练习](README.md) · [继续学习 SLAM](../slam/README.md)
+
+---
+
+**换个故事再读**　[X06 · 跑了两米，究竟是谁到了终点？](../journey/field/validation/stop.md)

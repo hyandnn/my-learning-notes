@@ -3,7 +3,7 @@ description: "有十分钟，就挑一个最好奇的问题。"
 icon: bookmark
 ---
 
-# 随手读 · 21 个故事
+# 随手读 · 24 个故事
 
 给每一部分留一篇不需要前情的故事。一路跟读，可以用正文下方的“随手读下一站”跳过中间的推导。两条路线碰在一起时，直接点“接着读”。
 
@@ -62,5 +62,13 @@ icon: bookmark
 - [S03 · 训练曲线降得很漂亮，换个房间怎么就坏了？](learning/training/split.md)
 - [T01 · 左绕右绕都行，怎么学出一个直行？](learning/policy/imitation.md)
 - [U03 · 知道把手在哪，就知道门该怎么开吗？](learning/embodied/affordance.md)
+
+## [卷八 · 换一副身体，回到真实世界](field/README.md)
+
+给车换上四条腿，再把水送一次。以前可以放心写进程序的假设，有几条经得起这个折腾？
+
+- [V04 · 无人机想往前飞，为什么得先低头？](field/bodies/flight.md)
+- [W01 · 相机每秒三十帧，为什么车看到的是半秒前？](field/software/latency.md)
+- [X06 · 跑了两米，究竟是谁到了终点？](field/validation/stop.md)
 
 [回到八卷导览](README.md)

@@ -53,3 +53,7 @@ $$
 - Agarwal 等，[Deep Reinforcement Learning at the Edge of the Statistical Precipice](https://arxiv.org/abs/2108.13264)，讨论有限次训练带来的不确定性。
 
 [返回目录做阶段练习](README.md) · [综合实验 · 送物车走完两米了吗](../delivery.md)
+
+---
+
+**换个故事再读**　[X03 · 录像上成功了，装回车上为什么反而失败？](../../journey/field/validation/closed-loop.md) · [X05 · 多成功两次，值得换一套算法吗？](../../journey/field/validation/test.md)

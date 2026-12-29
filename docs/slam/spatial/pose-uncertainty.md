@@ -122,7 +122,7 @@ $$
 P_{AC}\approx\operatorname{Ad}_{B^{-1}}P_{AB}\operatorname{Ad}_{B^{-1}}^\top+P_{BC}.
 $$
 
-若 $$\operatorname{Cov}(a,b)=C\neq0$$，再加 $$\operatorname{Ad}_{B^{-1}}C+C^\top\operatorname{Ad}_{B^{-1}}^\top$$。前一段位姿会把后一段误差转到统一坐标，朝向误差还会耦合进后续平移。
+若 $$\operatorname{Cov}(a,b)=C\neq0$$，再加 $$\operatorname{Ad}_{B^{-1}}C+C^\top\operatorname{Ad}_{B^{-1}}^\top$$。前一段的右扰动经后一段逆变换的伴随换到统一坐标，朝向误差还会耦合进后续平移。
 
 求逆：
 
@@ -150,7 +150,38 @@ $$
 
 上。更新后注入 $$q\leftarrow q\otimes\operatorname{Exp}(\delta\phi)$$、$$p\leftarrow p+\delta p$$，再把误差状态重置到零附近。完整旋转流形不是欧氏空间；小角 $$\delta\phi$$ 所在的切空间才适合 $$\mathcal N(0,P_\phi)$$。注入之后线性化点变了，协方差应按重置雅可比 $$P\leftarrow G_{\mathrm{reset}}PG_{\mathrm{reset}}^\top$$ 重写。小误差下 $$G_{\mathrm{reset}}$$ 接近单位阵，高精度实现不能默认省略。
 
-> 待核验：课堂笔记没有给出具体的 $$G_{\mathrm{reset}}$$ 矩阵。它依赖左/右误差定义，这里不补写。
+**补推导 · 注入以后，剩下的一点角度误差往哪边转？**
+
+沿用上面的状态顺序。位置、速度和零偏在各自固定的坐标里做加法，姿态用右乘误差。设待注入的旋转向量为 $$a=\widehat{\delta\phi}$$，实际误差为 $$a+e$$。下面用旋转矩阵，记 $$E(u)=\exp(u^\wedge)$$。注入前后，真实姿态应当相同。
+
+$$
+\bar R E(a+e)=\bar R E(a)E(\delta\phi^+).
+$$
+
+等式两边同时左乘 $$E(-a)\bar R^\top$$，得到
+
+$$
+\begin{aligned}
+E(\delta\phi^+)&=E(-a)E(a+e),\\
+\delta\phi^+&=J_r(a)e+O(\|e\|^2).
+\end{aligned}
+$$
+
+因此，在 $$e=0$$ 处求导，若零偏块有 $$m$$ 维，
+
+$$
+\begin{aligned}
+G_{\rm reset}&=\operatorname{diag}(I_3,I_3,J_r(a),I_m),\\
+J_r(a)&=I_3-\tfrac12 a^\wedge+O(\|a\|^2).
+\end{aligned}
+$$
+
+第一行给出重置雅可比，第二行才对注入角做小角近似。例如绕 $$z$$ 轴注入 0.1 弧度，沿 $$x$$ 的微小剩余误差会多出约为原量 −0.05 倍的 $$y$$ 分量。重置时要变换整份后验协方差，包括姿态与其他量的交叉块。
+
+若误差和注入都改为左乘，旋转块换成 $$J_l(a)=J_r(-a)$$。若平移和旋转一起用完整的 $$SE(3)$$ 指数注入，就得对六维重置映射求导，不能直接沿用上面的分块。
+
+参阅 [Solà 的误差状态滤波笔记 §6.3、§7.3.3](https://arxiv.org/pdf/1711.02508) 与 [Solà 等的李群微分公式（68）、（72）](https://arxiv.org/pdf/1812.01537)。
+
 
 接口至少要写明 $$T_{WB}$$ 还是 $$T_{BW}$$、扰动侧、$$[\delta\rho,\delta\phi]$$ 还是相反、单位、参考原点，以及这份 $$P$$ 是注入前还是重置后。
 
@@ -212,7 +243,7 @@ $$
 
 - 上一章：[坐标系约定与变换调试](transform-debugging.md)
 - 下一章：[运动模型与传感器观测模型](robot-motion-models.md)
-- 来源：压缩原位姿不确定性笔记。右扰动组合与求逆沿用课堂的一阶 BCH；重置雅可比未给出具体矩阵，保持待核验。
+- 来源：压缩原位姿不确定性笔记。右扰动组合与求逆沿用课堂的一阶 BCH；重置雅可比按文中误差定义另行推导，来源见相应段落。
 
 ---
 

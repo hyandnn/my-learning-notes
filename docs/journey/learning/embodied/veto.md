@@ -45,6 +45,8 @@ layout:
 
 ---
 
+**接着读**　[V01 · 四条腿抬起一条，身体为什么要先挪一下？](../../field/bodies/balance.md)
+
 **补一补前情**　[U04 · 听懂了“拿红杯子”，下一步是谁的关节在动？](vla.md) · [R03 · 选了最稳的抓法，手怎么伸不进去？](../../action/grasp/candidates.md)
 
 **对应笔记**　[学习 5 · 世界模型与视觉语言动作策略](../../../robotics/autonomy/embodied.md)
