@@ -132,3 +132,7 @@ Covariance 很小但结果错误，可能由什么造成？
 
 - [观测、Belief 与位置分布](../foundations/observation-and-belief.md)
 - [观测可信度与残差](observation-validation.md)
+
+---
+
+**换个故事再读**　[G02 · 知道得更多，为什么反而更拿不准？](../../journey/location/probability/entropy.md)

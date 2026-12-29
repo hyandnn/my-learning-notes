@@ -112,3 +112,7 @@ Sigma Points 是为了匹配 Gaussian 矩而确定性选择的少量点，传播
 ## 下一章
 
 [非 Gaussian 滤波与方法选择](non-gaussian-filters.md)
+
+---
+
+**换个故事再读**　[H08 · 把几个代表点送过弯道，会更准吗？](../../journey/location/filters/ukf.md)

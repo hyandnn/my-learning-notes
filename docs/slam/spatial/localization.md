@@ -163,3 +163,7 @@ RANSAC 不要求事先知道哪些匹配是对的：反复抽取少量对应，�
 - 上一章：[运动模型与传感器观测模型](robot-motion-models.md)
 - 下一章：[扫描匹配与 ICP](scan-matching-icp.md)
 - 来源：合并原「已知地图中的定位」与「数据关联」。粒子收敛和随机注入的说法按课堂修订保留条件；不把未推导的多假设算法补成公式。
+
+---
+
+**换个故事再读**　[I01 · 隔壁那扇门和眼前这扇，到底是哪一扇？](../../journey/location/localization/doors.md) · [I05 · 电梯门一开，车被抱到了另一层怎么办？](../../journey/location/localization/lost.md)

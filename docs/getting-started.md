@@ -48,3 +48,5 @@ Part II 用到向量、协方差和导数。Part III 需要矩阵乘法和坐标
 </details>
 
 已经熟悉 SLAM，可以[按问题选一条路线](roadmap.md)。想对照早期课堂编号，见[课程计划与学习轨迹](slam/study-plan.md)。
+
+继续跟车出发，读 [A02 · 轮子走了两米，车怎么还差二十厘米？](journey/start/system/drift.md)，或到[随手读](journey/short.md)换个故事。

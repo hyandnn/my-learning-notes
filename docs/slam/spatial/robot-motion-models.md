@@ -237,3 +237,7 @@ $$Y$$ 的积分把 $$\cos$$ 的原函数换成 $$-\sin$$，整理后就是正文
 - 下一章：[已知地图定位与数据关联](localization.md)
 - 反向计算：[从前视点求左右轮速](../../robotics/control/tracking.md)。再用[停车实验](../../robotics/delivery.md)检查纯滚动假设失效时的偏差。
 - 来源：合并原「机器人运动模型」与「传感器观测模型」。噪声符号拆成 $$Q_u,Q_w$$；未讲解的底盘类型不补公式。
+
+---
+
+**换个故事再读**　[C01 · 车一拐弯，左右轮为什么要吵架？](../../journey/start/sensors/wheels.md) · [I02 · 轮子、陀螺和墙距，谁负责往前推？](../../journey/location/localization/models.md)

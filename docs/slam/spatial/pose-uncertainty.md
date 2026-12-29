@@ -213,3 +213,7 @@ $$
 - 上一章：[坐标系约定与变换调试](transform-debugging.md)
 - 下一章：[运动模型与传感器观测模型](robot-motion-models.md)
 - 来源：压缩原位姿不确定性笔记。右扰动组合与求逆沿用课堂的一阶 BCH；重置雅可比未给出具体矩阵，保持待核验。
+
+---
+
+**换个故事再读**　[I04 · 车头只歪了一点，远处路标怎么偏那么远？](../../journey/location/localization/pose.md)

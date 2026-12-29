@@ -19,7 +19,7 @@ tags:
 
 # 机器人系统的信息流
 
-> 阅读定位：本部分以直觉和问题拆解为主。涉及具体滤波公式时，应同时确认模型、噪声和独立性假设；严格推导将随 Part II 整理补充。
+> 想把这里的直觉算一遍，可以接着读[贝叶斯滤波](../probabilistic/bayes-filter.md)与[卡尔曼增益](../probabilistic/kalman-filter.md)。
 
 ## 本章目标
 
@@ -390,3 +390,7 @@ Localization 回答“我在哪里”，例如估计机器人当前的 `(x, y, t
 - [SLAM 自学](../README.md)
 - 延伸练习：沿[跨领域练习](../../robotics/README.md)追踪一次从获取信息到送达盒子的闭环。
 - 可后续沉淀概念：Coordinate Frame、Occupancy Grid、Perception、Localization、Mapping
+
+---
+
+**换个故事再读**　[A01 · 送杯水这件小事，车上谁在忙？](../../journey/start/system/instruction.md)

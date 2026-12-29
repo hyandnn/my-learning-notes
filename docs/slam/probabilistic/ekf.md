@@ -108,3 +108,7 @@ $$179^\circ$$ 与 $$-179^\circ$$ 实际只差 $$2^\circ$$。直接相减会得�
 ## 下一章
 
 [Unscented Kalman Filter](ukf.md)
+
+---
+
+**换个故事再读**　[H07 · 把弯路当直路，能走多远？](../../journey/location/filters/ekf.md)

@@ -148,3 +148,7 @@ Mean 可能位于两峰之间且概率很低。应保留多假设，或按明确
 - [从 Data 到 Constraint](constraints.md)
 - [Bayes Filter](bayes-filter.md)
 - [Kalman Filter](kalman-filter.md)
+
+---
+
+**换个故事再读**　[G03 · 只报一个平均位置，会把车报到墙里吗？](../../journey/location/probability/average.md) · [G04 · 定位时画的椭圆，为什么是斜的？](../../journey/location/probability/covariance.md)
