@@ -3,9 +3,6 @@
 * [机器人学习笔记](README.md)
 * [阅读指南](getting-started.md)
 * [学习路线](roadmap.md)
-* [机器人技术简报](briefings/README.md)
-  * [2026 年 12 月](briefings/2026-12/README.md)
-    * [12 月 30 日 · 多机建图时，两层楼怎么叠在了一起？](briefings/2026-12/2026-12-30.md)
 
 ## 一杯水的旅程
 

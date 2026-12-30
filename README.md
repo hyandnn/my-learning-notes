@@ -42,7 +42,6 @@
 
 - [跨领域练习](docs/robotics/README.md)把停车、漏扫和交付失败放回整个系统中排查。
 - [两米停车实验](docs/robotics/delivery.md)可配合[本地脚本](experiments/README.md)复算。运行 `python3 experiments/delivery.py` 即可比较三种停车结果。
-- [机器人技术简报](docs/briefings/README.md)可以按月回看。GitBook 提供站内阅读，GitHub 保留[逐日原稿](briefings/)。
 
 ## 维护笔记
 
