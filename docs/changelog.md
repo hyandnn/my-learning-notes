@@ -7,6 +7,7 @@ icon: clock-rotate-left
 
 ## 2026-12-30
 
+- [机器人技术简报](briefings/README.md)上线。首页可直达最新一期，也能按月回看并跳转到相关章节。
 - 新增[一杯水的旅程](journey/README.md)，八卷合计 162 个故事，附 24 篇随手读和数学工具。保留原讲次和文件路径，故事与对应的旧笔记双向链接。
 - 修订完美编码器的假设、厨房例题的先验和后验、两点差分的误差范围。按共轭定义将[二维伴随](slam/spatial/se2.md)的右上角改为负号，补算[四元数角速度](slam/spatial/se3.md)的左右乘关系。给九个故事补上几何与数值示意图，新增[机械臂两把尺子实验](journey/motion/kinematics/reach.md)。按文中约定补算[位姿误差重置](slam/spatial/pose-uncertainty.md)、[可观测性约束示例](slam/mapping/gauge-freedom.md)及[回环测量的残差协方差](slam/mapping/loop-closure.md)。更正[地图基准](slam/mapping/gauge-freedom.md)中相对边连通后的自由度、正规矩阵零空间及单目视差条件。
 

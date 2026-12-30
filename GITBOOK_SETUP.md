@@ -2,7 +2,7 @@
 
 ## 当前结构
 
-正文位于 `docs/`。每日技术简报只归档在仓库的 `briefings/`，不参与 GitBook 导航。下方保留了早期 20 页的导入与验收记录。新增课程的操作步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+正文位于 `docs/`。每日技术简报的原稿归档在 `briefings/`，站内阅读版放入 [docs/briefings/](docs/briefings/README.md)，通过现有 Git Sync 发布。下方保留了早期 20 页的导入与验收记录。新增课程的操作步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 - 在线阅读：https://oreo-family.gitbook.io/merci-robotics-notes/
 - GitBook 管理：https://app.gitbook.com/o/sYxx5x49IVH1o6Swx7bu/sites/site_2vD56

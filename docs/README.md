@@ -27,6 +27,10 @@ layout:
 
 ![双目小车走出房间，沿途观测地标并记录轨迹](.gitbook/assets/field-notes.webp)
 
+## 机器人技术简报
+
+[今日简报 · 12 月 30 日](briefings/2026-12/2026-12-30.md)　·　[按月回看](briefings/README.md)
+
 ## 一杯水的旅程
 
 车到了，机械臂却够不着杯子。让车再往前挪一点，手反而够得更吃力了。接下来，[你会让车往哪边开？](journey/motion/kinematics/reach.md)
